@@ -1,7 +1,9 @@
 # Carmilla rework: requested behavior
 
-Requested 2026-11-25. Implementation is waiting on the current game assets;
-this document does not describe a working mod. The broader inventory is in
+Requested 2026-11-25; updated 2026-11-26. A supplied modified package enabled
+the [0.4.3 test candidate](carmilla-workbench/releases/0.4.3.md), covering Blood
+Reserve and Onslaught. Seductive Provocation's dash-end change remains pending.
+No gameplay validation has been performed. The earlier inventory is in
 [the feasibility report](carmilla-rework-feasibility.md).
 
 An [offline preparation kit](../tools/carmilla_rework/README.md) now implements
@@ -14,7 +16,7 @@ Its tests exercise the model and synthetic inputs, not the actual game.
 |---|---|
 | Seductive Provocation | Trigger when a dash ends. |
 | Blood Reserve | Replace the capacity bonus with 10/15/20/25% attack speed while blood is above 50%. |
-| Onslaught | Trigger through DASH after SPECIAL, dealing a percentage of SPECIAL's bite damage. |
+| Onslaught | Trigger through DASH after SPECIAL, dealing 30/40/50/60% of SPECIAL's base bite damage without copying its talent effects. |
 
 All three effects require their respective talent to be owned. They belong in
 one mod so changes to the same Carmilla files compose.
@@ -57,7 +59,8 @@ without accumulating copies. It must cease when the talent is absent.
 Confirmed: remove the original capacity bonus. Grant 10/15/20/25% attack speed
 at Common/Rare/Epic/Legendary while the threshold condition holds. Other sources
 of maximum blood, if any, still affect the threshold. These values are implemented
-in the offline model only; no game modifier has been changed.
+in the supplied 0.4.2 graph and retained in 0.4.3, which adds explicit cleanup on
+talent-state exit. Runtime threshold updates and modifier lifetime remain untested.
 
 Implementation evidence:
 
@@ -95,18 +98,16 @@ Damage needs two separate decisions:
    to the secondary category. The damage field is `_TYPE_FIELD` (`value_35`).
 2. **Base amount:** confirmed to be a percentage of SPECIAL's bite damage.
    Changing classification does not automatically replace the formula that reads
-   ATTACK damage; trace that formula too. The percentage at each rarity remains
-   undecided. Do not transfer the original ATTACK percentages unchanged to a
-   much larger SPECIAL base. Resolve the bite's damage formula once and avoid
-   applying SPECIAL modifiers twice. Whether a conditional bite bonus or its
-   actual previous critical hit should be inherited has not been specified;
-   the default implementation target is a calculated bite-damage basis, not a
-   replay of damage dealt to the previous enemy.
+   ATTACK damage; trace that formula too. The user approved **30/40/50/60%**
+   for Common/Rare/Epic/Legendary. The 0.4.3 formula uses hero damage × base bite
+   multiplier × rarity fraction. It does not copy bite talent effects,
+   target-specific bonuses, or the previous critical result. Normal engine
+   damage rules still apply; SPECIAL modifiers must not be applied twice.
 
-Whether every SPECIAL-specific talent also affects the rush depends on its
-implementation. A stat keyed to damage category can apply; a talent wired
-specifically into the bite may not. Do not promise all SPECIAL synergies solely
-because the category changes.
+The copied bite effect entries and bite callbacks are disabled/removed in 0.4.3.
+A stat or listener keyed to SPECIAL damage category can still apply; those
+generic systems require gameplay testing. The goal is a standalone damage hit,
+not another execution of SPECIAL's bite and its talent effects.
 
 Implementation evidence:
 
@@ -143,17 +144,17 @@ Implementation evidence:
 Solo validation comes first. Multiplayer ownership and event replication need a
 separate check before claiming co-op support.
 
-## Current implementation blocker
+## Current validation limits
 
-`rsmm.engine.corpus.source()` still returns `none`. No Carmilla gameplay bytes
-are available in this checkout. The user confirmed no installation/extracted
-assets are currently available. Without those bytes, a manifest that names the
-exact trigger, resource reader, or damage component would be guessing.
+The supplied 0.4.2 Carmilla Base/Update6 entities and language banks are now
+available and support the reproducible 0.4.3 candidate. Matching pristine
+originals, exact game version and the complete inherited graph remain missing.
+The candidate passed static validation, but has not been installed or played.
 
 Use a current installation through `RSMM_GAME_DIR`, or a matching extracted
-corpus plus application settings. Inspect pristine originals and update-layer
-overrides, build through the SDK, then run the checks above. No installable
-manifest or live-game changes have been created yet.
+corpus plus application settings, to inspect pristine originals and update-layer
+overrides. Then run the gameplay checks above, keeping the pending seduction
+redesign separate from the changes already packaged.
 
 ## Work prepared without the assets
 
@@ -169,6 +170,6 @@ manifest or live-game changes have been created yet.
   Inventing Carmilla node names or resource accessors would not complete that work,
   even if a mock test passed.
 
-The behavior spec is complete enough to guide implementation except for
-Onslaught's damage percentages and any changes to the stated assumptions.
-No further generic repository search can replace the missing entity contents.
+The approved damage curve and packaged engineering fixes are recorded in the
+release notes. Static model tests and repository searches cannot substitute
+for the missing inherited data or controlled gameplay checks.

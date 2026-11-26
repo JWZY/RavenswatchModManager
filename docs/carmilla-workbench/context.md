@@ -2,15 +2,18 @@
 
 ## Purpose and boundary
 
-The user requested a talent/synergy hardening pass, a review of their edited package, and a local HTML workbench. Scarlet and Aladdin are comparison cases for broad build connectivity. No new balance decisions are adopted and no game or package files were edited.
+The user requested a talent/synergy hardening pass, a review of their edited package, and a local HTML workbench. Scarlet and Aladdin are comparison cases for broad build connectivity. The initial study was read-only. The subsequent request authorized engineering fixes and packaging, with Onslaught limited to damage rather than copied bite effects.
 
 Reviewed input: `/Users/javan/Downloads/carmilla-rework/`, manifest version **0.4.2** by Arch. See `package-hashes.json` for exact hashes. The screenshot repeats the earlier inventory and is not independent evidence of game mechanics.
+
+Current output: **0.4.3 test candidate**, `/Users/javan/Downloads/carmilla-rework-0.4.3.zip`, on `codex/carmilla-rework-fixes`. See [release notes](releases/0.4.3.md) for fixes, reproducible build instructions, validation and remaining work. The original input and game/save files were not changed. The study branch remains the historical comparison snapshot.
 
 ## Prior user choices versus this package
 
 - Seductive Provocation: requested activation at the end of a completed dash, retaining its existing cooldown. This is still pending; the package keeps a directionless-DASH taunt controller with a six-second value.
 - Blood Reserve: replace capacity with 10/15/20/25% attack speed above 50% blood. The supplied graph contains this threshold and modifier; gameplay behavior is untested.
-- Onslaught: SPECIAL arms DASH; scale from a percentage of bite damage. Package values are 100/125/150/175% and its readiness timer is three seconds. These are observed edits, not newly approved tuning. Earlier offline demonstration values must not be treated as game evidence.
+- Onslaught: SPECIAL arms DASH; damage only, with no copied bite talent effects. The user approved **30/40/50/60%** of base SPECIAL bite damage. The 0.4.3 candidate applies those fractions, disables the five private copied effect entries, removes bite callbacks, fixes dash priority/readiness, and retains the three-second timer. The original 0.4.2 values were 100/125/150/175%. Generic SPECIAL-category listeners still need gameplay testing.
+- Blood Reserve's 0.4.3 revision adds explicit speed-state cleanup on talent-state exit without changing the supplied threshold or rarity values.
 
 ## Working assessment
 
@@ -55,6 +58,8 @@ Scarlet's shared combo-point economy connects multiple generators and spenders t
 - Numeric union order, rounded card values and final damage are not interchangeable. In particular, the official buildmaker displays Dispersion differently from a wiki listing; do not promote a raw scalar to final damage.
 
 ## What was checked
+
+The following describes the original 0.4.2 study. The 0.4.3 candidate additionally passed 57 automated tests and package lint with zero errors/warnings; see the release notes. Neither set of checks proves in-game behavior.
 
 Both supplied entities parse and round-trip byte-for-byte (1,091 base components; 40 Update6 components). All 13 language banks were parsed; replacement rows 18 and 40 are English in every language. Basic Attack Speed's data-defined key was independently matched using the repo's key function. The Blood Reserve float test uses a strict greater-than comparison against 0.5. Dash-selector references and copied damage references were checked by GUID, not just their readable labels.
 

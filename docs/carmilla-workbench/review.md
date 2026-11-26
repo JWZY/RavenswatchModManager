@@ -2,6 +2,11 @@
 
 Reviewed 26 November 2026, from the user-supplied folder. Read-only: no mod edits applied. No pristine baseline or live game is available.
 
+Historical review of the original input. The later user-authorized fixes are
+recorded in [0.4.3 release notes](releases/0.4.3.md), including removal of copied
+bite effects and the approved 30/40/50/60% damage curve. Keep the findings below
+as evidence of 0.4.2 rather than treating them as current implementation status.
+
 ## Result
 
 The Blood Reserve stat, rarity values, strict threshold and detached capacity path are present. Onslaught has the requested new input/damage direction, but two concrete routing/reset concerns conflict with the package README. Copying the bite also copies additional talent hooks. This is a static review, not a gameplay certification.

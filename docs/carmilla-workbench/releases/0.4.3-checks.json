@@ -1,0 +1,44 @@
+{
+  "archive_sha256": "6d665ce53847c6b4adf2b990bf59e6d96a292f881f925cc0ed58f9981524c102",
+  "archive_bytes": 179221,
+  "python_tests": {
+    "passed": 57,
+    "gameplay": false
+  },
+  "rsmm_lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "layers": {
+    "assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla.entity.ot.EntitySettingsResource.gen": {
+      "changed_components": [
+        "Child State Dash Ability",
+        "Dash Ability Clip Selector",
+        "Event Skill Attack Special Rush Character Impact",
+        "Skill Attack Special Rush",
+        "Skill Attack Special Rush Clip",
+        "Skill Attack Special Rush Damage",
+        "Skill Attack Special Rush Damage Selector",
+        "Skill Passive Blood Reserve Rebuilt",
+        "State Ultimate 2 Basic Attack"
+      ],
+      "added_components": [
+        "Child State Onslaught Dash"
+      ],
+      "changed_subobjects": [
+        2032,
+        2033,
+        2034,
+        2035,
+        2036
+      ]
+    },
+    "assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Update6.entity.ot.EntitySettingsResource.gen": {
+      "changed_components": [
+        "Dash Ability Clip Selector"
+      ],
+      "added_components": [],
+      "changed_subobjects": []
+    }
+  }
+}

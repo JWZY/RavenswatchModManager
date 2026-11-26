@@ -1,7 +1,29 @@
-# Carmilla rework preparation kit
+# Carmilla rework authoring tools
 
-This is an **offline prototype and read-only data exporter**, not an installable
-mod. No game assets, runtime hooks, SDK internals, or mod manifests are changed.
+This directory contains a deterministic **0.4.3 package builder**, an offline
+behavior model, and a read-only data exporter. These scripts are development
+tools, not scripts installed by the mod. The builder writes a new data-only ZIP
+from the exact reviewed 0.4.2 input; it does not modify that input or a game install.
+
+## Build the 0.4.3 candidate
+
+```sh
+python3 tools/carmilla_rework/build_fixes.py \
+  --source /Users/javan/Downloads/carmilla-rework \
+  --output /Users/javan/Downloads/carmilla-rework-0.4.3-rebuilt.zip \
+  --percent 30 40 50 60
+```
+
+Use a new output filename. The builder requires the source hashes recorded in
+`docs/carmilla-workbench/package-hashes.json`, rejects unexpected input files,
+and checks the resulting graph and archive. It retains the original bite while
+disabling Onslaught's copied bite effects, corrects dash routing/readiness, and
+adds Blood Reserve teardown. The approved damage curve is 30/40/50/60%.
+See the [release notes](../../docs/carmilla-workbench/releases/0.4.3.md) for exact
+scope, validation, and the gameplay test plan. Seductive Provocation's dash-end
+change is still pending. This candidate has not been tested in game.
+
+## Design model and exporter
 
 The agreed design is recorded in [the spec](../../docs/carmilla-rework-spec.md):
 
@@ -11,19 +33,22 @@ The agreed design is recorded in [the spec](../../docs/carmilla-rework-spec.md):
 - **Onslaught:** SPECIAL arms the next DASH to perform the rush, with damage
   calculated as a percentage of SPECIAL's bite. Ordinary ATTACK no longer triggers it.
 
-Onslaught's percentages are undecided. The native readiness duration, precise
-resource readers, and effective component connections require game assets.
+Onslaught's approved percentages are 30/40/50/60%. The supplied modified package
+contains a three-second readiness timer and Blood Reserve readers; a pristine
+baseline and complete inherited game data are still needed for full validation.
 
 ## Run the offline model
 
 From the repository root, using Python 3.11 or later:
 
 ```sh
-python tools/carmilla_rework/model.py --seduction-cooldown 6 --onslaught-window 4 --onslaught-percent 100 125 150 175
+python tools/carmilla_rework/model.py --seduction-cooldown 6 --onslaught-window 3 --onslaught-percent 30 40 50 60
 ```
 
-On macOS/Linux, use `python3` if `python` is not installed. These numbers are
-**demonstration inputs**, not chosen mod balance or verified native timings.
+On macOS/Linux, use `python3` if `python` is not installed. These numbers use
+the approved curve and timers observed in the supplied package, not measured
+runtime timings. The model includes the planned dash-end seduction behavior,
+which is not implemented in the 0.4.3 package.
 The four percentages are in Common, Rare, Epic, Legendary order. The command prints
 a JSON trace showing:
 
@@ -102,10 +127,12 @@ Exit codes:
 
 ## What is tested
 
-The focused suite currently has **39 passing cases**:
+The full focused suite has **57 passing cases** with the reviewed package:
 
 ```sh
-python -m pytest -q tests/test_carmilla_rework_model.py tests/test_carmilla_rework_inspect.py
+CARMILLA_REWORK_SOURCE=/Users/javan/Downloads/carmilla-rework PYTHONPATH=src \
+  python3 -m pytest -q tests/test_carmilla_rework_build.py \
+  tests/test_carmilla_rework_model.py tests/test_carmilla_rework_inspect.py
 ```
 
 Behavior cases cover all four speed tiers, strict threshold/changed capacity,
@@ -116,31 +143,36 @@ temporary game folders to check decoding, inheritance, update layers, backup
 selection, raw hashes, malformed inputs, output protection, and exclusion of saves.
 Both scripts are exercised directly outside the repository working directory.
 
-These tests validate the design model and exporter only. They provide no evidence
-that Carmilla's real state transitions, blood readers, or modified attack work in game.
+The 18 builder cases check the approved curve, source/output protection, actual
+edited graph, unchanged bite/Puncture data, readiness/callback regressions, and
+repeatable data-only packaging. Integration cases skip unless the source variable
+is set. The remaining 39 cases validate the model and exporter. None of these
+tests proves that state transitions, blood readers or attacks work in game.
 
 ## Draft card wording
 
-These are drafts for eventual localization edits, not applied text patches:
+Seductive Provocation remains draft wording; the 0.4.3 package includes English
+fallback descriptions for Blood Reserve and Onslaught:
 
 - **Seductive Provocation:** “At the end of DASH, trigger Seductive Provocation
   if its cooldown is ready.” Retain the current card's targets, status durations,
   and cooldown details after reading its active text bank.
 - **Blood Reserve:** “While BLOOD is above 50% of maximum, ATTACK speed increases
   by 10/15/20/25%.” Remove the capacity-increase sentence.
-- **Onslaught:** “After SPECIAL, the next DASH rushes through enemies, dealing
-  [chosen percentage] of SPECIAL's bite damage.” Add the actual readiness duration
-  if the current talent imposes one.
+- **Onslaught:** “After SPECIAL, the next DASH within 3 seconds rushes forward,
+  dealing 30/40/50/60% of SPECIAL's base bite damage. Does not apply bite talent
+  effects.” The package uses game text tokens for the hero and rarity values.
 
-## Work still requiring assets
+## Remaining work
 
 1. Trace the effective dash-completion path, talent-owned gate, and seduction
    cooldown in Carmilla's base/update layers.
-2. Find current/effective-max blood readers; disable the old capacity effect;
-   wire the conditional `Basic Attack Speed` modifier and rarity values.
-3. Move Onslaught selection from ATTACK to DASH, retaining one-charge readiness,
-   and replace both the damage formula and ability classification.
-4. Build a manifest through the SDK, update card text, and verify the emitted graph.
+2. Verify the supplied Blood Reserve readers and modifier lifetime against the
+   current game, including upgrades and death/revival.
+3. Playtest Onslaught damage, absence of copied bite effects, dash selection and
+   readiness. Generic SPECIAL-category listeners remain unverified.
+4. Obtain matching pristine assets and replace full cooked overrides with
+   version-checked patches where the SDK supports that path.
 5. Playtest individual talents and their combinations, then verify restoration.
    Multiplayer requires its own validation.
 

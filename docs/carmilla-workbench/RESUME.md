@@ -1,10 +1,21 @@
 # Resume the Carmilla rework study
 
-Saved on local branch `codex/carmilla-rework-study` on 26 November 2026.
+The comparison study was saved and pushed on `codex/carmilla-rework-study` at `7ab760a9` on 26 November 2026. Engineering fixes continue on `codex/carmilla-rework-fixes`.
+
+## Latest deliverable
+
+`/Users/javan/Downloads/carmilla-rework-0.4.3.zip` is a data-only test candidate.
+Read [0.4.3 release notes](releases/0.4.3.md) first for changes, the build recipe,
+validation and gameplay checks. Onslaught now uses the user-approved
+30/40/50/60% base-bite fractions with the copied bite effects removed. Dash
+routing, readiness cleanup and Blood Reserve cleanup were also corrected.
+57 automated tests passed; package lint reports no errors or warnings.
+In-game behavior remains unverified. Seductive Provocation's dash-end redesign
+is still pending. The supplied 0.4.2 folder remains unchanged.
 
 ## Start here
 
-The current deliverable is a simple comparison table: all 78 talents from Carmilla, Scarlet, and Aladdin, with one hero per column and sections for Dash, Attack, Power, Special, Defense, Trait, both Ultimates, and General & resources. Talents repeat under each direct trigger, affected ability, or explicit scaling connection.
+The study deliverable is a simple comparison table: all 78 talents from Carmilla, Scarlet, and Aladdin, with one hero per column and sections for Dash, Attack, Power, Special, Defense, Trait, both Ultimates, and General & resources. Talents repeat under each direct trigger, affected ability, or explicit scaling connection.
 
 From the repository root:
 
@@ -24,9 +35,9 @@ Previously agreed behavior:
 
 - Seductive Provocation should trigger at the end of DASH and retain the existing cooldown.
 - Blood Reserve should replace capacity with 10/15/20/25% attack speed while blood is strictly above 50% of effective maximum.
-- Onslaught should be armed by SPECIAL, trigger through DASH, and scale as a percentage of SPECIAL's bite damage. The supplied package contains 100/125/150/175%; these are observed edits, not a newly approved balance choice.
+- Onslaught should be armed by SPECIAL, trigger through DASH, and deal 30/40/50/60% of SPECIAL's base bite damage without copying its talent effects. These percentages are explicitly approved and applied in 0.4.3.
 
-No further balance choices have been made. The comparison table currently uses the published game reference; modified Onslaught behavior is described in the package review rather than mixed into that baseline.
+The comparison table uses the published game reference; modified Onslaught behavior is described in the package review and release notes rather than mixed into that baseline.
 
 ## Read in this order
 
@@ -35,7 +46,7 @@ No further balance choices have been made. The comparison table currently uses t
 3. `research.json`, `talent-atlas.json`, and `base-kits.json`: the detailed inventories.
 4. `talent-groups.json`: explicit grouping for the simple comparison table.
 5. `../../docs/carmilla-rework-spec.md` and `../../docs/carmilla-rework-feasibility.md`: earlier design and feasibility context; these predate receipt of the modified package.
-6. `../../tools/carmilla_rework/README.md`: offline behavior model and read-only exporter. This is preparation tooling, not an installable mod.
+6. `../../tools/carmilla_rework/README.md`: deterministic package builder, offline behavior model and read-only exporter. The tooling stays in the repository; only the generated data package is installable.
 
 ## Preserved evidence
 
