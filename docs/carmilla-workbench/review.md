@@ -73,7 +73,6 @@ Installing this package does not establish the earlier request to taunt at the e
 | Copied bite effects | Rush through several targets with Injection, Victimization, Go for the Throat, Life Essence | Seed/mark per target, distance bonus source, bite kill credit, no unwanted rearming |
 | Seductive | Directionless input vs completed directional dash; cooldown; cancel/interruption | Existing behavior vs requested endpoint proc; boss exclusion and debuffs |
 | POWER bridges | Injection before/after Blood Rage completion, controlled DMG; varied channel and bleed timings | Which bonus applies, timing and crit sampling; no conflation with general DMG quest reward |
-| TRAIT trio | Life Tap alone, +Gust, +Angel and Demon, +both; day/night | Health/blood exchange, heal/STRENGTH, pushback, cooldown; installed version |
 | Multiplayer | Same validated package on host and peer | Trigger, target, damage and charge consistency |
 
 ## Known limitations

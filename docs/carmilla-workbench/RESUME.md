@@ -2,6 +2,12 @@
 
 The comparison study was saved and pushed on `codex/carmilla-rework-study` at `7ab760a9` on 26 November 2026. Engineering fixes continue on `codex/carmilla-rework-fixes`.
 
+## Current focus
+
+Open http://127.0.0.1:8765/#carmilla-tiers for the Carmilla-only tier matrix: S/A/B/C/D/Unranked rows and ability-bucket columns. Ability tags replace acquisition labels; overlapping talents appear in multiple columns with linked rankings. All 26 talents start unranked; placements save in this browser and can be undone or reset. No balance ranking has been chosen for the user.
+
+The resolved TRAIT interaction has been removed from active concerns. Version-matching work is deferred; do not make either a recurring next step.
+
 ## Latest deliverable
 
 `/Users/javan/Downloads/carmilla-rework-0.4.3.zip` is a data-only test candidate.
@@ -25,7 +31,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/carmilla-workbench
 
 Open http://127.0.0.1:8765/#talent-map . If the existing local server is still running, use that URL directly.
 
-The Working read and Sources & session notes pages were removed at the user's request. The remaining pages are Talent comparison, Base kits, Carmilla details, Your mod, Build connections, and Player feedback.
+The Working read and Sources & session notes pages were removed at the user's request. The remaining pages are Carmilla tiers, Talent comparison, Base kits, Carmilla details, Your mod, Build connections, and Player feedback.
 
 ## Current direction
 

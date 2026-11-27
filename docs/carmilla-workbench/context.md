@@ -41,12 +41,6 @@ Scarlet's shared combo-point economy connects multiple generators and spenders t
 
 **Check:** Apply your own bleed, start POWER after a measured delay, and release before/after expiry. Repeat using Dispersion and teammate bleed. Log crit rate and damage separately.
 
-> gust + life tap + angel & demon (will be fixed in next patch)
-
-**Working interpretation:** Version-sensitive report; not a confirmed future patch. Official 1.06 notes (12 October 2026) already announce Life Tap triggering every TRAIT talent. The supplied Update6 layer calls Angel and Demon’s tester and selects a Gust-specific Life Tap clip. That supports intended connectivity, but a combined-path bug could still exist. No newer promised fix was established.
-
-**Check:** Record game version/platform. Compare Life Tap alone, with Gust, with Angel and Demon, and with both, in day and night; check health cost, blood gain, healing/STRENGTH and knockback.
-
 ## Inventory rules
 
 - 26 selectable talents: 4 starting, 18 standard, 4 ultimate. Official buildmaker tier values 0/1/3 establish these buckets; tier 2 records are the two ultimate abilities, not additional talents.
@@ -73,7 +67,7 @@ Matching pristine entities and exact game version/platform; Hero_Common/Characte
 
 - Supplied package and repository readers: `entity_graph`, `entity_fields`, `entity_graph_edit`, `entity_check`, `talent_writer`, `item_effect`, `item_modifier`, `text_patches`.
 - Official buildmaker: https://buildmaker.ravenswatch.com/ — its observed `/api/game-heroes/carmilla?lang=en`, `/scarlet?lang=en`, and `/aladdin?lang=en` endpoints were retrieved read-only on 26 November 2026. Card intent, tiers and selected comparison examples; not runtime proof.
-- Official 1.06 notes: https://store.steampowered.com/news/app/2071280/view/713409051455653305 (12 October 2026); readable announcement mirror https://steamcommunity.com/app/2071280/allnews/?l=english . No future fix for the reported combined TRAIT issue was established.
+- Official 1.06 notes: https://store.steampowered.com/news/app/2071280/view/713409051455653305 (12 October 2026); readable announcement mirror https://steamcommunity.com/app/2071280/allnews/?l=english .
 - Repo name map: `apps/docs/src/content/docs/reference/talent-names.md`.
 
 See `research.json` for the complete editable inventory and `review.md` for specific findings. All synergy descriptions are classified analysis unless a particular effect/link is explicitly confirmed.
@@ -99,3 +93,9 @@ The user clarified that the main comparison should be one simple table, with all
 All 78 talents are represented. Direct triggers, effects, and explicit scaling connections can put the same talent in multiple sections: Cruel Strike appears under DASH/ATTACK/DEFENSE; Leaping Strike under DASH/ATTACK; Injection under POWER/SPECIAL. Broad shared-resource or stat effects remain in General & resources rather than being expanded to every indirect beneficiary. Short annotations distinguish attack-speed bonuses, attack damage scaling, and wish-only effects.
 
 The table uses the published game reference. In particular, Onslaught appears under SPECIAL and ATTACK; its modified 0.4.2 DASH path remains in the package review. All ten user-selected rework names retain red styling. `talent-groups.json` holds the explicit grouping map; original detailed datasets are retained.
+
+## Current session direction
+
+The user confirmed the Life Tap / Angel and Demon / Gust interaction is resolved. It is removed from active feedback, defect hypotheses and retest lists; do not bring it back as an open concern. Version-matching work is deferred at the user's request. Focus on talent design and the requested UI.
+
+A new `#carmilla-tiers` page contains all 26 Carmilla talents in an editable matrix with S/A/B/C/D/Unranked rows and ATK/PWR/TRT/DSH/SPL/DEF/ULT/Passive columns. No rankings are preassigned. Rework-focus names retain red text. Drag/drop and click/keyboard placement share browser-local saved rankings, with undo and reset. Ability tags replace acquisition-tier labels. Buckets use the existing game-reference mapping; overlapping talents appear in all relevant columns and share one ranking. The existing three-hero comparison remains separate.

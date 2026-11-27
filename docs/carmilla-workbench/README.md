@@ -1,6 +1,6 @@
 # Carmilla kit study
 
-Local, read-only research workbench prepared 26 November 2026. No changes to the submitted mod, game installation, saves, or desktop application.
+Local research and talent-ranking workbench prepared 26 November 2026. Ranking changes are stored in the browser; this website does not modify the mod or game.
 
 To pick up this work later, read [RESUME.md](RESUME.md). Selected source snapshots and the final comparison screenshots are preserved in `evidence/`.
 
@@ -23,6 +23,8 @@ The rendered inventory deliberately distinguishes internal group, acquisition ti
 
 ## Comparison pages
 
+- `/#carmilla-tiers`: all 26 Carmilla talents in a matrix with S/A/B/C/D/Unranked rows and ATK/PWR/TRT/DSH/SPL/DEF/ULT/Passive columns. Ability buckets come from the game-reference comparison; no ranks are preassigned. Talents spanning abilities appear in each relevant column, with one linked rank across all copies. Drag a talent or select it and choose a tier; keyboard users can select a talent then press S/A/B/C/D/U. Rankings persist in browser storage. Undo includes resets, within the current page session. The seven Carmilla rework priorities retain red names and text labels.
+- `tiers.js`: independent board loading, placement, validated local storage, undo and reset. No rankings are preassigned or shared with the comparison map.
 - `/#base-kits`: eight aligned ability slots for Carmilla, Scarlet, and Aladdin. Compare both Carmilla forms and both Scarlet forms, or narrow to one slot/form. Aladdin’s wishes are explicitly separate from ordinary ability casts.
 - `/#talent-map`: one simple table containing all 78 talents across Carmilla, Scarlet, and Aladdin. Rows group Dash, Attack, Power, Special, Defense, Trait, both Ultimates, and General & resources. Talents repeat under each direct trigger, affected ability, or explicit scaling connection.
 - `base-kits.json`: base ability map and source references. This is a functional map, not a complete damage/cooldown table.

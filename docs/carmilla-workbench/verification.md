@@ -38,3 +38,12 @@ Removed Working read and Sources & session notes, including their rendering and 
 ## Branch snapshot
 
 Saved the workbench, context, earlier design/specification, offline preparation tooling/tests, and selected source evidence on `codex/carmilla-rework-study`. Verified the preserved evidence hashes and that the staged file list contains only Carmilla study files. The offline Python tests were not rerun successfully during this save: neither the default Python nor the repository virtual environment has pytest installed. Earlier test results remain historical; this snapshot adds no changes to the model/exporter code.
+
+## Carmilla tier matrix
+
+- Verified all 26 unique Carmilla talents, S/A/B/C/D/Unranked rows, and eight ability buckets using the existing game-reference grouping. Ability tags replace acquisition-tier labels. No ranks are preassigned.
+- Checked linked placement across Cruel Strike's three columns using keyboard and drag/drop. Dropping into another ability's column changes only the tier; the talent retains its original ability buckets. The ranked counter counts each talent once.
+- Verified undo, reset, undoing reset, and ranking persistence after reload. Checked click placement for both Heartbreak copies on the narrow layout.
+- Inspected desktop and phone renders. Fixed an absolute-positioned accessibility-label overflow; page width now stays within the viewport at 390 and 320 pixels while the matrix scrolls independently. No JavaScript errors reported.
+- Confirmed feedback now has three active entries and the resolved interaction warning is absent from the rendered page and active research/context. The original three-hero table still loads all nine sections.
+- Screenshots: `.artifacts/carmilla-review/carmilla-tiers-matrix-*.png`. Browser checks used an isolated session; test rankings were reset. The local preview was requested through the app.

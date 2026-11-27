@@ -36,7 +36,7 @@ const heroStudies = {
 };
 function route(){
  const page=location.hash.slice(1)||'talent-map';
- const allowed=['inventory','base-kits','talent-map','review','connections','feedback'];
+ const allowed=['carmilla-tiers','inventory','base-kits','talent-map','review','connections','feedback'];
  const active=allowed.includes(page)?page:'talent-map';
  if(page==='overview'||page==='sources')history.replaceState(null,'','#talent-map');
  document.querySelectorAll('.page').forEach(el=>{el.hidden=el.id!==active;});

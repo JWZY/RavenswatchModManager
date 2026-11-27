@@ -2483,7 +2483,7 @@
       "group": "Skill Trait Heal Buff",
       "slot": "Trait",
       "tier": "Standard",
-      "trigger": "TRAIT activation; Life Tap path in Update6",
+      "trigger": "TRAIT activation",
       "effect": "Day activation heals nearby heroes; night activation grants STRENGTH.",
       "tags": [
         "TRAIT",
@@ -2491,8 +2491,8 @@
         "damage",
         "team"
       ],
-      "synergy": "A broad team payoff. Update6 Life Tap directly invokes its tester, connecting repeat activation with support.",
-      "gap": "Day/night changes the reward. One activation path can work while the Gust-specific animation path differs; test both.",
+      "synergy": "A broad team payoff from TRAIT activation: healing by day and STRENGTH by night.",
+      "gap": "Day/night changes the reward; nearby allies benefit from positioning around the activation.",
       "status": "Broad bridge",
       "components": [
         {
@@ -2660,7 +2660,7 @@
       ],
       "confidence": "Card + partial entity graph",
       "modEffect": "Day activation heals nearby heroes; night activation grants STRENGTH.",
-      "modTrigger": "TRAIT activation; Life Tap path in Update6"
+      "modTrigger": "TRAIT activation"
     },
     {
       "id": "gust",
@@ -2676,9 +2676,9 @@
         "control",
         "area"
       ],
-      "synergy": "Life Tap has a dedicated Gust animation branch in Update6. Can make transforming in close combat useful.",
-      "gap": "Pushback may displace targets from a follow-up bite or orb. Coexistence with Angel and Demon needs path-by-path testing.",
-      "status": "Version-sensitive",
+      "synergy": "Adds crowd control to TRAIT activation and makes transforming in close combat useful.",
+      "gap": "Pushback may displace targets from a follow-up bite or orb.",
+      "status": "Control bridge",
       "components": [
         {
           "layer": "Base",
@@ -2861,7 +2861,7 @@
         "BLOOD",
         "sustain"
       ],
-      "synergy": "Feeds Winged Form and other blood uses. Update6 routes to Angel and Demon and a Gust-specific animation.",
+      "synergy": "Feeds Winged Form and other blood uses while activating TRAIT talents.",
       "gap": "It is a starter: cannot normally pair with Blood Rage, Life Essence, or Bat Master. A health trade is not automatically healing or regeneration synergy.",
       "status": "Starter / resource bridge",
       "components": [
@@ -4081,12 +4081,6 @@
       "verdict": "Timing friction supported; exact duration unverified",
       "analysis": "The package’s Tempest ramp duration is 3 seconds. If bleed lasts 5 seconds and POWER begins immediately, a 2-second full-ramp overlap is possible before animation and travel costs. That is fragile rather than inherently zero. Bleed duration, refresh rules and channel-end sampling need the missing status/orb data or a controlled run.",
       "test": "Apply your own bleed, start POWER after a measured delay, and release before/after expiry. Repeat using Dispersion and teammate bleed. Log crit rate and damage separately."
-    },
-    {
-      "quote": "gust + life tap + angel & demon (will be fixed in next patch)",
-      "verdict": "Version-sensitive report; not a confirmed future patch",
-      "analysis": "Official 1.06 notes (12 October 2026) already announce Life Tap triggering every TRAIT talent. The supplied Update6 layer calls Angel and Demon’s tester and selects a Gust-specific Life Tap clip. That supports intended connectivity, but a combined-path bug could still exist. No newer promised fix was established.",
-      "test": "Record game version/platform. Compare Life Tap alone, with Gust, with Angel and Demon, and with both, in day and night; check health cost, blood gain, healing/STRENGTH and knockback."
     }
   ],
   "sources": [
