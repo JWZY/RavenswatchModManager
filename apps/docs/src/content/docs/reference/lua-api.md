@@ -30,7 +30,7 @@ why.
   ```
 
 - **These are gameplay mods.** Online, a mod that uses any of these counts as a
-  gameplay mod (see [Online play](/guides/modding/#online-play-client-only-and-gameplay-mods)).
+  gameplay mod (see [Online play](/reference/mod-authoring/#online-play-client-only-and-gameplay-mods)).
 
 A typical shape:
 
@@ -261,7 +261,7 @@ These work in the menus, not in a run, and they are not gameplay calls: they
 send no event to the hero. Register pages and entries from `init.lua`. Every call
 returns `nil` and a reason when it cannot work here. The guide has the full
 description and an example:
-[Book menu pages](/guides/modding/#book-menu-pages-ruimenus).
+[Book menu pages](/reference/mod-authoring/#book-menu-pages-ruimenus).
 
 | Call | Does |
 |---|---|

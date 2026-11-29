@@ -424,8 +424,8 @@ sets.
 There is no dedicated command for these. A mod declares them as `[[patch]]`
 blocks in its manifest (or with `m.stat(...)` from the SDK), and `rsmm apply`
 merges every enabled mod's patches — see
-[Numeric balance](/guides/modding/#numeric-balance--modifier--camp-difficulty)
-and [Texture swap](/guides/modding/#texture-swap-donor-reference). Find the
+[Numeric balance](/reference/mod-authoring/#numeric-balance--modifier--camp-difficulty)
+and [Texture swap](/reference/mod-authoring/#texture-swap-donor-reference). Find the
 names with `rsmm assets search`:
 
 ```sh

@@ -156,6 +156,7 @@ export default defineConfig({
         {
           label: 'Reference',
           items: [
+            { label: 'Mod authoring reference', slug: 'reference/mod-authoring' },
             { label: 'CLI commands', slug: 'reference/cli' },
             { label: 'Conventions & best practices', slug: 'reference/conventions' },
             { label: 'Lua gameplay API', slug: 'reference/lua-api' },
