@@ -1175,7 +1175,8 @@ def sdk_surface_findings(text: str) -> list[tuple[str, int, str]]:
             api = ".".join([t.text, *path])
             if path[1] != "fn" and j + 1 < n and toks[j].text == "(" and toks[j + 1].kind == "str":
                 api += f"({toks[j + 1].text!r})"
-            out.append(("migration", t.line, f"direct engine access {api} is deprecated in mod Lua; "
+            out.append(("migration", t.line,
+                        f"direct engine access {api} is deprecated in mod Lua; "
                         "use the public SDK or request the missing capability"))
         if path[0] == "debug":
             out.append(("warn", t.line, f"{t.text}.debug.{path[1] if len(path) > 1 else ''}"
