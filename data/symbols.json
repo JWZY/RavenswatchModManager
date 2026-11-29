@@ -58,6 +58,23 @@
    "note": "Append a STRING property to an analytics bag.\n\nBAG LAYOUT, recovered from this function and its integer sibling — this is what the loader's firehose decode is built on:\n  bag   +0x00 u32 count, +0x04 u32 capacity, +0x08 u64 data (low 48 bits)\n  entry 0x20 bytes: [0] key length, [1] key pointer | tag,\n                    [2] value (LENGTH for a string, the integer otherwise),\n                    [3] value pointer | tag, or a bare tag for an integer\nThe TYPE is the top 16 bits of slot 3: 0x0405 means slot 3 holds a string pointer in its low 48 bits; anything else means the value is the integer already in slot 2. Growth is 1.5x from an initial 16 entries. [2026-10-16 b9c3642884a8: relocated to 0x1401fb770 — writes the 0x0405 string tag; BinDiff. Static evidence; not yet seen in game.]"
   },
   {
+   "name": "AnalyticsBag_SetFloat",
+   "kind": "function",
+   "category": "analytics",
+   "raw": "FUN_140204990",
+   "status": "unverified",
+   "signature": "void*(void* bag, void* keyDesc, float value, void* alloc)",
+   "note": "e04d Run 4 gameplay drcov: sets a float property into an analytics JSON/KV bag; called by Analytics_EmitActiveBoss for boss HP/elapsed telemetry.",
+   "locator": {
+    "called_by": [
+     "Analytics_EmitActiveBoss"
+    ],
+    "consts": [
+     "0x216000000000000"
+    ]
+   }
+  },
+  {
    "name": "Analytics_EmitActiveBoss",
    "kind": "function",
    "category": "analytics",
@@ -1792,6 +1809,47 @@
    }
   },
   {
+   "name": "Entity_Teleport",
+   "kind": "function",
+   "category": "entity",
+   "raw": "FUN_1406e27f0",
+   "status": "unverified",
+   "signature": "void(void* entity, void* pos, void* rot)",
+   "note": "e04d Run 4 gameplay drcov: teleports an entity transform (logged as Entity::Teleport) via Entity_SetWorldPosition/Entity_SetRotation with physics sync.",
+   "locator": {
+    "strings": [
+     "Entity::Teleport"
+    ],
+    "offsets": [
+     "0x50",
+     "0x60",
+     "0x72"
+    ],
+    "lines_max": 25
+   }
+  },
+  {
+   "name": "Entity_GetOwnerPeerId",
+   "kind": "function",
+   "category": "netcode",
+   "raw": "FUN_140725fd0",
+   "status": "unverified",
+   "signature": "uint64_t*(uint64_t* out, void* entity)",
+   "note": "e04d Run 4 gameplay drcov: writes the owning network peer ID of an entity via Entity_GetNetComponent (offset +0xb8/+0x230); called by Hero_ModifyDreamShards.",
+   "locator": {
+    "called_by": [
+     "Hero_ModifyDreamShards"
+    ],
+    "calls": [
+     "Entity_GetNetComponent"
+    ],
+    "offsets": [
+     "0xb8",
+     "0x230"
+    ]
+   }
+  },
+  {
    "name": "Entry_Ctor",
    "kind": "function",
    "category": "engine",
@@ -2140,7 +2198,7 @@
      "void*"
     ]
    },
-   "note": "Acquires a talent: what taking a level-up card does. Returns at once if ctrl is already held. Otherwise writes ctrl into the first empty of the 10 held slots (hero+0x1020+slot*0x20; the slot's category is at +0x1010, its UI object at +0x1018), subscribes the hero to ctrl's tier-change channel (ctrl+0x108/+0x110; node kept at hero+0x1150+slot*8), refreshes the slot UI (FUN_1404446b0) and the replicated HUD copy at *(hero+0x1df0) (+0x28 id from ctrl+0x62, +0x3c tier from **(ctrl+0x68), +0x78 held count from HeroController_CountHeldSkills), stores the KV 'hero.skill.{slot}' = the talent's name (FUN_140710ef0(settings)), recounts with HeroController_RecountSkillCategories, HeroController_RecountSkillTiers and HeroController_RefreshSkillSlotStates, notifies the magical-object component with settings+0x88 (the talent's identity GUID), and decrements the pending-picks counter hero+0x13a4 when non-zero. Offsets as of e04db5c457dd (2026-11-26); before Update 6 the slots were at hero+0xff0, the node array at +0x1120, the HUD copy at +0x1db0 and the pick counter at +0x1374.\n\nSet the tier FIRST (SkillController_SetTier): the HUD copies the tier at add time.\n\nhero is the object R.entity.hero() captures (the same one whose held slots UPGRADE_SPECIFIC_SKILL reads). Inverse: HeroController_RemoveSkill. Found 2026-09-12 by scanning .text for displacements 0xfe0/0xff0 and resolving hits through .pdata.",
+   "note": "Acquires a talent: what taking a level-up card does. Returns at once if ctrl is already held. Otherwise writes ctrl into the first empty of the 10 held slots (hero+0x1020+slot*0x20; the slot's category is at +0x1010, its UI object at +0x1018), subscribes the hero to ctrl's tier-change channel (ctrl+0x108/+0x110; node kept at hero+0x1150+slot*8), refreshes the slot UI (FUN_1404446b0) and the replicated HUD copy at *(hero+0x1df0) (+0x28 id from ctrl+0x62, +0x3c tier from **(ctrl+0x68), +0x78 held count from HeroController_CountHeldSkills), stores the KV 'hero.skill.{slot}' = the talent's name (EntityComponentSettings_ResolveDisplayName(settings)), recounts with HeroController_RecountSkillCategories, HeroController_RecountSkillTiers and HeroController_RefreshSkillSlotStates, notifies the magical-object component with settings+0x88 (the talent's identity GUID), and decrements the pending-picks counter hero+0x13a4 when non-zero. Offsets as of e04db5c457dd (2026-11-26); before Update 6 the slots were at hero+0xff0, the node array at +0x1120, the HUD copy at +0x1db0 and the pick counter at +0x1374.\n\nSet the tier FIRST (SkillController_SetTier): the HUD copies the tier at add time.\n\nhero is the object R.entity.hero() captures (the same one whose held slots UPGRADE_SPECIFIC_SKILL reads). Inverse: HeroController_RemoveSkill. Found 2026-09-12 by scanning .text for displacements 0xfe0/0xff0 and resolving hits through .pdata.",
    "locator": {
     "offsets": [
      "0x28",
@@ -2293,6 +2351,103 @@
      "0x408",
      "0x410"
     ]
+   }
+  },
+  {
+   "name": "HeroController_RollSkillChoices",
+   "kind": "function",
+   "category": "skill",
+   "raw": "FUN_1403b2b80",
+   "status": "unverified",
+   "signature": "void*(void* heroCtrl, void* outChoices, void* poolCtx)",
+   "note": "e04d Run 4 gameplay drcov: rolls candidate level-up/shop talent choices and assigns initial tiers via SkillController_SetTier.",
+   "locator": {
+    "calls": [
+     "SkillController_SetTier",
+     "EntityValue_Lookup",
+     "EntityValue_Get"
+    ],
+    "consts": [
+     "0x108ef2d9",
+     "0x1bfb2a14"
+    ]
+   }
+  },
+  {
+   "name": "HeroController_CheckRerollThreshold",
+   "kind": "function",
+   "category": "skill",
+   "raw": "FUN_1403a42c0",
+   "status": "unverified",
+   "signature": "uint32_t(void* heroCtrl, uint32_t defaultVal, uint32_t rerollCount)",
+   "note": "e04d Run 4 gameplay drcov: evaluates the hero talent reroll allowance / threshold from EntityValue state before permitting a reroll.",
+   "locator": {
+    "calls": [
+     "EntityValue_Get",
+     "EntityValueUnion_Destruct"
+    ],
+    "consts": [
+     "0x1aa49d8d"
+    ]
+   }
+  },
+  {
+   "name": "HeroController_OnSkillRerollRequested",
+   "kind": "function",
+   "category": "skill",
+   "raw": "FUN_1403b34f0",
+   "status": "unverified",
+   "signature": "void(void* heroCtrl, void* selectionMenu)",
+   "note": "e04d Run 4 gameplay drcov: handles talent reroll requests by checking HeroController_CheckRerollThreshold, invoking HeroController_RollSkillChoices, and refreshing SelectionMenuUiController_OpenChoiceList.",
+   "locator": {
+    "calls": [
+     "HeroController_RollSkillChoices",
+     "HeroController_CheckRerollThreshold"
+    ],
+    "lines_max": 85
+   }
+  },
+  {
+   "name": "HeroController_ApplyAbilityDamageModifiers",
+   "kind": "function",
+   "category": "combat",
+   "raw": "FUN_1403a2090",
+   "status": "unverified",
+   "signature": "void(void* heroCtrl, void* damageObj)",
+   "note": "e04d Run 4 gameplay drcov: applies global/hero ability damage, armor penetration, and status-scaling EntityValue modifiers to an outgoing Damage object.",
+   "locator": {
+    "calls": [
+     "EntityValue_Lookup",
+     "EntityValueUnion_Destruct"
+    ],
+    "consts": [
+     "0x16917ec8",
+     "0x174a0363",
+     "0x1ab5dc94"
+    ]
+   }
+  },
+  {
+   "name": "HeroController_ApplyArmorDamageReduction",
+   "kind": "function",
+   "category": "combat",
+   "raw": "FUN_1403a25f0",
+   "status": "unverified",
+   "signature": "void(void* heroCtrl, void* unused, void* hitData)",
+   "note": "e04d Run 4 gameplay drcov: applies armor mitigation scaling (`100 / (100 + armor)`) to incoming hero hit damage.",
+   "locator": {
+    "calls": [
+     "EntityValue_Lookup",
+     "EntityValueUnion_Destruct"
+    ],
+    "consts": [
+     "0x174a0363"
+    ],
+    "offsets": [
+     "0x318",
+     "0xbb"
+    ],
+    "lines_max": 50
    }
   },
   {
@@ -3302,6 +3457,25 @@
    }
   },
   {
+   "name": "MagicalObject_ComputeScaledPrice",
+   "kind": "function",
+   "category": "items",
+   "raw": "FUN_1402ceed0",
+   "status": "unverified",
+   "signature": "int64_t(void* objectCpnt)",
+   "note": "e04d Run 4 gameplay drcov: computes the scaled Dream Shard cost for purchasing a magical object at the Sandman shop.",
+   "locator": {
+    "calls": [
+     "EntityValue_Lookup",
+     "SceneContextValue_Find"
+    ],
+    "consts": [
+     "0x1d60ae52",
+     "0xd53e08e5"
+    ]
+   }
+  },
+  {
    "name": "GameModifierLock_OnStateChange",
    "kind": "function",
    "category": "progression",
@@ -4037,6 +4211,25 @@
    "note": "State-name table P2PSession_SetState logs through. 0x10 stride, {ptr,len}; the len field is |0x80000000 (the engine's inline-string-view tag), so mask it off. Entries 0..6 are the P2P SESSION states, 7..13 a second connection enum -- see P2PSession_SetState for both lists. Useful for decoding a state integer read out of ctx+0x70 without hardcoding the names. [2026-11-17 patch 2a88a3bd5647: 0x140eee910, single locator vote hand-checked: same string table (ConnectingToServer, ConnectingToHost, ConnectingToPeers, Pending ...).]"
   },
   {
+   "name": "P2PSession_UpsertPeerRecord",
+   "kind": "function",
+   "category": "netcode",
+   "raw": "FUN_1402a8310",
+   "status": "unverified",
+   "signature": "void(void* session, uint64_t peerId, void* peerInfo)",
+   "note": "e04d Run 4 gameplay drcov: inserts or updates a peer entry (peerId -> peer metadata/display record) on the P2P session table.",
+   "locator": {
+    "offsets": [
+     "0x2c0",
+     "0x28",
+     "0x30",
+     "0x38",
+     "0x40"
+    ],
+    "lines_max": 40
+   }
+  },
+  {
    "name": "Profiler_GetThreadScopeStack",
    "kind": "function",
    "category": "engine-core",
@@ -4619,6 +4812,25 @@
     "src/loader/lib/rsmm.lua",
     "src/loader/lua/rsmm/damage.lua"
    ]
+  },
+  {
+   "name": "EntityCpntNetwork_ResolveEntityByNetId",
+   "kind": "function",
+   "category": "netcode",
+   "raw": "FUN_140726090",
+   "status": "unverified",
+   "signature": "void*(uint64_t* netId, void* replMgr)",
+   "note": "e04d Run 4 gameplay drcov: resolves a live Entity* from its packed uint64 network ID in the replication manager.",
+   "locator": {
+    "offsets": [
+     "0xb8",
+     "0x48",
+     "0x24",
+     "0x23",
+     "0x10"
+    ],
+    "lines_max": 35
+   }
   },
   {
    "name": "SceneContextValue_Find",
@@ -5620,6 +5832,65 @@
    ]
   },
   {
+   "name": "MagicalObjectsDrop_ClearAndReroll",
+   "kind": "function",
+   "category": "items",
+   "raw": "FUN_1402d3900",
+   "status": "unverified",
+   "signature": "void(void* dropCpnt)",
+   "note": "e04d Run 4 gameplay drcov: clears previously rolled magical object drop choices (+0x230..+0x25c) and triggers MagicalObjectsDrop_RollChoices.",
+   "locator": {
+    "offsets": [
+     "0x230",
+     "0x238",
+     "0x23c",
+     "0x240",
+     "0x250",
+     "0x25c"
+    ],
+    "lines_max": 45
+   }
+  },
+  {
+   "name": "MagicalObjectsDrop_RollChoices",
+   "kind": "function",
+   "category": "items",
+   "raw": "FUN_1402d3f50",
+   "status": "unverified",
+   "signature": "void(void* dropCpnt)",
+   "note": "e04d Run 4 gameplay drcov: rolls weighted magical object drop options for chests/shrines/Sandman drops using MagicalObjectsDrop_GetDominantRarityTier.",
+   "locator": {
+    "called_by": [
+     "MagicalObjectsDrop_ClearAndReroll"
+    ],
+    "calls": [
+     "Vector_Grow",
+     "Vector_InsertRange"
+    ]
+   }
+  },
+  {
+   "name": "MagicalObjectsDrop_GetDominantRarityTier",
+   "kind": "function",
+   "category": "items",
+   "raw": "FUN_1402d4850",
+   "status": "unverified",
+   "signature": "uint32_t(void* dropCpnt)",
+   "note": "e04d Run 4 gameplay drcov: determines the highest/dominant rarity tier present on a magical object drop pool (+0x128..+0x168).",
+   "locator": {
+    "called_by": [
+     "MagicalObjectsDrop_RollChoices"
+    ],
+    "offsets": [
+     "0x128",
+     "0x138",
+     "0x148",
+     "0x158",
+     "0x168"
+    ]
+   }
+  },
+  {
    "name": "g_RosterManager",
    "kind": "data",
    "category": "skins",
@@ -5682,6 +5953,27 @@
    "refs": [
     "docs/_re/kinds/stats.md"
    ]
+  },
+  {
+   "name": "EntityComponentSettings_ResolveDisplayName",
+   "kind": "function",
+   "category": "entity",
+   "raw": "FUN_140710ef0",
+   "status": "unverified",
+   "signature": "void*(void* settings)",
+   "note": "e04d Run 2-4 drcov: resolves the display/internal name pointer on a component settings object (checks settings+0xe8 fallback); called by HeroController_AddSkill, RemoteDamageTarget_OnModifierRemoved, and AbilityController_ConsumeChargeAndStartCooldown.",
+   "locator": {
+    "called_by": [
+     "HeroController_AddSkill",
+     "RemoteDamageTarget_OnModifierRemoved"
+    ],
+    "offsets": [
+     "0xd0",
+     "0xd8",
+     "0xe0",
+     "0xe8"
+    ]
+   }
   },
   {
    "name": "oCGameNamedEventChooseMelody_vftable",
@@ -5840,6 +6132,29 @@
    ]
   },
   {
+   "name": "SkillController_ComputeUpgradeCost",
+   "kind": "function",
+   "category": "skill",
+   "raw": "FUN_1402e9800",
+   "status": "unverified",
+   "signature": "int64_t(void* skillCtrl)",
+   "note": "e04d Run 4 gameplay drcov: computes the Dream Shard cost for upgrading a talent tier at the Sandman shop; called by SandmanMenuUi_OnBuySkillUpgrade.",
+   "locator": {
+    "called_by": [
+     "SandmanMenuUi_OnBuySkillUpgrade"
+    ],
+    "calls": [
+     "EntityValue_Lookup",
+     "SceneContextValue_Find"
+    ],
+    "consts": [
+     "0x1d60ae52",
+     "0x173900b2",
+     "0x187310ec"
+    ]
+   }
+  },
+  {
    "name": "MelodyDefinition_Ctor",
    "kind": "function",
    "category": "melodies",
@@ -5862,6 +6177,62 @@
    "refs": [
     "docs/_re"
    ]
+  },
+  {
+   "name": "AbilityController_OnActivate",
+   "kind": "function",
+   "category": "skill",
+   "raw": "FUN_1402c6af0",
+   "status": "unverified",
+   "signature": "void(void* ctrl)",
+   "note": "e04d Run 2-4 drcov: activates an AbilityController, resolves net channel bindings via Netcode_Channel_LookupById, and sets observable state.",
+   "locator": {
+    "calls": [
+     "FloatObservable_Set",
+     "GameScene_FindContextByTester",
+     "Netcode_Channel_LookupById"
+    ],
+    "consts": [
+     "0x17d370a7"
+    ]
+   }
+  },
+  {
+   "name": "AbilityController_OnDeactivate",
+   "kind": "function",
+   "category": "skill",
+   "raw": "FUN_1402c72f0",
+   "status": "unverified",
+   "signature": "void(void* ctrl)",
+   "note": "e04d Run 2-4 drcov: deactivates an AbilityController, triggers AbilityController_ConsumeChargeAndStartCooldown, and unsubscribes its net channel.",
+   "locator": {
+    "calls": [
+     "AbilityController_ConsumeChargeAndStartCooldown",
+     "Netcode_Channel_Unsubscribe"
+    ],
+    "consts": [
+     "0x1b8c9e19"
+    ]
+   }
+  },
+  {
+   "name": "AbilityController_ConsumeChargeAndStartCooldown",
+   "kind": "function",
+   "category": "skill",
+   "raw": "FUN_1402c7f70",
+   "status": "unverified",
+   "signature": "void(void* ctrl)",
+   "note": "e04d Run 2-4 drcov: consumes ability charges and starts cooldown timers on deactivation, firing entity ability-cast event triggers.",
+   "locator": {
+    "calls": [
+     "EntityEventTrigger_Fire",
+     "EntityComponentSettings_ResolveDisplayName"
+    ],
+    "consts": [
+     "0x1ab5dc94",
+     "0x1ab5dcf4"
+    ]
+   }
   },
   {
    "name": "NamedEvent_GainDreamShards_Ctor",
@@ -6018,6 +6389,81 @@
    "note": "The hero character controller's CLEAR_STAGGER handler (hero dispatcher channel map; see events-bus.md). Body: this+0x33c (f32, the accumulated stagger) = 0, then 0x1403c9ab0(this) returns the stagger threshold and, when it is > 0, pushes +0x33c / threshold to the gauge at this+0x8b0 via 0x1402f0890 (tail call). A .pdata function start. Its sibling RESET_STAGGER_RESILIENCE 0x1403cc1c0 is a two-instruction leaf (this+0x344 = 0; ret) with NO .pdata entry, so it is not hookable and is not mapped. Hooked read-only by R.status (rsmm/status.lua) to capture the controller and log +0x33c before and after a clear."
   },
   {
+   "name": "CharacterController_PopulateDamageFromStats",
+   "kind": "function",
+   "category": "combat",
+   "raw": "FUN_1403be4a0",
+   "status": "unverified",
+   "signature": "void(void* charCtrl, void* damageObj)",
+   "note": "e04d Run 4 gameplay drcov: populates base attack power, crit chance, and crit damage multipliers on a Damage object from character EntityValue stats.",
+   "locator": {
+    "calls": [
+     "EntityValue_Get",
+     "EntityValue_Lookup"
+    ],
+    "consts": [
+     "0x15c82d13",
+     "0x16907b72",
+     "0x18827f5c"
+    ]
+   }
+  },
+  {
+   "name": "EntityCpntDamage_GetSlotDamageMultiplierBonus",
+   "kind": "function",
+   "category": "combat",
+   "raw": "FUN_1403ceaa0",
+   "status": "unverified",
+   "signature": "float(void* damageCpnt, void* valueStore)",
+   "note": "e04d Run 4 gameplay drcov: reads per-ability-slot bonus damage multiplier percentages from EntityValue.",
+   "locator": {
+    "calls": [
+     "EntityValue_Get",
+     "EntityValueUnion_Destruct"
+    ],
+    "consts": [
+     "0x15a5cf40",
+     "0x183a609a"
+    ]
+   }
+  },
+  {
+   "name": "EntityCpntDamage_GetSlotCritChanceBonus",
+   "kind": "function",
+   "category": "combat",
+   "raw": "FUN_1403ceea0",
+   "status": "unverified",
+   "signature": "float(void* damageCpnt, void* valueStore)",
+   "note": "e04d Run 4 gameplay drcov: reads per-ability-slot bonus critical hit chance percentages from EntityValue.",
+   "locator": {
+    "calls": [
+     "EntityValue_Get",
+     "EntityValueUnion_Destruct"
+    ],
+    "consts": [
+     "0x15c7d484",
+     "0x183a60b6"
+    ]
+   }
+  },
+  {
+   "name": "EntityCpntHittable_ProcessIncomingHit",
+   "kind": "function",
+   "category": "combat",
+   "raw": "FUN_140823500",
+   "status": "unverified",
+   "signature": "void(void* hittable, void* hitData, void* source)",
+   "note": "e04d Run 4 gameplay drcov: central inbound hit receiver on EntityCpntHittable that routes hit validation and network hit replication via NamedEvent_Dispatch / NamedEvent_NetSendToPeer.",
+   "locator": {
+    "calls": [
+     "Entity_GetNetComponent",
+     "Entity_GetNetId",
+     "NamedEvent_Dispatch",
+     "NamedEvent_NetSendToPeer"
+    ]
+   }
+  },
+  {
    "name": "DefRegistry_Begin",
    "kind": "data",
    "category": "registry",
@@ -6140,6 +6586,49 @@
     "lines_max": 360
    },
    "note": "Starts a PUBLIC matchmaking search (Stormancer GameFinder) for the local party. Method of oCStormancerSceneContext (this = the scene context, the object at ui+0xa0). Builds the 'Analytics - Matchmaking start - difficulty: {} player count {}' log line through FUN_140950800, then queues the GameFinder find request. Two callers, both on the online book menu: FUN_14026c900 is the UI event handler - event 0x1c4d81e6 = the matchmaking button (calls this), event 0x194d13d1 = Join-With-Code (carries the code string and goes to FUN_1409134f0, never here); FUN_140263d10 is the per-frame menu tick that (re)starts the search while `FUN_14091d130(ctx) && !FUN_140915a00(ctx) && FUN_140915cb0(ctx)` holds - so a refused call is retried every frame until the player cancels. The text bank names the two menu pages Book_Page_Public_Search (with Matchmaking_Options_Player_Number) and Book_Page_Join_With_Code: matchmaking is the public path, party codes are not. Hooked by hook_online_gate.cpp to keep gameplay mods out of public matchmaking. Static RE on b9c3642884a8 2026-11-11; NOT yet proven in game."
+  },
+  {
+   "name": "PauseInfoCpnt_UpdatePeerPauseDisplay",
+   "kind": "function",
+   "category": "session",
+   "raw": "FUN_1402d7510",
+   "status": "unverified",
+   "signature": "void(void* cpnt, uint64_t peerId)",
+   "note": "e04d Run 4 gameplay drcov: resolves peer display name via StatReport_FindPeerEntry and fires EntityEventTrigger_Fire to update co-op pause/ally banner state.",
+   "locator": {
+    "calls": [
+     "GameScene_FindContextByTester",
+     "EntityEventTrigger_Fire"
+    ],
+    "offsets": [
+     "0x2f0",
+     "0x378",
+     "0x130",
+     "0x150",
+     "0x168"
+    ],
+    "lines_max": 100
+   }
+  },
+  {
+   "name": "StatReport_FindPeerEntry",
+   "kind": "function",
+   "category": "session",
+   "raw": "FUN_1402ebb70",
+   "status": "unverified",
+   "signature": "void*(void* peerMap, uint64_t* peerId)",
+   "note": "e04d Run 4 gameplay drcov: flat-hash-map lookup of a co-op peer entry (carrying peer ID and display name) by peerId; called by PauseInfoCpnt_UpdatePeerPauseDisplay.",
+   "locator": {
+    "called_by": [
+     "PauseInfoCpnt_UpdatePeerPauseDisplay"
+    ],
+    "consts": [
+     "0x7f7f7f7f7f7f7f7f"
+    ],
+    "offsets": [
+     "0x110"
+    ]
+   }
   },
   {
    "name": "InGameMenuGs_OnEnter",
@@ -7141,6 +7630,66 @@
    "refs": [
     "docs/_re/IN_GAME_UI.md"
    ]
+  },
+  {
+   "name": "SelectionMenuUiController_OpenChoiceList",
+   "kind": "function",
+   "category": "ui",
+   "raw": "FUN_14034b650",
+   "status": "unverified",
+   "signature": "void(void* menuCtrl, void* viewerTypeDesc, int32_t choiceCount)",
+   "note": "e04d Run 4 gameplay drcov: opens/repopulates the selection choice menu UI list (talents/magical objects) with N slot viewers.",
+   "locator": {
+    "called_by": [
+     "HeroController_OnSkillRerollRequested"
+    ],
+    "calls": [
+     "EntityComponent_Activate",
+     "EntityComponent_RunActivate",
+     "Entity_GetComponentByTester"
+    ]
+   }
+  },
+  {
+   "name": "SandmanMenuUi_OnBuyMagicalObject",
+   "kind": "function",
+   "category": "ui",
+   "raw": "FUN_14036bac0",
+   "status": "unverified",
+   "signature": "void(void* menuCtrl, void* slotViewer)",
+   "note": "e04d Run 4 gameplay drcov: Sandman shop purchase handler for a magical object slot (computes MagicalObject_ComputeScaledPrice, deducts shards via Hero_ModifyDreamShards, grants object).",
+   "locator": {
+    "calls": [
+     "Hero_ModifyDreamShards",
+     "MagicalObject_ComputeScaledPrice"
+    ],
+    "strings": [
+     "Sandman",
+     "Purchase"
+    ],
+    "consts": [
+     "0x1b5e6883"
+    ]
+   }
+  },
+  {
+   "name": "SandmanMenuUi_OnBuySkillUpgrade",
+   "kind": "function",
+   "category": "ui",
+   "raw": "FUN_14036c350",
+   "status": "unverified",
+   "signature": "void(void* menuCtrl, void* slotViewer)",
+   "note": "e04d Run 4 gameplay drcov: Sandman shop purchase handler for upgrading a talent tier (computes SkillController_ComputeUpgradeCost, deducts shards via Hero_ModifyDreamShards, calls SkillController_SetTier).",
+   "locator": {
+    "calls": [
+     "Hero_ModifyDreamShards",
+     "SkillController_SetTier"
+    ],
+    "strings": [
+     "Sandman",
+     "Purchase"
+    ]
+   }
   },
   {
    "name": "Input_Poll",
