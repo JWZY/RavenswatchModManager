@@ -1103,7 +1103,8 @@ def sdk_surface_findings(text: str) -> list[tuple[str, int, str]]:
     """``(severity, line, message)`` for SDK surface a mod's Lua must not use:
     errors for the raw hook / pointer namespaces, a `require` of an SDK
     submodule and writing into the SDK table (monkey-patching it); a warning
-    for R.debug (the caller drops it for a debug/test mod)."""
+    for R.debug (suppressed for debug/test mods), and migration warnings for
+    direct engine calls in all mods."""
     try:
         toks = tokenize(text)
     except LuaSyntaxError:
@@ -1152,11 +1153,14 @@ def sdk_surface_findings(text: str) -> list[tuple[str, int, str]]:
                 path.append(toks[j + 1].text)
                 j += 2
             elif toks[j].text == "[":
+                field = "[]"
+                if j + 2 < n and toks[j + 1].kind == "str" and toks[j + 2].text == "]":
+                    field = toks[j + 1].text
                 depth, j = 1, j + 1
                 while j < n and depth:
                     depth += {"[": 1, "]": -1}.get(toks[j].text, 0)
                     j += 1
-                path.append("[]")
+                path.append(field)
             else:
                 break
         if not path:
@@ -1167,6 +1171,12 @@ def sdk_surface_findings(text: str) -> list[tuple[str, int, str]]:
         if j < n and toks[j].kind == "op" and toks[j].text == "=":
             out.append(("error", t.line, f"{t.text}.{'.'.join(path)} = ... writes into the "
                         "SDK table (monkey-patching R); keep your own table instead"))
+        if len(path) >= 2 and path[0] == "engine" and path[1] in {"call", "call_safe", "fn"}:
+            api = ".".join([t.text, *path])
+            if path[1] != "fn" and j + 1 < n and toks[j].text == "(" and toks[j + 1].kind == "str":
+                api += f"({toks[j + 1].text!r})"
+            out.append(("migration", t.line, f"direct engine access {api} is deprecated in mod Lua; "
+                        "use the public SDK or request the missing capability"))
         if path[0] == "debug":
             out.append(("warn", t.line, f"{t.text}.debug.{path[1] if len(path) > 1 else ''}"
                         " is a debugging tool (R.debug.with_u32 writes memory); tag the "
@@ -1215,7 +1225,7 @@ def _lint_lua_api(modname: str, entry: Path) -> tuple[int, int]:
             if sev == "error":
                 print(f"  {_T_ERR}  {_ST.bold(modname)}: {_ST.accent(f'{rel}:{ln}')}: {msg}")
                 errs += 1
-            elif not debug_ok:
+            elif sev == "migration" or not debug_ok:
                 print(f"  {_T_WARN} {_ST.bold(modname)}: {_ST.accent(f'{rel}:{ln}')}: "
                       f"{_ST.dim(msg)}")
                 warns += 1
