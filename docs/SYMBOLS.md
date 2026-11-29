@@ -9,7 +9,7 @@ corpus (survives game updates); **va** = base-relative absolute (data globals);
 Functions tagged `callable` have a typed C++ accessor in `engine::` and a Lua
 resolver entry. See [CLAUDE.md] for the workflow.
 
-Total: **463** symbols across 29 categories.
+Total: **494** symbols across 29 categories.
 
 ## analytics
 
@@ -455,10 +455,20 @@ Total: **463** symbols across 29 categories.
 | `Registry_RegisterInstance` | `0x14030c700` | ✅ ok |  | void(void* definition) |
 | `Registry_UnregisterInstance` | `0x14030c780` | ✅ ok | ✔ | void(void*) |
 | `ResourceArchive_Default` | `0x141479580` | 📍 va |  | [2026-11-19: relocated 0x141472240 -> 0x141479580 for the 2026-11-17 patch (2a88a3bd564… |
+| `ResourceArchive_FindByName` | `0x14049d580` | ✅ ok | ✔ | void*(void* archiveMgr, void* nameStr, uint8_t walkLeaf) |
 | `ResourceCache_Parse` | `0x140492fa0` | ✅ ok |  | bool(void* outVector, void* cachePath) |
 | `ResourceCache_Submit` | `0x1404aa930` | ✅ ok |  | void(void* resourceSink, void* entryVector) |
+| `ResourceLibrary_FindLoaded` | `0x14049fdf0` | ✅ ok | ✔ | void*(void* library, void* refBlock, uint64_t flags) |
+| `ResourceLibrary_GetDefault` | `0x1404a1f70` | ✅ ok | ✔ | void*(void* library) |
+| `ResourceLibrary_LoadFromArchive` | `0x1404a0c80` | ✅ ok | ✔ | void(void* library, void* archive, void* refBlock, uint64_t flags, void* outPtr, void* … |
+| `ResourceLibrary_Request` | `0x1404a0630` | ✅ ok | ✔ | void(void* library, void* refBlock, uint64_t flags, void* outPtr, void* callback) |
 | `ResourceRef_Resolve` | `0x140492ad0` | ✅ ok | ✔ | void(void* refBlock, void* classDesc, void** outResolved, void* policy) |
+| `Resource_LoadFromFile` | `0x1404a2a40` | ✅ ok | ✔ | uint8_t(void* resource, uint8_t useCookedPath) |
 | `Resource_LookupByPath` | `0x14049b830` | ✅ ok | ✔ | void*(const char* decoded_path, void*, void*, void*) |
+| `Texture_InitFallback` | `0x14064d330` | ✅ ok | ✔ | void(void* texture) |
+| `g_ResourceArchiveMgr` | `0x141476c40` | 📍 va |  | oCResourceArchiveManager singleton passed to ResourceArchive_FindByName. |
+| `g_TextureLibrary` | `0x14146d300` | 📍 va |  | oCTLibrary<oCTexture> singleton passed to ResourceLibrary_Request (and UiWindow_AddPict… |
+| `oCTexture_Class` | `0x1414773f0` | 📍 va |  | oCTexture class descriptor (oCDtStatusIconStep+0x30, provider 0x53b64d -> g_TextureLibr… |
 
 ## rewards
 
@@ -544,6 +554,10 @@ Total: **463** symbols across 29 categories.
 | `BookPage_OpenChild` | `0x1403dc9f0` | ✅ ok | ✔ | void(void* parentPage, void* desc) |
 | `EntityComponent_RunActivate` | `0x140711c60` | ✅ ok | ✔ | void(oIEntityCpnt* cpnt) |
 | `EntityComponent_RunDeactivate` | `0x140711dc0` | ✅ ok | ✔ | void(oIEntityCpnt* cpnt) |
+| `GameUiCpnt_SetParentWindow` | `0x1407d70f0` | ✅ ok | ✔ | void(void* gameUiCpnt, void* parentWindow) |
+| `GameUiCpnt_UpdateAll` | `0x1407d73c0` | ✅ ok | ✔ | void(void* ctx, void* list) |
+| `GameUiCpnt_UpdatePosition` | `0x1407d7600` | ✅ ok | ✔ | void(void* gameUiCpnt) |
+| `GameUi_Project3dToWindow` | `0x14047ecb0` | ✅ ok | ✔ | void(void* gameUiMgr, void* window, void* worldPos3, void* cameraData, void* screenOffs… |
 | `GameUi_SetVisible` | `0x140551370` | ✅ ok | ✔ | void(void* window, u8 show, u8 instant) |
 | `HeroSelect_ConfirmBlockReason` | `0x1402685f0` | ✅ ok | ✔ | int(void* screen) |
 | `HeroSelect_ConfirmPressed` | `0x1403e1b90` | ✅ ok | ✔ | void(void* screen) |
@@ -576,6 +590,9 @@ Total: **463** symbols across 29 categories.
 | `SandmanMenuUi_OnBuyMagicalObject` | `0x14036bac0` | ❓ unverified |  | void(void* menuCtrl, void* slotViewer) |
 | `SandmanMenuUi_OnBuySkillUpgrade` | `0x14036c350` | ❓ unverified |  | void(void* menuCtrl, void* slotViewer) |
 | `SelectionMenuUiController_OpenChoiceList` | `0x14034b650` | ❓ unverified |  | void(void* menuCtrl, void* viewerTypeDesc, int32_t choiceCount) |
+| `StatusUiViewer_Bind` | `0x140442cf0` | ✅ ok | ✔ | void(void* self) |
+| `StatusUiViewer_RefreshIcon` | `0x140443750` | ✅ ok | ✔ | void(void* self, void* holder) |
+| `Status_FindIconStep` | `0x14024f760` | ✅ ok | ✔ | void*(void* statusRow, float value) |
 | `StringFormat_ArgPointer` | `0x1402bd540` | ❓ unverified |  | void(void** arg, oCString* out, FormatSpec* spec) |
 | `StringFormat_ArgString` | `0x14052a680` | ❓ unverified |  | void(oCString* arg, oCString* out, FormatSpec* spec) |
 | `StringVector_AssignFromArray` | `0x1401ba380` | ✅ ok | ✔ | void(void* vec, const oCString* items, u32 count) |
@@ -588,17 +605,31 @@ Total: **463** symbols across 29 categories.
 | `UiController_UnbindComponent` | `0x140346bd0` | ❓ unverified |  | void(void* uiController) |
 | `UiLabel_MeasureWrapped` | `0x140564700` | ✅ ok | ✔ | float* (void* label, float out[2]) |
 | `UiLabel_New` | `0x14056e200` | ✅ ok | ✔ | oCUILabel* () |
+| `UiLayouter_ApplyPositions` | `0x1407e3f50` | ✅ ok | ✔ | void(void* layouterCpnt, uint32_t cols, uint32_t rows) |
+| `UiLayouter_ClearSpawned` | `0x1407e39a0` | ✅ ok | ✔ | void(void* layouterCpnt) |
+| `UiLayouter_RebuildLayout` | `0x1407e3b40` | ✅ ok | ✔ | void(void* layouterCpnt) |
+| `UiLayouter_SpawnAndLayout` | `0x1407e3630` | ✅ ok | ✔ | void(void* layouterCpnt) |
+| `UiPictureCpnt_SetTexture` | `0x1407dd690` | ✅ ok | ✔ | void(void* pictureCpnt, void* texPtrSlot) |
+| `UiPicture_Draw` | `0x140558270` | ✅ ok | ✔ | void(void* picture, void* renderCtx, void* rect, void* uvRect) |
 | `UiScrollPanel_EnsureVisible` | `0x140554190` | ✅ ok | ✔ | void(void* panel, int top, int bottom) |
 | `UiScrollPanel_Init` | `0x140553ce0` | ✅ ok | ✔ | void(void* panel, uint32_t vertical, uint32_t a, uint8_t b, uint8_t c) |
 | `UiScrollPanel_Layout` | `0x140553e90` | ✅ ok | ✔ | void(void* panel) |
 | `UiScrollPanel_New` | `0x140402450` | ✅ ok | ✔ | oCUIScrollPanel* () |
 | `UiScrollPanel_UpdateBar` | `0x140553f90` | ✅ ok | ✔ | void(void* panel) |
+| `UiWindowCpnt_ApplySize` | `0x1407dff80` | ✅ ok | ✔ | void(void* windowCpnt) |
+| `UiWindowCpnt_ComputeTransformMatrix` | `0x1407e00b0` | ✅ ok | ✔ | void(void* windowCpnt, void* outMat3x2) |
+| `UiWindowCpnt_SetAlphaAndVisible` | `0x1407dff10` | ✅ ok | ✔ | void(void* windowCpnt, float alpha) |
 | `UiWindow_AddChild` | `0x140551f80` | ✅ ok | ✔ | void(void* parent, void* child) |
+| `UiWindow_AddPicture` | `0x140553130` | ✅ ok | ✔ | void*(void* parentWindow, void* resRef) |
 | `UiWindow_Destroy` | `0x14054fea0` | ✅ ok | ✔ | void(void* w) |
+| `UiWindow_FindChildById` | `0x140550e10` | ✅ ok | ✔ | void*(void* rootWindow, void* idPtr) |
+| `UiWindow_FindChildByIdAndType` | `0x140550d80` | ✅ ok | ✔ | void*(void* rootWindow, void* idPtr, void* classDesc) |
 | `UiWindow_FitParentWidth` | `0x140552d50` | ✅ ok | ✔ | void(void* w) |
 | `UiWindow_MeasureChildren` | `0x1405504e0` | ✅ ok | ✔ | int* (void* w, int out[2]) |
 | `UiWindow_RemoveChild` | `0x140552320` | ✅ ok | ✔ | void(void* parent, void* child) |
+| `UiWindow_Render` | `0x1405506f0` | ✅ ok | ✔ | void(void* window, void* renderCtx) |
 | `UiWindow_SetFont` | `0x140550680` | ✅ ok | ✔ | void(void* w, const void* font_ref) |
+| `UiWindow_SetPosition` | `0x1405503f0` | ✅ ok | ✔ | void(void* window, int x, int y) |
 | `UiWindow_SetSize` | `0x140551bb0` | ✅ ok | ✔ | void(void* w, int width, int height) |
 
 ## world
