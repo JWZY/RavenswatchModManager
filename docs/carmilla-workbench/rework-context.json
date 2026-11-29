@@ -1,0 +1,368 @@
+{
+  "asOf": "2026-11-28",
+  "release": {
+    "version": "0.4.11",
+    "title": "Carmilla Rework 0.4.11",
+    "url": "https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11",
+    "tag": "carmilla-rework-v0.4.11",
+    "commit": "0dfc639faba4e55bc72174ca16f6033976f013af",
+    "snapshot": "evidence/release-0.4.11.json",
+    "date": "28 November 2026",
+    "boundary": "Release behavior and playtest reports come from the GitHub handoff. They have not been independently replayed in this checkout.",
+    "changes": [
+      {
+        "name": "Impalement",
+        "behavior": "Consumes no BLOOD in Winged Form; retains 1% damage scaling per available BLOOD point. Normal form still spends BLOOD.",
+        "status": "Implemented",
+        "evidence": "Blood spending and damage comparisons in both forms still need a live check."
+      },
+      {
+        "name": "Life Tap",
+        "behavior": "Activation animation removed. A separate mapped TRAIT press during POWER attempts to preserve the same channel; normal Life Tap handles presses outside POWER.",
+        "status": "Partly playtested",
+        "evidence": "Animation removal was player-confirmed. Earlier builds still interrupted POWER; channel continuity on 0.4.11 is open."
+      },
+      {
+        "name": "Seductive Provocation",
+        "behavior": "The stationary DASH activation can now affect bosses.",
+        "status": "Implemented",
+        "evidence": "Boss filtering changed in data; live boss status application is unconfirmed. A moving-dash-end trigger is not shipped."
+      },
+      {
+        "name": "Onslaught",
+        "behavior": "After SPECIAL, the next DASH within 3 seconds rushes for 30/40/50/60% of SPECIAL’s base bite damage and 15 stagger at every rarity.",
+        "status": "Partly playtested",
+        "evidence": "Rush in Winged Form and the DASH indicator were player-confirmed. Exact rarity scaling and final crimson indicator still need checks. Stagger is recorded in the author’s current summary."
+      },
+      {
+        "name": "Blood Reserve",
+        "behavior": "+10/15/20/25% MOVE SPEED while BLOOD is strictly above 50%.",
+        "status": "Partly playtested",
+        "evidence": "The ownership gate was player-confirmed. Exact threshold and speed gains at every rarity remain unmeasured."
+      },
+      {
+        "name": "Blood Rage",
+        "behavior": "Quest completion makes POWER orb hits and explosions apply 40/50/60/70% of each hit’s damage as BLEED over 5 seconds.",
+        "status": "Partly playtested",
+        "evidence": "BLEED was player-confirmed. Fresh quest progress, exact completion hit, and channel/explosion damage by rarity still need checks. This replaces the earlier proposal for 20/25/30/35 flat total BLEED."
+      },
+      {
+        "name": "Puncture",
+        "behavior": "Deaths under Carmilla-applied BLEED can burst for 2/2.5/3/3.5× base damage nearby, using the restored Explosive Fire visual without Ignite.",
+        "status": "Partly playtested",
+        "evidence": "Death bursts and the restored visual were player-confirmed. Coverage of every BLEED source and all damage tiers is still open."
+      },
+      {
+        "name": "Razor Claws",
+        "behavior": "Vanilla BLEED behavior. The earlier +15% ATTACK speed addition was reverted.",
+        "status": "Reverted",
+        "evidence": "The handoff records the reversion and comparison against vanilla. Generating BLOOD from bleeding enemies is a new proposal, not shipped."
+      }
+    ],
+    "notes": [
+      "The first Life Tap input route intended to preserve POWER shipped in 0.4.11; animation removal alone had not solved the interruption.",
+      "Puncture returned to the fire visual after two reported crashes with the orb visual. The exact crash cause was not established.",
+      "Optional fast_level and short_blood_rage settings are built into the mod and default off. The separate testing helper is superseded."
+    ]
+  },
+  "thesis": "Keep her identity. Connect more of her kit.",
+  "framing": "A strong early game and an exceptional late-game combo can coexist with a weak middle and too many unrewarding talent choices.",
+  "curve": [
+    {
+      "stage": "Early game",
+      "assessment": "Strong foundations",
+      "detail": "Bat Master and Blood Orb’s base damage provide a strong start."
+    },
+    {
+      "stage": "Levels 6–9",
+      "assessment": "The softer middle",
+      "detail": "The author’s working assessment is that this stretch has fewer reliable payoffs."
+    },
+    {
+      "stage": "Level 10+",
+      "assessment": "A concentrated spike",
+      "detail": "Mass Punishment + Cruel Strike can dominate the late game; alternatives should still feel worthwhile."
+    }
+  ],
+  "goals": [
+    {
+      "title": "Reduce the outliers",
+      "text": "Address the Cruel Strike + Mass Punishment peak while recognizing that Cruel Strike can feel underwhelming on its own."
+    },
+    {
+      "title": "Smooth the power curve",
+      "text": "Improve the experience when those two talents are not selected together, especially through levels 6–9."
+    },
+    {
+      "title": "Keep POWER relevant",
+      "text": "Make POWER useful late game even without a dedicated POWER build."
+    },
+    {
+      "title": "Respect her limitations",
+      "text": "Keep meaningful costs and weaknesses rather than giving every build a solution to everything."
+    }
+  ],
+  "identity": [
+    "BLEED application and payoff",
+    "BLOOD and health as resources",
+    "High mobility and the Dhampir theme"
+  ],
+  "constraints": [
+    "Reduced healing at night",
+    "No armor or shield in her base kit",
+    "Resource spending and exposure should remain meaningful"
+  ],
+  "combo": {
+    "title": "Cruel Strike × Mass Punishment",
+    "premise": "The concern is both multiplication and access: a strong final hit becomes easy to repeat through a mobile, wide-area shortcut.",
+    "reports": [
+      {
+        "speaker": "Heredos",
+        "time": "3:20 PM",
+        "quote": "Both are multiplicative with each other also hitting 4 hits normal makes less damage than cheating with this talent to reach final combo",
+        "reading": "Reports that the multipliers combine and that repeatedly skipping to the finisher outperforms playing the full four-hit sequence."
+      },
+      {
+        "speaker": "Pam",
+        "time": "3:23 PM",
+        "quote": "it's probably the highest base damage value only requiring a single talent to be enabled (cruel strikes), it also has massive 360 AoE combined with dash, it makes it a camp clearing ability that moves fast don't bring up gepetto unstable please I didn't test it, but the values I picked for the No fun allowed patch were 100 to 250 (instead of 400+ ?)",
+        "reading": "Points to the combination of a large hit, 360° coverage and dash mobility. The 100–250 versus 400+ figures describe a separate balance experiment, not an approved value for this mod."
+      },
+      {
+        "speaker": "Heredos",
+        "time": "10:10 PM",
+        "quote": "Base 1st hit 35 multiplayer mass multiplayer 4.2 (make mass 183 ) add Cruel Strike now it’s 500",
+        "reading": "Reports an approximately 500-damage result with the combination. The intermediate numbers are not a reproducible formula: 35 × 4.2 is 147, not 183."
+      },
+      {
+        "speaker": "Heredos",
+        "time": "Follow-up",
+        "quote": "My immediate fix make Cruel Strike add negative multiplier similar to how Flora dodge from Romeo works 40% of base to 70% of base instead of 125 to 175",
+        "reading": "Suggests a 40–70% base-damage modifier for the shortcut. This is a community proposal; it has not been selected or implemented."
+      }
+    ],
+    "questions": [
+      "How much comes from Mass Punishment’s base hit, and how much from Cruel Strike’s multiplier?",
+      "At equal stats and elapsed time, how does a complete combo compare with repeated DASH → finisher?",
+      "How much of the advantage comes from 360° coverage and mobility rather than damage alone?",
+      "Would reducing the shared multiplier weaken Cruel Strike’s ordinary finisher too much?"
+    ],
+    "boundary": "These are player reports from the conversation supplied by the author. The transcript does not establish exact formulas, controlled DPS measurements, or an approved nerf."
+  },
+  "themes": [
+    {
+      "id": "power-trait",
+      "title": "POWER and TRAIT",
+      "summary": "Let resource choices support an ongoing cast.",
+      "ideas": [
+        {
+          "id": "trait-bleed",
+          "title": "Sacrifice health for BLEED during POWER",
+          "detail": "Press TRAIT during a POWER channel to sacrifice health and apply BLEED.",
+          "status": "Proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Keep POWER relevant",
+            "Respect her limitations"
+          ]
+        },
+        {
+          "id": "life-tap-power",
+          "title": "Life Tap during POWER",
+          "detail": "Activate Life Tap without interrupting the current orb.",
+          "status": "Release path; test pending",
+          "source": "Community request; implemented route in 0.4.11",
+          "goals": [
+            "Keep POWER relevant"
+          ],
+          "note": "The release already attempts this; channel continuity is the remaining question."
+        },
+        {
+          "id": "trait-explosion",
+          "title": "Blood Rage explosion on TRAIT",
+          "detail": "Using TRAIT during POWER could trigger a POWER explosion through Blood Rage.",
+          "status": "Proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Keep POWER relevant"
+          ],
+          "note": "Separate from Blood Rage’s shipped BLEED-on-hit reward."
+        },
+        {
+          "id": "orb-health",
+          "title": "Let the orb collect health orbs",
+          "detail": "Blood Orb could collect health orbs it passes through.",
+          "status": "Proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Smooth the power curve"
+          ],
+          "note": "The collection and healing rules have not been specified."
+        }
+      ]
+    },
+    {
+      "id": "blood-economy",
+      "title": "BLOOD generation, storage and overflow",
+      "summary": "Give holding and spending BLOOD clearer payoffs.",
+      "ideas": [
+        {
+          "id": "capacity-generation",
+          "title": "Capacity and generation grow together",
+          "detail": "Blood Reserve could grant +20/30/40/50% maximum BLOOD and the same increase to generation, preserving the number of attacks needed to fill the pool.",
+          "status": "Alternative proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Smooth the power curve"
+          ],
+          "note": "An alternative to the shipped movement-speed reward, not an additional confirmed bonus."
+        },
+        {
+          "id": "razor-blood",
+          "title": "Razor Claws generates BLOOD over time",
+          "detail": "Gain BLOOD over time from bleeding enemies.",
+          "status": "Proposal",
+          "source": "Later feedback supplied by the author",
+          "goals": [
+            "Smooth the power curve"
+          ],
+          "note": "Rate, enemy cap, attribution and refresh behavior are not defined."
+        },
+        {
+          "id": "reserve-damage",
+          "title": "Blood Reserve rewards a fuller pool",
+          "detail": "The more BLOOD Carmilla holds, the more damage she deals.",
+          "status": "Alternative proposal",
+          "source": "Later feedback supplied by the author",
+          "goals": [
+            "Smooth the power curve"
+          ],
+          "note": "Another alternative to the current movement bonus; scaling is undecided."
+        },
+        {
+          "id": "overflow-damage",
+          "title": "Spend overflow BLOOD for extra damage",
+          "detail": "BLOOD gained above capacity could be spent to enhance damage.",
+          "status": "Proposal",
+          "source": "Later feedback supplied by the author",
+          "goals": [
+            "Smooth the power curve",
+            "Respect her limitations"
+          ],
+          "note": "No storage window, conversion rate or affected ability has been chosen."
+        }
+      ]
+    },
+    {
+      "id": "trait-uptime",
+      "title": "TRAIT access and uptime",
+      "summary": "Reward managing the resource without erasing its cost.",
+      "ideas": [
+        {
+          "id": "trait-reset",
+          "title": "Reset TRAIT at full BLOOD",
+          "detail": "Reaching maximum BLOOD resets the TRAIT cooldown.",
+          "status": "Proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Smooth the power curve",
+            "Respect her limitations"
+          ]
+        },
+        {
+          "id": "trait-uptime-cooldown",
+          "title": "TRAIT uptime reduces its cooldown",
+          "detail": "Reduce TRAIT cooldown by 0.2 seconds for each second of TRAIT uptime.",
+          "status": "Proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Smooth the power curve",
+            "Respect her limitations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bleed-sustain",
+      "title": "BLEED upkeep and health payoffs",
+      "summary": "Make prerequisites easier to sustain across different builds.",
+      "ideas": [
+        {
+          "id": "boiling-refresh",
+          "title": "Refresh Boiling Blood’s regeneration",
+          "detail": "Refresh regeneration when the effect ends, or once per second while sacrificing health.",
+          "status": "Proposal · two variants",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Smooth the power curve",
+            "Respect her limitations"
+          ],
+          "note": "The two refresh rules are alternatives; neither has been selected."
+        },
+        {
+          "id": "extend-bleed",
+          "title": "Extend BLEED through a talent",
+          "detail": "Add a talent that extends BLEED duration.",
+          "status": "Proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Keep POWER relevant"
+          ],
+          "note": "The discussion flagged potentially excessive combinations with Merlin and Scarlet."
+        },
+        {
+          "id": "trait-vulnerable",
+          "title": "TRAIT exposes bleeding enemies",
+          "detail": "Activating TRAIT or Life Tap applies VULNERABLE to nearby bleeding enemies.",
+          "status": "Proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Keep POWER relevant",
+            "Smooth the power curve"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finishers-mobility",
+      "title": "Finishers and movement",
+      "summary": "Separate useful base attacks from the late-game combo outlier.",
+      "ideas": [
+        {
+          "id": "base-finisher",
+          "title": "Raise the base ATTACK finisher",
+          "detail": "Increase the base combo finisher’s damage.",
+          "status": "Proposal",
+          "source": "Community ideas supplied by the author",
+          "goals": [
+            "Smooth the power curve",
+            "Reduce the outliers"
+          ]
+        },
+        {
+          "id": "cruel-multiplier",
+          "title": "Reduce the Cruel Strike shortcut multiplier",
+          "detail": "Heredos proposes 40–70% of base damage instead of the reported 125–175%, referencing Flora’s dodge as an analogy.",
+          "status": "Proposal · unverified values",
+          "source": "Heredos, supplied discussion",
+          "goals": [
+            "Reduce the outliers"
+          ],
+          "note": "No nerf is approved. Compare its standalone value as well as Mass Punishment’s payoff."
+        },
+        {
+          "id": "puncture-full-blood",
+          "title": "A full-BLOOD Puncture payoff",
+          "detail": "At full BLOOD, give Puncture the “Vajra treatment.”",
+          "status": "Concept · needs definition",
+          "source": "Later feedback supplied by the author",
+          "goals": [
+            "Smooth the power curve"
+          ],
+          "note": "The analogy is preserved as given; the exact trigger and effect have not been specified. This is separate from the shipped death burst."
+        }
+      ]
+    }
+  ],
+  "sourceNote": "Community material was supplied in this chat on 28 November 2026. Original message dates and a public conversation link were not supplied. Speaker names are retained only where given. No new balance decision is implied."
+}

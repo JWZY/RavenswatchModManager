@@ -1,4 +1,92 @@
-# Carmilla working context — 26 November 2026
+# Carmilla working context — updated 28 November 2026
+
+## Current source of truth: published 0.4.11
+
+The user continued development on another machine and supplied the latest release,
+design goals and a community conversation. This session organizes that context in
+the HTML workbench and commits the study. **No new balance choice or mod change is
+authorized by this context-only request.**
+
+Current release: [Carmilla Rework 0.4.11](https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11),
+tag `carmilla-rework-v0.4.11`, commit `0dfc639faba4e55bc72174ca16f6033976f013af`.
+Published 28 November in America/Toronto (29 November UTC). The GitHub release
+handoff is preserved in [evidence/release-0.4.11.json](evidence/release-0.4.11.json).
+Release claims and player reports have not been independently replayed here.
+
+The latest release supersedes the local 0.4.3 candidate below:
+
+- Impalement consumes no BLOOD in Winged Form, with existing blood-based damage scaling retained.
+- Life Tap's activation animation is removed. 0.4.11 adds a mapped TRAIT press
+  during POWER; preserving the same channel still needs a live check.
+- Seductive Provocation's stationary DASH activation can affect bosses.
+  The moving-dash-end proposal remains unshipped.
+- Onslaught uses the next DASH within three seconds of SPECIAL, for
+  30/40/50/60% base bite damage. The author's current summary specifies 15 stagger.
+- Blood Reserve grants 10/15/20/25% MOVE SPEED while BLOOD is strictly above 50%.
+- Completed Blood Rage applies 40/50/60/70% of each POWER orb or explosion hit
+  as BLEED over five seconds. This supersedes the earlier flat 20/25/30/35 idea
+  and the old local assessment that missing assets blocked implementation.
+- Puncture bursts on deaths under Carmilla-applied BLEED for 2/2.5/3/3.5× base
+  damage, with the restored fire visual and no Ignite.
+- Razor Claws is vanilla again; the additional 15% ATTACK speed was reverted.
+
+The local builder, tests, old release documents and binary snapshots have **not**
+been brought forward from the other machine. Do not rebuild or call the local
+0.4.3 candidate current merely because those files remain here. The previous
+instruction to keep 0.4.3 belongs to that historical iteration.
+
+## Current design philosophy and community context
+
+The author's assessment: Bat Master and Blood Orb make the early game strong;
+levels 6–9 are weaker; Mass Punishment + Cruel Strike creates a strong level-10+
+spike. A volatile talent pool leaves too many underwhelming alternatives.
+
+The four goals are to reduce outliers while preserving standalone talent value,
+smooth the curve without that combo, keep uninvested POWER useful late, and
+respect deliberate limitations. Preserve BLEED, BLOOD/health as resources,
+mobility and the Dhampir identity. Reduced night healing, no base armor/shield,
+and meaningful resource costs are constraints, not automatic defects to remove.
+
+[rework-context.json](rework-context.json) contains the complete organized material:
+
+- Five themes and sixteen ideas: POWER/TRAIT, BLOOD economy, TRAIT uptime,
+  BLEED/sustain, and finishers/movement.
+- Attributed reports from Heredos and Pam about Cruel Strike × Mass Punishment.
+  Multiplication, finisher access, 360° coverage and dash mobility are distinct
+  hypotheses. Reported damage numbers are not a validated formula; 35 × 4.2 is
+  147, not the quoted 183. No nerf has been selected.
+- Blood Reserve capacity/generation and stored-blood damage ideas are competing
+  alternatives to the shipped movement bonus. Boiling Blood's two refresh rules
+  are also alternatives. “Vajra treatment” for Puncture remains undefined.
+- Life Tap during POWER already has a release implementation path; it is not a
+  fresh unimplemented idea. Blood Rage's proposed TRAIT explosion is separate
+  from its shipped BLEED reward.
+
+The original conversation dates and a public chat link were not provided. Quotes
+are attributed only where the user supplied a name. Idea-to-goal mappings are
+editorial organization, not new decisions or measured results.
+
+## Workbench organization
+
+- `#direction`: goals, qualitative power curve, identity and constraints.
+- `#review`: current 0.4.11 behaviors and verification status; 0.4.2 inspection
+  retained in a collapsed historical section.
+- `#feedback`: new community discussion and all ideas; earlier discussion archived.
+- Talent comparison remains the landing page. Base kits, talent buckets and
+  browser-saved tiers retain their game-reference purpose and user overrides:
+  Heartbreak / Mistress of Pain / Mass Punishment are ULT-only, Cruel Strike is
+  DSH-only, Injection is SPL-only.
+
+Keep removed pages removed. The resolved Life Tap / Angel and Demon / Gust
+interaction remains closed, and version-matching work remains deferred.
+
+---
+
+# Historical session record — 26 November 2026
+
+Everything below preserves earlier reasoning and local candidates. It is not the
+current release contract; the 0.4.11 section above takes precedence.
+
 
 ## Purpose and boundary
 
@@ -6,7 +94,7 @@ The user requested a talent/synergy hardening pass, a review of their edited pac
 
 Reviewed input: `/Users/javan/Downloads/carmilla-rework/`, manifest version **0.4.2** by Arch. See `package-hashes.json` for exact hashes. The screenshot repeats the earlier inventory and is not independent evidence of game mechanics.
 
-Current output: **0.4.3 test candidate**, `/Users/javan/Downloads/carmilla-rework-0.4.3.zip`, on `codex/carmilla-rework-fixes`. See [release notes](releases/0.4.3.md) for fixes, reproducible build instructions, validation and remaining work. The original input and game/save files were not changed. The study branch remains the historical comparison snapshot.
+Historical local output: **0.4.3 test candidate**, `/Users/javan/Downloads/carmilla-rework-0.4.3.zip`, on `codex/carmilla-rework-fixes`. See [release notes](releases/0.4.3.md) for fixes, reproducible build instructions, validation and remaining work. The original input and game/save files were not changed. The study branch remains the historical comparison snapshot.
 
 ## Prior user choices versus this package
 

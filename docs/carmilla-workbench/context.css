@@ -1,0 +1,104 @@
+/* Release and design context share the workbench's paper, type and ruled rows. */
+#direction h1 { max-width: 680px; }
+.context-content { margin-top: 30px; }
+.context-boundary { color: var(--muted); font-size: 13px; max-width: 95ch; }
+.power-curve { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin: 30px 0 48px; }
+.power-curve article { border-top: 2px solid var(--accent); padding-top: 18px; }
+.curve-stage { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 12px; }
+.power-curve h2 { font-size: 26px; margin-bottom: 12px; }
+.power-curve article > p:last-child { font-size: 14px; color: var(--muted); }
+.direction-section { margin-top: 42px; }
+.direction-section h2 { font-size: 31px; }
+.design-goals { list-style: none; margin: 26px 0 0; padding: 0; }
+.design-goals li { display: grid; grid-template-columns: 50px 1fr; gap: 20px; border-top: 1px solid var(--line); padding: 22px 0; }
+.design-goals li > span { color: var(--accent); font: 500 27px/1.3 Newsreader, Georgia, serif; }
+.design-goals h3 { font-size: 16px; margin: 0 0 8px; }
+.design-goals p { font-size: 14px; margin: 0; }
+.identity-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; border-top: 1px solid var(--ink); padding-top: 24px; }
+.identity-columns ul, .combo-questions ul, .release-notes ul { padding-left: 18px; font-size: 14px; }
+.identity-columns li, .combo-questions li, .release-notes li { margin: 9px 0; }
+.direction-question { margin-top: 42px; padding: 26px 30px; background: var(--cream); }
+.direction-question h2 { font-size: 30px; }
+.direction-question p:not(.eyebrow) { font-size: 14px; }
+.context-next { display: flex; flex-wrap: wrap; gap: 18px 30px; margin: 30px 0; font-size: 13px; }
+.release-heading { display: flex; align-items: baseline; gap: 10px 20px; flex-wrap: wrap; border-top: 1px solid var(--ink); padding-top: 18px; margin-bottom: 18px; }
+.release-heading strong { font-size: 18px; }
+.release-heading span, .release-heading a { font-size: 13px; }
+.release-heading span { color: var(--muted); }
+.release-heading a { margin-left: auto; }
+.release-table { width: 100%; border-collapse: collapse; text-align: left; margin: 28px 0; }
+.release-table caption { text-align: left; font-size: 13px; color: var(--muted); padding-bottom: 12px; }
+.release-table thead th { font-size: 12px; font-weight: 500; padding: 13px 14px; background: var(--cream); border-top: 1px solid var(--ink); }
+.release-table tbody th, .release-table td { vertical-align: top; font-size: 13px; line-height: 1.7; border-top: 1px solid var(--line); padding: 20px 14px; overflow-wrap: anywhere; }
+.release-table tbody th { width: 19%; font-size: 14px; font-weight: 600; }
+.release-table td:nth-child(2) { width: 44%; }
+.release-table td:last-child { color: var(--muted); }
+.release-table tr:last-child > * { border-bottom: 1px solid var(--line); }
+.release-state { display: block; color: var(--ink); font-size: 12px; margin-bottom: 7px; }
+.context-disclosure { border-top: 1px solid var(--line); }
+.context-disclosure > summary { padding: 20px 0; cursor: pointer; font-size: 14px; }
+.context-disclosure > summary:hover, .report-quote summary:hover { color: var(--accent); }
+.historical-review { margin-top: 32px; }
+.combo-discussion > h2 { font-size: 35px; }
+.combo-premise { max-width: 78ch; font-size: 16px; }
+.player-reports { margin: 26px 0; }
+.player-reports article { display: grid; grid-template-columns: 120px 1fr; gap: 10px 28px; border-top: 1px solid var(--line); padding: 22px 0; }
+.report-attribution { font-size: 14px; font-weight: 600; margin: 0; }
+.report-attribution span { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 4px; }
+.player-reports article > p:nth-child(2) { margin: 0; font-size: 14px; }
+.report-quote { grid-column: 2; }
+.report-quote summary { cursor: pointer; font-size: 12px; color: var(--muted); padding: 4px 0; }
+.report-quote blockquote { font-size: 21px; margin: 18px 0 0; padding-left: 18px; border-left: 2px solid var(--accent); }
+.report-quote blockquote:before { content: none; }
+.combo-questions { padding: 20px 25px; background: var(--cream); margin-bottom: 20px; }
+.combo-questions h3 { font-size: 15px; }
+.ideas-section { margin-top: 50px; }
+.ideas-section > p:not(.eyebrow) { font-size: 14px; }
+.idea-theme:last-of-type { border-bottom: 1px solid var(--line); }
+.idea-theme > summary { display: flex; gap: 18px; align-items: baseline; list-style: none; }
+.idea-theme > summary::-webkit-details-marker { display: none; }
+.idea-theme > summary:before { content: '+'; color: var(--accent); font-size: 20px; width: 14px; flex-shrink: 0; }
+.idea-theme[open] > summary:before { content: '−'; }
+.idea-theme summary strong { font-size: 17px; font-weight: 500; }
+.idea-theme summary small { display: block; font-size: 13px; color: var(--muted); margin-top: 7px; }
+.idea-count { white-space: nowrap; margin-left: auto; font-size: 12px; color: var(--muted); }
+.idea-row { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 30px; padding: 24px 0; margin-left: 32px; border-top: 1px solid var(--line); }
+.idea-label h3 { font-size: 15px; margin: 0 0 10px; line-height: 1.6; }
+.idea-status { font-size: 12px; color: var(--accent); }
+.idea-row p { font-size: 14px; margin: 0 0 10px; }
+.idea-row .idea-note { color: var(--muted); }
+.idea-row .idea-goals, .idea-row .idea-source { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+@media (max-width: 900px) {
+  .power-curve { gap: 18px; }
+  .power-curve h2 { font-size: 24px; }
+  .release-table tbody th, .release-table td { padding: 16px 10px; }
+}
+@media (max-width: 760px) {
+  .power-curve, .identity-columns { grid-template-columns: 1fr; gap: 20px; }
+  .power-curve { margin-bottom: 32px; }
+  .power-curve article { padding-top: 14px; }
+  .power-curve article p:last-child { margin-bottom: 0; }
+  .curve-stage { margin-bottom: 6px; }
+  .design-goals li { grid-template-columns: 30px 1fr; gap: 15px; }
+  .direction-section h2, .direction-question h2, .combo-discussion > h2 { font-size: 28px; }
+  .direction-question { padding: 22px; }
+  .release-heading a { margin-left: 0; }
+  .release-table, .release-table caption, .release-table tbody, .release-table tr, .release-table tbody th, .release-table td { display: block; width: auto; }
+  .release-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .release-table tr { padding: 18px 0; border-top: 1px solid var(--line); }
+  .release-table tbody th, .release-table td, .release-table tr:last-child > * { padding: 0; border: 0; }
+  .release-table tbody th { font-size: 16px; padding-bottom: 10px; }
+  .release-table td:nth-child(2) { width: auto; margin-bottom: 14px; }
+  .release-state { margin-bottom: 4px; }
+  .player-reports article { grid-template-columns: 1fr; gap: 10px; }
+  .report-attribution span { display: inline; margin-left: 10px; }
+  .report-quote { grid-column: auto; }
+  .combo-questions { padding: 20px; }
+  .idea-theme summary strong { font-size: 15px; }
+  .idea-theme > summary { gap: 12px; }
+  .idea-theme summary small { font-size: 12px; }
+  .idea-row { grid-template-columns: 1fr; gap: 14px; margin-left: 26px; }
+}
+@media print {
+  .release-table tr, .design-goals li, .idea-row { break-inside: avoid; }
+}

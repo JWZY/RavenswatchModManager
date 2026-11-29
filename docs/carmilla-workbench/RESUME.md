@@ -1,63 +1,76 @@
 # Resume the Carmilla rework study
 
-The comparison study was saved and pushed on `codex/carmilla-rework-study` at `7ab760a9` on 26 November 2026. Engineering fixes continue on `codex/carmilla-rework-fixes`.
+## Current baseline and scope
 
-## Current focus
+Read [context.md](context.md) and [rework-context.json](rework-context.json) first.
+The user continued on another machine. The current published release is
+[Carmilla Rework 0.4.11](https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11),
+not the old 0.4.3 candidate in this checkout. The full release handoff and asset
+metadata are preserved in [evidence/release-0.4.11.json](evidence/release-0.4.11.json).
 
-Open http://127.0.0.1:8765/#carmilla-tiers for the Carmilla-only tier matrix: S/A/B/C/D/Unranked rows and ability-bucket columns. Ability tags replace acquisition labels; overlapping talents appear in multiple columns with linked rankings. All 26 talents start unranked; placements save in this browser and can be undone or reset. No balance ranking has been chosen for the user.
+This session updates and commits the **HTML study and context only**. It does not
+sync the mod implementation, build a package, or select new balance changes.
+The comparison study was previously pushed on `codex/carmilla-rework-study`;
+this work continues on `codex/carmilla-rework-fixes`.
 
-The resolved TRAIT interaction has been removed from active concerns. Version-matching work is deferred; do not make either a recurring next step.
+Key corrections to older local notes:
 
-## Latest deliverable
+- Blood Rage's completed quest applies **40/50/60/70% of each POWER orb/explosion
+  hit as BLEED over five seconds**. The flat 20/25/30/35 proposal is superseded.
+- Puncture's BLEED death bursts are implemented, at **2/2.5/3/3.5× base damage**.
+- Razor Claws' added attack speed was reverted; its current behavior is vanilla.
+- Blood Reserve grants **10/15/20/25% MOVE SPEED above 50% BLOOD**.
+- Life Tap has a new input path during POWER in 0.4.11. Animation removal alone
+  did not prevent interruption; channel continuity still needs live confirmation.
+- Impalement retains BLOOD in Winged Form. Onslaught retains its three-second
+  SPECIAL → DASH window and 30/40/50/60% bite fractions; author specifies 15 stagger.
+- Seductive Provocation can affect bosses via stationary DASH; dash-end is unshipped.
 
-`/Users/javan/Downloads/carmilla-rework-0.4.3.zip` is a data-only test candidate.
-Read [0.4.3 release notes](releases/0.4.3.md) first for changes, the build recipe,
-validation and gameplay checks. Onslaught now uses the user-approved
-30/40/50/60% base-bite fractions with the copied bite effects removed. Dash
-routing, readiness cleanup and Blood Reserve cleanup were also corrected.
-57 automated tests passed; package lint reports no errors or warnings.
-In-game behavior remains unverified. Seductive Provocation's dash-end redesign
-is still pending. The supplied 0.4.2 folder remains unchanged.
+Reported playtests are attributed to the release handoff, not independently
+verified here. Local builder/test/release files still describe older iterations.
+Do not treat the earlier “keep 0.4.3” instruction as current or publish an old build.
 
-## Start here
+## Continue the working session
 
-The study deliverable is a simple comparison table: all 78 talents from Carmilla, Scarlet, and Aladdin, with one hero per column and sections for Dash, Attack, Power, Special, Defense, Trait, both Ultimates, and General & resources. Talents repeat under each direct trigger, affected ability, or explicit scaling connection.
+Open http://127.0.0.1:8765/#direction for goals, identity and constraints.
+`#review` presents the current release; `#feedback` holds the community discussion
+and sixteen ideas across five themes. The user's four goals are to reduce
+outliers, smooth the curve without Cruel Strike + Mass Punishment, keep uninvested
+POWER useful late, and preserve deliberate weaknesses. All community suggestions
+remain proposals unless explicitly identified as already in the release.
 
-From the repository root:
+From the repository root, if the existing server is not running:
 
 ```sh
 python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/carmilla-workbench
 ```
 
-Open http://127.0.0.1:8765/#talent-map . If the existing local server is still running, use that URL directly.
+The default landing page is still `#talent-map`: all 78 talents in one comparison
+table. `#base-kits` aligns eight ability slots. `#inventory` is the detailed game
+reference / 0.4.2 archive, clearly distinguished from the current release.
+`#carmilla-tiers` keeps all 26 talents in S/A/B/C/D/Unranked rows and ability columns.
+Rankings save in this browser under `carmilla-tier-list-v1`; do not clear or migrate
+that storage for context edits. No balance ranking is preselected.
 
-The Working read and Sources & session notes pages were removed at the user's request. The remaining pages are Carmilla tiers, Talent comparison, Base kits, Carmilla details, Your mod, Build connections, and Player feedback.
+User grouping overrides: Heartbreak, Mistress of Pain and Mass Punishment are
+ULT-only; Cruel Strike is DSH-only; Injection is SPL-only. Preserve rework-focus
+red names and linked rankings for overlapping talents.
 
-## Current direction
+The Working read and Sources/session-notes pages stay removed. The resolved
+Life Tap / Angel and Demon / Gust interaction remains closed. Version-matching
+work remains deferred; neither is a recurring next step.
 
-First rework priorities, shown in red: Heartbreak, Mistress of Pain, Boiling Blood, Blood Reserve, Onslaught, Seductive Provocation, Puncture, Dream Scimitars, Sand Vortex, and Spinning Strikes.
+## Evidence and historical material
 
-Previously agreed behavior:
+- `rework-context.json` and `evidence/release-0.4.11.json`: latest organized context
+  and its release source. Original community dates/link were not supplied.
+- `research.json`, `talent-atlas.json`, `base-kits.json`: 26 November inventories,
+  not silently updated to the mod release.
+- `talent-groups.json`: shared grouping map with the user's overrides.
+- `review.md`, `evidence.txt`, `package-hashes.json`, older release notes and decoded
+  snapshots: historical 0.4.2 input / local candidate evidence.
+- `context.md`: latest source-of-truth section followed by explicitly historical
+  session records, retained so older choices remain understandable.
 
-- Seductive Provocation should trigger at the end of DASH and retain the existing cooldown.
-- Blood Reserve should replace capacity with 10/15/20/25% attack speed while blood is strictly above 50% of effective maximum.
-- Onslaught should be armed by SPECIAL, trigger through DASH, and deal 30/40/50/60% of SPECIAL's base bite damage without copying its talent effects. These percentages are explicitly approved and applied in 0.4.3.
-
-The comparison table uses the published game reference; modified Onslaught behavior is described in the package review and release notes rather than mixed into that baseline.
-
-## Read in this order
-
-1. `context.md`: decisions, player feedback, findings, uncertainty, and the sequence of UI requests.
-2. `review.md`: the supplied Carmilla 0.4.2 package review and required gameplay checks.
-3. `research.json`, `talent-atlas.json`, and `base-kits.json`: the detailed inventories.
-4. `talent-groups.json`: explicit grouping for the simple comparison table.
-5. `../../docs/carmilla-rework-spec.md` and `../../docs/carmilla-rework-feasibility.md`: earlier design and feasibility context; these predate receipt of the modified package.
-6. `../../tools/carmilla_rework/README.md`: deterministic package builder, offline behavior model and read-only exporter. The tooling stays in the repository; only the generated data package is installable.
-
-## Preserved evidence
-
-`evidence/` contains the decoded supplied Carmilla base/Update6 graphs, link-check results, English text, official hero snapshots, current UI screenshots, and the comparison-check report. `evidence/sha256.json` records their hashes. These are copies of the session's selected `.artifacts/carmilla-review/` files; scratch bundles and redundant screenshots are omitted.
-
-The supplied original mod remains at `/Users/javan/Downloads/carmilla-rework/` on this machine and is not included in the branch. Its file hashes are recorded in `package-hashes.json`. Decoded snapshots are from that modified package, not a pristine game baseline.
-
-Gameplay, exact effect inheritance, multiplayer behavior, and installation/restoration have not been validated. The official cards establish published intent; the group assignments are analysis. Retain those distinctions when continuing.
+The original supplied package at `/Users/javan/Downloads/carmilla-rework/` is not
+included in this branch. No game installation or saves were changed in this session.

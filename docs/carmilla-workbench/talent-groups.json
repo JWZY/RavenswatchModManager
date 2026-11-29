@@ -45,9 +45,7 @@
   "groups": {
     "Carmilla": {
       "Cruel Strike": [
-        "DASH",
-        "ATTACK",
-        "DEFENSE"
+        "DASH"
       ],
       "Onslaught": [
         "ATTACK",
@@ -66,7 +64,6 @@
         "POWER"
       ],
       "Injection": [
-        "POWER",
         "SPECIAL"
       ],
       "Wild Heart": [
@@ -115,15 +112,12 @@
         "GENERAL"
       ],
       "Heartbreak": [
-        "ATTACK",
         "ULTIMATE 1"
       ],
       "Mass Punishment": [
-        "ATTACK",
         "ULTIMATE 2"
       ],
       "Mistress of Pain": [
-        "ATTACK",
         "ULTIMATE 2"
       ],
       "Torture of the Pale": [
@@ -349,5 +343,5 @@
       "DEFENSE": "Wish variant only"
     }
   },
-  "scope": "Published game reference. Grouped by direct triggers, affected abilities, and explicit scaling. General resource/stat effects are not expanded to every indirect beneficiary. Unlock tier does not determine ability grouping."
+  "scope": "Published game reference with user-selected grouping: Heartbreak, Mistress of Pain, and Mass Punishment are Ultimate-only; Cruel Strike is Dash-only; Injection is Special-only. Other talents are grouped by direct triggers, affected abilities, and explicit scaling. General resource/stat effects are not expanded to every indirect beneficiary. Unlock tier does not otherwise determine ability grouping."
 }

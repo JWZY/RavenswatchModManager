@@ -5,13 +5,13 @@ let research;
 const heroStudies = {
  carmilla: {
   title:'Blood connects the kit. Conditions narrow the payoff.',
-  loop:[['Build blood','ATTACK, SPECIAL, Puncture'],['Spend or hold','POWER / DEFENSE / Winged Form'],['Earn a payoff','Channel damage, mobility, Impalement']],
-  mechanics:'Her blood economy reaches several abilities. Bleed connects ATTACK and DEFENSE to Flesh Rip and Sadism. Injection already connects SPECIAL to a POWER explosion; Victimization is a broad damage setup.',
-  strength:'There are multiple starting points for a hybrid build. Mobility can generate fuel, defense can establish a status, and SPECIAL can set up damage from another ability.',
+  loop:[['Build blood','ATTACK / SPECIAL'],['Spend or hold','POWER / DEFENSE / Winged Form'],['Earn a payoff','Channel damage, mobility, Impalement']],
+  mechanics:'Her blood economy reaches several abilities. BLEED connects ATTACK and DEFENSE to Flesh Rip and Sadism. In 0.4.11, completed Blood Rage also applies BLEED from POWER, while Puncture adds a death-burst payoff. Injection connects SPECIAL to a POWER explosion; its exact reward inheritance remains a question.',
+  strength:'There are multiple starting points for a hybrid build. DEFENSE can establish a status, SPECIAL can set up damage from another ability, and the current Blood Rage reward helps POWER maintain BLEED after quest completion.',
   friction:'Some payoffs depend on how an action happened, not merely its label. A generated explosion may miss a held-cast gate. A damage ramp competes with the time remaining on bleed. Starter talents are mutually exclusive in normal play.',
-  lesson:'Your Blood Reserve edit adds a visible ATTACK payoff, but also asks players to preserve the resource their other actions consume. Your Onslaught edit offers a new SPECIAL → DASH bridge; selector priority decides whether that bridge is actually available.',
+  lesson:'Blood Reserve now rewards holding more than half a pool with movement speed; other actions still ask you to spend it. Onslaught supplies a SPECIAL → DASH bridge, and Puncture turns Carmilla-applied BLEED into a death payoff. These create connections, but their reach across different builds still needs evaluation.',
   caveat:'This is a partial graph analysis, not a declaration that Carmilla is weak. A narrow, reliable payoff can be good design. The test is whether its cost and availability make sense in play.',
-  source:'review.md',sourceLabel:'Supplied package review'
+  source:'https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11',sourceLabel:'0.4.11 release handoff'
  },
  scarlet:{
   title:'One resource supports several useful actions.',
@@ -29,14 +29,14 @@ const heroStudies = {
   mechanics:'Acrobatics generates enchantment during DEFENSE. Air Dash allows DASH in the jump and grants attack speed. Leaping Strike rewards ATTACK after DASH and improves with enchantment. Catching blades feeds Spinning Strikes; Swordjinn lets POWER catch them. Enchanted Jinn spends enchantment for POWER crit chance.',
   strength:'Actions connect through both a resource and a spatial rhythm. Movement can be safety, setup, and an offensive opportunity. Several talents reward a sequence the player can deliberately reproduce.',
   friction:'The connections have costs: holding off ATTACK for Major Enchantment competes with attacking, and blade retrieval asks for positioning. They should not be mistaken for free bonuses or proof that every talent combines.',
-  lesson:'Jinn Charge now gives a POWER → DASH route, while Spectral Blades rewards active retrieval. The useful benchmark is a clear handoff between actions. Carmilla’s proposed SPECIAL → DASH rush can aim for that clarity without needing identical mechanics.',
+  lesson:'Jinn Charge now gives a POWER → DASH route, while Spectral Blades rewards active retrieval. The useful benchmark is a clear handoff between actions. Carmilla’s released SPECIAL → DASH rush can aim for that clarity without needing identical mechanics.',
   caveat:'The 1.06 developers replaced Cyclonic Appearance and Dancing Blades because their interactions were too limited. Aladdin is a good example of targeted repairs, not evidence that his kit has always been seamless.',
   source:'https://buildmaker.ravenswatch.com/api/game-heroes/aladdin?lang=en',sourceLabel:'Official Aladdin card data, retrieved 26 Nov 2026'
  }
 };
 function route(){
  const page=location.hash.slice(1)||'talent-map';
- const allowed=['carmilla-tiers','inventory','base-kits','talent-map','review','connections','feedback'];
+ const allowed=['direction','carmilla-tiers','inventory','base-kits','talent-map','review','connections','feedback'];
  const active=allowed.includes(page)?page:'talent-map';
  if(page==='overview'||page==='sources')history.replaceState(null,'','#talent-map');
  document.querySelectorAll('.page').forEach(el=>{el.hidden=el.id!==active;});
@@ -49,7 +49,7 @@ function renderTalents(){
  const focus=$('#inventory-focus').checked;
  const filtered=research.talents.filter(t=>(!focus||window.reworkFocus.has(t.name))&&(!tier||t.tier===tier)&&(!family||(mod?(t.modTags||t.tags):t.tags).includes(family))&&(!query||[t.name,t.key,t.trigger,t.effect,t.modEffect,t.synergy,t.gap,...t.tags].join(' ').toLowerCase().includes(query)));
  $('#result-count').textContent=`${filtered.length} of 26 talents`;
- $('#reference-note').textContent=mod?'Modified package snapshot. Only the documented changes are highlighted; this is not a complete diff against pristine game files.':'Published game reference, cross-checked against the supplied card text. The underlying files are modded; they are not a pristine vanilla baseline.';
+ $('#reference-note').textContent=mod?'Historical 0.4.2 package snapshot. Superseded behavior is retained for inspection; use Current release for 0.4.11. This is not a complete diff against pristine game files.':'Published game reference, cross-checked against the supplied card text. The underlying files are modded; they are not a pristine vanilla baseline.';
  $('#empty').hidden=filtered.length>0;
  $('#talents').innerHTML=filtered.map(t=>`<details class="talent" id="talent-${esc(t.id)}"><summary><span class="talent-name"><strong class="${window.reworkFocus.has(t.name)?'rework-focus':''}">${esc(t.name)}</strong>${window.reworkFocus.has(t.name)?'<small class="focus-label">Rework focus</small>':''}<small>${esc(t.tier)} · internal ${esc(t.slot)}</small></span><span class="talent-trigger">${esc(mod?t.modTrigger:t.trigger)}</span><span class="talent-tags">${esc((mod?(t.modTags||t.tags):t.tags).join(' · '))}</span><span class="tag ${t.status.includes('Changed')?'changed':''}">${esc(t.status)}</span></summary><div class="talent-content"><p class="effect">${esc(mod?t.modEffect:t.effect)}</p><p class="small">Affects: ${esc((mod?(t.modTags||t.tags):t.tags).join(', '))}</p><div class="detail-columns"><div><h3>Connections worth understanding</h3><p>${esc(t.synergy)}</p></div><div><h3>Where the connection gets fragile</h3><p>${esc(t.gap)}</p></div></div><details class="evidence-details"><summary>Where this lives · ${t.components.length} mapped components</summary><p>Internal group: <code>${esc(t.group)}</code>. Card identity and group mapping are established. Component presence does not prove every runtime interaction.</p><p>Base: <code>Hero_Carmilla.entity.ot.EntitySettingsResource.gen</code><br>Update6: <code>Hero_Carmilla_Update6.entity.ot.EntitySettingsResource.gen</code></p><ul>${t.components.map(c=>`<li>${esc(c.layer)} #${c.index} — ${esc(c.name)}</li>`).join('')}</ul><p><strong>Other groups referencing these components:</strong> ${esc([...new Set(t.consumers.map(c=>c.group))].join(', ')||'No additional top-level references decoded.')}. This list does not include all references inside owned subobjects or missing inherited files.</p><a href="evidence.txt" class="text-link">Open decoded field evidence</a></details></div></details>`).join('');
 }

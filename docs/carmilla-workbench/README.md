@@ -1,6 +1,6 @@
 # Carmilla kit study
 
-Local research and talent-ranking workbench prepared 26 November 2026. Ranking changes are stored in the browser; this website does not modify the mod or game.
+Local research and talent-ranking workbench, updated 28 November 2026. Ranking changes are stored in the browser; this website does not modify the mod or game.
 
 To pick up this work later, read [RESUME.md](RESUME.md). Selected source snapshots and the final comparison screenshots are preserved in `evidence/`.
 
@@ -12,14 +12,28 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/carmilla-workbench
 
 Open http://127.0.0.1:8765/. The page needs HTTP because it loads the local JSON inventories. All page assets are local; external links open only on request. Talent comparison is the landing page.
 
-- `research.json`: 26 selectable talent records, file/component locations, review findings, player feedback.
+- `rework-context.json`: current 0.4.11 release summary, four design goals, community reports and sixteen ideas.
+- `evidence/release-0.4.11.json`: pinned GitHub release handoff and asset metadata.
+- `context.js` / `context.css`: release and design discussion rendering, separate from the historical inventory.
+- `research.json`: 26 November snapshot of 26 selectable talents, original component locations, 0.4.2 review findings and earlier feedback.
 - `context.md`: durable session context, source boundaries, open questions.
 - `review.md`: package review and test matrix.
 - `evidence.txt`: decoded field index and selected owned subobject references.
 - `package-hashes.json`: SHA-256 hashes of the supplied files.
 - `fonts/`: Newsreader and DM Sans from Google Fonts, with their OFL licenses.
 
-The rendered inventory deliberately distinguishes internal group, acquisition tier, trigger, effect, and dependency. Current game reference comes from published card data. Supplied binaries are modified and lack a pristine baseline, so unchanged behavior cannot be certified by diff.
+The rendered inventory deliberately distinguishes internal group, acquisition tier, trigger, effect, and dependency. The 26 November game reference comes from published card data; the separate current-release page describes 0.4.11. Supplied binaries are modified and lack a pristine baseline, so unchanged behavior cannot be certified by diff.
+
+## Rework context
+
+- `/#direction`: qualitative power curve, four goals, identity and deliberate limitations.
+- `/#review`: current release behavior and reported verification, with the old 0.4.2 inspection collapsed underneath.
+- `/#feedback`: the Cruel Strike × Mass Punishment discussion and sixteen ideas grouped by theme. Quotes, estimates, alternative proposals and implemented behavior stay distinct.
+- `/#inventory`: historical game reference and 0.4.2 package details, not a current-mod inventory.
+
+The release handoff reflects work from another machine. This update does not sync
+or rebuild the local mod tools. Rankings, game-reference datasets and mod files
+are not changed by the context pages.
 
 ## Comparison pages
 
@@ -36,3 +50,11 @@ The rendered inventory deliberately distinguishes internal group, acquisition ti
 “No added cost” does not mean the triggering action is free. Passive behavior, resource generation/spending, and resource conditions are separate axes. New talent effects do not imply that all other effects on that ability are inherited. Source limits are kept on the pages and beside expanded talent details.
 
 The Working read and Sources & session notes pages were removed at the user’s request. Existing source citations stay beside the relevant talent and comparison content. Old links to the removed pages resolve to Talent comparison.
+
+## Context-update verification · 28 November 2026
+
+Checked at 1440×1000 and 390×844: all eight routes, four goals, eight release
+entries, sixteen ideas, exact supplied quotes, disclosure controls and mobile
+page width. Existing comparison and tier-board loading passed; navigation kept
+stored rankings unchanged. JavaScript syntax and whitespace checks passed.
+This verifies the website, not gameplay claims in the release handoff.
