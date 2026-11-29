@@ -28,6 +28,7 @@ The rendered inventory deliberately distinguishes internal group, acquisition ti
 
 - `/#direction`: qualitative power curve, four goals, identity and deliberate limitations.
 - `/#review`: current release behavior and reported verification, with the old 0.4.2 inspection collapsed underneath.
+- `/#onslaught-look`: live comparison of extracted Onslaught colors and an editable crimson/dark-red candidate. The glow and symbol are explicitly browser approximations, not game rendering.
 - `/#feedback`: the Cruel Strike × Mass Punishment discussion and sixteen ideas grouped by theme. Quotes, estimates, alternative proposals and implemented behavior stay distinct.
 - `/#inventory`: historical game reference and 0.4.2 package details, not a current-mod inventory.
 

@@ -24,11 +24,30 @@ Key corrections to older local notes:
   did not prevent interruption; channel continuity still needs live confirmation.
 - Impalement retains BLOOD in Winged Form. Onslaught retains its three-second
   SPECIAL → DASH window and 30/40/50/60% bite fractions; author specifies 15 stagger.
-- Seductive Provocation can affect bosses via stationary DASH; dash-end is unshipped.
+  **Player-confirmed (28 November):** exact rarity scaling and the current DASH
+  indicator/recolor. Its color is too pink; the next visual iteration should aim
+  for crimson / dark red. This is a design refinement, not a pending validation.
+- Seductive Provocation’s boss status application via stationary DASH is
+  **player-confirmed by the mod author (28 November 2026)**. It is no longer a
+  pending playtest. The moving-dash-end trigger remains unshipped.
 
 Reported playtests are attributed to the release handoff, not independently
 verified here. Local builder/test/release files still describe older iterations.
 Do not treat the earlier “keep 0.4.3” instruction as current or publish an old build.
+
+## Onslaught color study
+
+Open `#onslaught-look` for an interactive color comparison. The published ZIP’s
+material uses `u_color = (1, 0.0039215684, 0.2851672173, 1)` and
+`u_color_b = (1, 0.3647058904, 0.7686275244, 1)` — approximately `#FF0149`
+and `#FF5DC4`. The icon ramp repeats these colors with `#BB1038` at its low point.
+Both the material and icon ramp need attention for a consistent dark-red look.
+
+See [onslaught-visual.md](onslaught-visual.md) and
+[evidence/onslaught-0.4.11-visual.json](evidence/onslaught-0.4.11-visual.json).
+The browser preview uses exact extracted color data but approximate glow/artwork;
+the actual textures and shader are absent. No new palette has been selected or
+applied to the mod. Rarity scaling and the existing recolor are confirmed.
 
 ## Continue the working session
 

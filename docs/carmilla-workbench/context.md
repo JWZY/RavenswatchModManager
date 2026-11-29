@@ -19,9 +19,14 @@ The latest release supersedes the local 0.4.3 candidate below:
 - Life Tap's activation animation is removed. 0.4.11 adds a mapped TRAIT press
   during POWER; preserving the same channel still needs a live check.
 - Seductive Provocation's stationary DASH activation can affect bosses.
-  The moving-dash-end proposal remains unshipped.
+  **Player-confirmed:** the mod author confirmed live boss status application on
+  28 November 2026. Remove it from pending playtests. The moving-dash-end proposal
+  remains unshipped.
 - Onslaught uses the next DASH within three seconds of SPECIAL, for
   30/40/50/60% base bite damage. The author's current summary specifies 15 stagger.
+  **Player-confirmed (28 November):** exact rarity scaling and the current DASH
+  indicator/recolor. Its color is too pink; the next visual iteration should aim
+  for crimson / dark red. This is a design refinement, not a pending validation.
 - Blood Reserve grants 10/15/20/25% MOVE SPEED while BLOOD is strictly above 50%.
 - Completed Blood Rage applies 40/50/60/70% of each POWER orb or explosion hit
   as BLEED over five seconds. This supersedes the earlier flat 20/25/30/35 idea
@@ -72,6 +77,9 @@ editorial organization, not new decisions or measured results.
 - `#review`: current 0.4.11 behaviors and verification status; 0.4.2 inspection
   retained in a collapsed historical section.
 - `#feedback`: new community discussion and all ideas; earlier discussion archived.
+- `#onslaught-look`: released color values beside an editable crimson/dark-red
+  preview. This uses approximate browser glow/artwork, not the game renderer.
+  See [onslaught-visual.md](onslaught-visual.md); no palette change is applied.
 - Talent comparison remains the landing page. Base kits, talent buckets and
   browser-saved tiers retain their game-reference purpose and user overrides:
   Heartbreak / Mistress of Pain / Mass Punishment are ULT-only, Cruel Strike is

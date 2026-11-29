@@ -8,7 +8,7 @@
     "commit": "0dfc639faba4e55bc72174ca16f6033976f013af",
     "snapshot": "evidence/release-0.4.11.json",
     "date": "28 November 2026",
-    "boundary": "Release behavior and playtest reports come from the GitHub handoff. They have not been independently replayed in this checkout.",
+    "boundary": "Release behavior and playtest reports come from the GitHub handoff and the mod author’s confirmations. They have not been independently replayed in this checkout.",
     "changes": [
       {
         "name": "Impalement",
@@ -25,14 +25,14 @@
       {
         "name": "Seductive Provocation",
         "behavior": "The stationary DASH activation can now affect bosses.",
-        "status": "Implemented",
-        "evidence": "Boss filtering changed in data; live boss status application is unconfirmed. A moving-dash-end trigger is not shipped."
+        "status": "Player confirmed",
+        "evidence": "The mod author confirmed live boss status application on 28 November 2026. A moving-dash-end trigger is not shipped."
       },
       {
         "name": "Onslaught",
         "behavior": "After SPECIAL, the next DASH within 3 seconds rushes for 30/40/50/60% of SPECIAL’s base bite damage and 15 stagger at every rarity.",
-        "status": "Partly playtested",
-        "evidence": "Rush in Winged Form and the DASH indicator were player-confirmed. Exact rarity scaling and final crimson indicator still need checks. Stagger is recorded in the author’s current summary."
+        "status": "Player confirmed",
+        "evidence": "Player confirmed the rush in Winged Form, DASH indicator, exact rarity scaling and current recolor. The author finds it too pink and wants darker crimson / dark red. Absence of an Onslaught icon on ATTACK still needs a separate check. Stagger is recorded in the author’s current summary."
       },
       {
         "name": "Blood Reserve",
