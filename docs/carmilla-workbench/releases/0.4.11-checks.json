@@ -1,0 +1,91 @@
+{
+  "revision": "2026-11-28-crimson-vanilla-reserve",
+  "version": "0.4.11",
+  "sourceSha256": "9ac177ea80654192afe4eee048885a78a2eac8a223dc04b7f06765297e666c7e",
+  "zipSha256": "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e",
+  "lint": {
+    "errors": 0,
+    "warnings": 1
+  },
+  "changedMembers": [
+    "carmilla-rework/PATCH-NOTES.md",
+    "carmilla-rework/assets/EntitySettings/GameUis/Common_Ui/Life_Bar_Hero_Carmilla.entity.ot.EntitySettingsResource.gen",
+    "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla.entity.ot.EntitySettingsResource.gen",
+    "carmilla-rework/assets/FX/Materials/UIFX_Carmilla_Onslaught_Glow.mat.ot.Material.gen",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangDE",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangEN",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangES",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangFR",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangIT",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangJA",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangKO",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangPL",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangPT-BR",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangRAW",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangRU",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangZH-S",
+    "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangZH-T",
+    "carmilla-rework/validation.json"
+  ],
+  "unchangedMembers": [
+    "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Power_Orb.entity.ot.EntitySettingsResource.gen",
+    "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Update6.entity.ot.EntitySettingsResource.gen",
+    "carmilla-rework/config_schema.toml",
+    "carmilla-rework/init.lua",
+    "carmilla-rework/manifest.toml"
+  ],
+  "assetSha256": {
+    "assets/EntitySettings/GameUis/Common_Ui/Life_Bar_Hero_Carmilla.entity.ot.EntitySettingsResource.gen": "ffbede4fb008c0530f4168c3887adac5c5d8f9f4218ad05a1bc636b3d36596f8",
+    "assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla.entity.ot.EntitySettingsResource.gen": "a427b01bf0b80dc5b08a249417ce0327c7924552db72fcbadeabee2ff283e809",
+    "assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Power_Orb.entity.ot.EntitySettingsResource.gen": "a260709778ac246b8e45b0a5dd7a2470eae0e4f684c8fcb47522c6656601fcd4",
+    "assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Update6.entity.ot.EntitySettingsResource.gen": "65255254eb54fca5440cee33dc59cf945c4e30afd4fc6f2f75ae18d0a7d744dd",
+    "assets/FX/Materials/UIFX_Carmilla_Onslaught_Glow.mat.ot.Material.gen": "5e5db3c0c8b5b042285b7f5818e8edb17063a7e20aa662218202c7d7c07c96b4",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangDE": "28759a1a09b5b189a379d674b061f8579f1cc74e3651300666903999f82ce6e6",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangEN": "53917f8d547c4aed1c76828ec1eab0c96b864aefd8b4e0871609bc99d3e7f61c",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangES": "152c0b1c31beb2d148209ffb78921e95de58102353bae365c5446608579b12ce",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangFR": "806300fc367def4b2bd1611374c9527bae1f4deed22108e3085a0cd52157af81",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangIT": "2713ce23e5ebcde8a3b0d21cf018702ec9cbe1d4973213b4f28bdb64893d1440",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangJA": "69c62df7ff441ec04c1907f7660880065db9d3fc23389aa95d5c6612c0ecfcb6",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangKO": "cb01dc827fdda7c76b02e6de82f5a782b6bf018e431537f71d2ed5925c0ddaa2",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangPL": "a8aa1a375f9357b1bdd2c7009009a84412b0cd53b9f1557671b13db8d72cfd38",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangPT-BR": "5fcd85d1b3f848bf857af4481758b602d923e74bc5f4b853a571484f4e59cc9e",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangRAW": "9658c75a6f4e5ce2e89f0bce5f21619fcc6769a8852d45fee7513c68307550ca",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangRU": "58c9c9b0d37815daeb56a7b9f2e56c81e7ef7988391d43b96982bd1644439d9c",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangZH-S": "cec4c92aa73d6eba2ff71725d01cd792094f091c1701332013932404c9633a41",
+    "assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangZH-T": "cf8d89e3b6ba5ef5ff62f3ef80fdea6208f5485abeaa2f02361eac2cbd1934f0"
+  },
+  "checks": {
+    "version": "0.4.11",
+    "razor_claws_matches_base": true,
+    "restored_language_banks": 13,
+    "live_playtest": false,
+    "blood_rage_quest_card_fields": 4,
+    "puncture_active_rarity": true,
+    "onslaught_hud_graph_checked": true,
+    "standalone_test_helper_required": false,
+    "static_blood_rage_target": true,
+    "puncture_stock_death_fx": true,
+    "onslaught_private_material": true,
+    "life_tap_input_graph_checked": true,
+    "revision": "2026-11-28-crimson-vanilla-reserve",
+    "source_zip_sha256": "9ac177ea80654192afe4eee048885a78a2eac8a223dc04b7f06765297e666c7e",
+    "blood_rage_player_confirmed": true,
+    "blood_rage_confirmation_date": "2026-11-28",
+    "blood_reserve_native_graph_restored": true,
+    "blood_reserve_capacity_percent": [
+      20,
+      25,
+      30,
+      35
+    ],
+    "blood_reserve_speed_branch_disabled": true,
+    "onslaught_palette": {
+      "base": "#B00924",
+      "highlight": "#E32636",
+      "low": "#650719"
+    },
+    "onslaught_material_and_icon_recolored": true,
+    "revision_live_playtest": false,
+    "blood_rage_gameplay_unchanged": true
+  }
+}

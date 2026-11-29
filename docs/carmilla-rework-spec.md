@@ -1,3 +1,5 @@
+> Historical iteration. Current 0.4.11 restores Blood Reserve to vanilla +20/25/30/35% maximum BLOOD, packages Crimson for Onslaught, and records Blood Rage’s 40/50/60/70% per-hit BLEED reward as player-confirmed. Use docs/carmilla-workbench/releases/0.4.11.md and tools/carmilla_rework/revise_0411.py for the current package; the recipe below is superseded.
+
 # Carmilla rework: requested behavior
 
 Requested 2026-11-25; updated 2026-11-26. A supplied modified package enabled

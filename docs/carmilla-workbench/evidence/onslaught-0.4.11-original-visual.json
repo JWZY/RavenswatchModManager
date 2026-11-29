@@ -1,0 +1,128 @@
+{
+  "release": "0.4.11",
+  "releaseUrl": "https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11",
+  "zipSha256": "9ac177ea80654192afe4eee048885a78a2eac8a223dc04b7f06765297e666c7e",
+  "material": {
+    "path": "FX/Materials/UIFX_Carmilla_Onslaught_Glow.mat.ot.Material.gen",
+    "sha256": "0b93587d0f584782b91552fe8e0229ad96e1e22d6068a260eee7aa1839f28991",
+    "pixelShader": "shaders/FX/Dt_2DUI_TexMul.px.ot",
+    "vertexShader": "shaders/2DVertexShader.osl",
+    "parameters": {
+      "u_color": [
+        1.0,
+        0.003921568393707275,
+        0.28516721725463867,
+        1.0
+      ],
+      "u_Texture_A": "FX/Textures/Shapes/Square_White_Alpha50.png",
+      "u_Texture_B": "FX/Textures/Patterns/Noise_B_50.png",
+      "u_texture_scale_B": [
+        1.0,
+        1.5
+      ],
+      "u_scroll_speed_B": [
+        -1.0,
+        0.0
+      ],
+      "u_gradient": [
+        1.0
+      ],
+      "u_color_b": [
+        1.0,
+        0.364705890417099,
+        0.7686275243759155,
+        1.0
+      ],
+      "u_color_a_range": [
+        0.0,
+        0.5
+      ],
+      "u_color_b_range": [
+        0.0,
+        0.5
+      ]
+    }
+  },
+  "ui": {
+    "path": "EntitySettings/GameUis/Common_Ui/Life_Bar_Hero_Carmilla.entity.ot.EntitySettingsResource.gen",
+    "sha256": "cc6bffff5b00cd272a31a1ce21289d23ec923f7c5ea7fc910b522354dc470203",
+    "frame": "Dash_Highlight_Frame",
+    "texture": "FX/Textures/Other/UI_Dash_Glow.png",
+    "armedValue": "Hero_Carmilla / Skill Attack Special Rush / Onslaught Armed for Dash",
+    "visibilityTester": "Onslaught Highlight Visible Tester",
+    "iconSelector": "Dash Icon Color Selector",
+    "iconAnimation": "Onslaught Icon Color Anim",
+    "rampKeys": [
+      {
+        "position": 0.0,
+        "rgba": [
+          1.0,
+          0.364705890417099,
+          0.7686275243759155,
+          1.0
+        ],
+        "hex": "#FF5DC4"
+      },
+      {
+        "position": 0.2930513918399811,
+        "rgba": [
+          1.0,
+          0.003921568393707275,
+          0.28516721725463867,
+          1.0
+        ],
+        "hex": "#FF0149"
+      },
+      {
+        "position": 0.4108761250972748,
+        "rgba": [
+          0.7333333492279053,
+          0.062745101749897,
+          0.2196078598499298,
+          1.0
+        ],
+        "hex": "#BB1038"
+      },
+      {
+        "position": 0.5166164636611938,
+        "rgba": [
+          1.0,
+          0.003921568393707275,
+          0.28516721725463867,
+          1.0
+        ],
+        "hex": "#FF0149"
+      },
+      {
+        "position": 1.0,
+        "rgba": [
+          1.0,
+          0.364705890417099,
+          0.7686275243759155,
+          1.0
+        ],
+        "hex": "#FF5DC4"
+      }
+    ],
+    "inactiveIconRgba": [
+      1,
+      0.9882352941176471,
+      0.9333333333333333,
+      1
+    ]
+  },
+  "interpretation": {
+    "exact": "Shader parameter floats, asset references and five serialized icon-ramp keys read from the published ZIP.",
+    "hex": "Rounded 8-bit display of stored RGB; this does not establish engine color-space conversion.",
+    "preview": "Browser approximation only: linear interpolation between recorded color keys and a CSS glow over a placeholder DASH symbol.",
+    "missing": [
+      "UI_Dash_Glow.png",
+      "Square_White_Alpha50.png",
+      "Noise_B_50.png",
+      "Dt_2DUI_TexMul.px.ot",
+      "2DVertexShader.osl",
+      "Inherited DASH icon artwork and UI renderer"
+    ],
+    "unknown": "Exact shader formula, blend modes, HDR/bloom, color-space handling and engine animation timing are not reproduced."
+  }
+}

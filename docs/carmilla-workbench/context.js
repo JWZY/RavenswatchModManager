@@ -16,15 +16,15 @@
       <section class="direction-section" aria-labelledby="goals-title"><p class="eyebrow">What this rework should achieve</p><h2 id="goals-title">Four goals to judge changes against.</h2><ol class="design-goals">${data.goals.map((goal, index) => `<li><span aria-hidden="true">0${index + 1}</span><div><h3>${escape(goal.title)}</h3><p>${escape(goal.text)}</p></div></li>`).join('')}</ol></section>
       <section class="identity-columns direction-section" aria-label="Identity and deliberate limits"><div><h2>Keep the identity.</h2>${list(data.identity)}</div><div><h2>Keep the limitations.</h2>${list(data.constraints)}</div></section>
       <aside class="direction-question"><p class="eyebrow">The central tension</p><h2>Fix the combo without losing the talent.</h2><p>Cruel Strike can feel underwhelming alone while becoming an outlier with Mass Punishment. The discussion points to damage multiplication, finisher access, area coverage and mobility; the contribution of each still needs separating.</p><a class="text-link" href="#feedback">Read the reports and the open questions →</a></aside>
+      <section class="direction-section"><p class="eyebrow">Next candidates / proposals only</p><h2>Start with the talents that can help the middle game.</h2><p>Boiling Blood: make health spending reliably refresh regeneration. Seductive Provocation: add a completed-DASH trigger with its existing cooldown and limits. Heartbreak and Mistress of Pain can then create late-game POWER and BLOOD connections. Blood Reserve stays vanilla for now.</p><a class="text-link" href="recommendations.md">Read the recommendations and tradeoffs →</a></section>
       <div class="context-next"><a href="#review">Current release · ${escape(data.release.version)} →</a><a href="#feedback">Community ideas · ${data.themes.reduce((count, theme) => count + theme.ideas.length, 0)} entries →</a></div>`;
   }
 
   function release(data) {
     const current = data.release;
     return `<div class="release-heading"><strong>${escape(current.title)}</strong><span>${escape(current.date)}</span><a href="${escape(current.url)}" target="_blank" rel="noreferrer">Release & handoff ↗</a></div>
-      <p class="context-boundary">${escape(current.boundary)} The local builder has not been synced or rebuilt as part of this context update.</p>
-      <div class="release-table-wrap"><table class="release-table"><caption>Changes from the base game and reported verification</caption><thead><tr><th scope="col">Ability / talent</th><th scope="col">Current behavior</th><th scope="col">What is established</th></tr></thead><tbody>${current.changes.map(change => `<tr><th scope="row"><span class="${window.reworkFocus.has(change.name) ? 'rework-focus' : ''}">${escape(change.name)}</span></th><td>${escape(change.behavior)}</td><td><strong class="release-state">${escape(change.status)}</strong>${escape(change.evidence)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="small"><a href="#onslaught-look">Explore Onslaught’s released colors and a darker-red preview →</a></p>
+      <p class="context-boundary">${escape(current.boundary)} The 28 November archive revision applies Crimson and restores vanilla Blood Reserve. <a href="releases/0.4.11.md">Revision details and package checks</a>.</p>
+      <div class="release-table-wrap"><table class="release-table"><caption>Current behavior, reversions and reported verification</caption><thead><tr><th scope="col">Ability / talent</th><th scope="col">Current behavior</th><th scope="col">What is established</th></tr></thead><tbody>${current.changes.map(change => `<tr><th scope="row"><span class="${window.reworkFocus.has(change.name) ? 'rework-focus' : ''}">${escape(change.name)}</span></th><td>${escape(change.behavior)}</td><td><strong class="release-state">${escape(change.status)}</strong>${escape(change.evidence)}</td></tr>`).join('')}</tbody></table></div>
       <details class="context-disclosure release-notes"><summary>Other release context</summary>${list(current.notes)}<p class="small">Pinned to <code>${escape(current.tag)}</code> · commit <code>${escape(current.commit.slice(0, 8))}</code>. <a href="${escape(current.snapshot)}">Saved release evidence</a>.</p></details>
       <p class="context-boundary">The talent comparison and tier board retain the game-reference ability buckets. They do not silently reclassify talents around this release.</p>`;
   }
@@ -41,7 +41,7 @@
 
   async function initContext() {
     try {
-      const response = await fetch('rework-context.json');
+      const response = await fetch('rework-context.json?v=crimson-reserve-20261128');
       if (!response.ok) throw new Error(`Context returned ${response.status}`);
       const data = await response.json();
       document.getElementById(targetIds[0]).innerHTML = direction(data);

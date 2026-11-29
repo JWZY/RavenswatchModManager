@@ -1,17 +1,17 @@
 {
   "release": "0.4.11",
   "releaseUrl": "https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11",
-  "zipSha256": "9ac177ea80654192afe4eee048885a78a2eac8a223dc04b7f06765297e666c7e",
+  "zipSha256": "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e",
   "material": {
     "path": "FX/Materials/UIFX_Carmilla_Onslaught_Glow.mat.ot.Material.gen",
-    "sha256": "0b93587d0f584782b91552fe8e0229ad96e1e22d6068a260eee7aa1839f28991",
+    "sha256": "5e5db3c0c8b5b042285b7f5818e8edb17063a7e20aa662218202c7d7c07c96b4",
     "pixelShader": "shaders/FX/Dt_2DUI_TexMul.px.ot",
     "vertexShader": "shaders/2DVertexShader.osl",
     "parameters": {
       "u_color": [
-        1.0,
-        0.003921568393707275,
-        0.28516721725463867,
+        0.6901960968971252,
+        0.03529411926865578,
+        0.1411764770746231,
         1.0
       ],
       "u_Texture_A": "FX/Textures/Shapes/Square_White_Alpha50.png",
@@ -28,9 +28,9 @@
         1.0
       ],
       "u_color_b": [
-        1.0,
-        0.364705890417099,
-        0.7686275243759155,
+        0.8901960849761963,
+        0.14901961386203766,
+        0.21176470816135406,
         1.0
       ],
       "u_color_a_range": [
@@ -45,7 +45,7 @@
   },
   "ui": {
     "path": "EntitySettings/GameUis/Common_Ui/Life_Bar_Hero_Carmilla.entity.ot.EntitySettingsResource.gen",
-    "sha256": "cc6bffff5b00cd272a31a1ce21289d23ec923f7c5ea7fc910b522354dc470203",
+    "sha256": "ffbede4fb008c0530f4168c3887adac5c5d8f9f4218ad05a1bc636b3d36596f8",
     "frame": "Dash_Highlight_Frame",
     "texture": "FX/Textures/Other/UI_Dash_Glow.png",
     "armedValue": "Hero_Carmilla / Skill Attack Special Rush / Onslaught Armed for Dash",
@@ -56,52 +56,52 @@
       {
         "position": 0.0,
         "rgba": [
-          1.0,
-          0.364705890417099,
-          0.7686275243759155,
+          0.8901960849761963,
+          0.14901961386203766,
+          0.21176470816135406,
           1.0
         ],
-        "hex": "#FF5DC4"
+        "hex": "#E32636"
       },
       {
         "position": 0.2930513918399811,
         "rgba": [
-          1.0,
-          0.003921568393707275,
-          0.28516721725463867,
+          0.6901960968971252,
+          0.03529411926865578,
+          0.1411764770746231,
           1.0
         ],
-        "hex": "#FF0149"
+        "hex": "#B00924"
       },
       {
         "position": 0.4108761250972748,
         "rgba": [
-          0.7333333492279053,
-          0.062745101749897,
-          0.2196078598499298,
+          0.3960784375667572,
+          0.027450980618596077,
+          0.09803921729326248,
           1.0
         ],
-        "hex": "#BB1038"
+        "hex": "#650719"
       },
       {
         "position": 0.5166164636611938,
         "rgba": [
-          1.0,
-          0.003921568393707275,
-          0.28516721725463867,
+          0.6901960968971252,
+          0.03529411926865578,
+          0.1411764770746231,
           1.0
         ],
-        "hex": "#FF0149"
+        "hex": "#B00924"
       },
       {
         "position": 1.0,
         "rgba": [
-          1.0,
-          0.364705890417099,
-          0.7686275243759155,
+          0.8901960849761963,
+          0.14901961386203766,
+          0.21176470816135406,
           1.0
         ],
-        "hex": "#FF5DC4"
+        "hex": "#E32636"
       }
     ],
     "inactiveIconRgba": [
@@ -109,12 +109,18 @@
       0.9882352941176471,
       0.9333333333333333,
       1
+    ],
+    "armedFallbackRgba": [
+      0.6901960968971252,
+      0.03529411926865578,
+      0.1411764770746231,
+      1.0
     ]
   },
   "interpretation": {
-    "exact": "Shader parameter floats, asset references and five serialized icon-ramp keys read from the published ZIP.",
+    "exact": "Shader floats and serialized ramp keys read back from the revised 0.4.11 archive after applying the approved Crimson preset.",
     "hex": "Rounded 8-bit display of stored RGB; this does not establish engine color-space conversion.",
-    "preview": "Browser approximation only: linear interpolation between recorded color keys and a CSS glow over a placeholder DASH symbol.",
+    "preview": "Color study removed at the author\u2019s request after Crimson approval. Browser appearance was approximate; revised in-game palette is not independently playtested.",
     "missing": [
       "UI_Dash_Glow.png",
       "Square_White_Alpha50.png",
@@ -124,5 +130,7 @@
       "Inherited DASH icon artwork and UI renderer"
     ],
     "unknown": "Exact shader formula, blend modes, HDR/bloom, color-space handling and engine animation timing are not reproduced."
-  }
+  },
+  "sourceZipSha256": "9ac177ea80654192afe4eee048885a78a2eac8a223dc04b7f06765297e666c7e",
+  "revision": "2026-11-28-crimson-vanilla-reserve"
 }

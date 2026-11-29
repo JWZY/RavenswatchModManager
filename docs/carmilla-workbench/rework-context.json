@@ -32,19 +32,19 @@
         "name": "Onslaught",
         "behavior": "After SPECIAL, the next DASH within 3 seconds rushes for 30/40/50/60% of SPECIAL’s base bite damage and 15 stagger at every rarity.",
         "status": "Player confirmed",
-        "evidence": "Player confirmed the rush in Winged Form, DASH indicator, exact rarity scaling and current recolor. The author finds it too pink and wants darker crimson / dark red. Absence of an Onslaught icon on ATTACK still needs a separate check. Stagger is recorded in the author’s current summary."
+        "evidence": "Player confirmed the rush in Winged Form, exact rarity scaling and DASH indicator. Approved Crimson is now packaged in both the glow and icon animation: #B00924 / #E32636 / #650719. This new palette has not received a separate in-game check. Absence of an Onslaught icon on ATTACK remains a separate check."
       },
       {
         "name": "Blood Reserve",
-        "behavior": "+10/15/20/25% MOVE SPEED while BLOOD is strictly above 50%.",
-        "status": "Partly playtested",
-        "evidence": "The ownership gate was player-confirmed. Exact threshold and speed gains at every rarity remain unmeasured."
+        "behavior": "Vanilla +20/25/30/35% maximum BLOOD. The movement-speed experiment has been removed.",
+        "status": "Restored to vanilla",
+        "evidence": "Native capacity ownership, rarity values and tooltip restored in the 28 November revision. No half-BLOOD threshold or movement-speed reward. Package checked; revised archive not separately playtested."
       },
       {
         "name": "Blood Rage",
         "behavior": "Quest completion makes POWER orb hits and explosions apply 40/50/60/70% of each hit’s damage as BLEED over 5 seconds.",
-        "status": "Partly playtested",
-        "evidence": "BLEED was player-confirmed. Fresh quest progress, exact completion hit, and channel/explosion damage by rarity still need checks. This replaces the earlier proposal for 20/25/30/35 flat total BLEED."
+        "status": "Player confirmed",
+        "evidence": "The mod author confirmed quest progression, completion and the BLEED reward correct on 28 November 2026. Gameplay data is unchanged in this revision. The earlier flat 20/25/30/35 proposal is superseded."
       },
       {
         "name": "Puncture",
@@ -60,10 +60,13 @@
       }
     ],
     "notes": [
+      "28 November revision keeps version 0.4.11: Crimson packaged, Blood Reserve restored to vanilla, and Blood Rage marked player-confirmed. The color-study page has been removed.",
       "The first Life Tap input route intended to preserve POWER shipped in 0.4.11; animation removal alone had not solved the interruption.",
       "Puncture returned to the fire visual after two reported crashes with the orb visual. The exact crash cause was not established.",
       "Optional fast_level and short_blood_rage settings are built into the mod and default off. The separate testing helper is superseded."
-    ]
+    ],
+    "revision": "2026-11-28-crimson-vanilla-reserve",
+    "zipSha256": "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e"
   },
   "thesis": "Keep her identity. Connect more of her kit.",
   "framing": "A strong early game and an exceptional late-game combo can coexist with a weak middle and too many unrewarding talent choices.",
@@ -215,7 +218,7 @@
           "goals": [
             "Smooth the power curve"
           ],
-          "note": "An alternative to the shipped movement-speed reward, not an additional confirmed bonus."
+          "note": "A deferred alternative to vanilla capacity. The movement-speed experiment was reverted at the author’s request; no replacement rework is selected."
         },
         {
           "id": "razor-blood",
@@ -237,7 +240,7 @@
           "goals": [
             "Smooth the power curve"
           ],
-          "note": "Another alternative to the current movement bonus; scaling is undecided."
+          "note": "A deferred alternative to vanilla capacity. The movement-speed experiment was reverted at the author’s request; no replacement rework is selected."
         },
         {
           "id": "overflow-damage",

@@ -3,9 +3,9 @@
 ## Current source of truth: published 0.4.11
 
 The user continued development on another machine and supplied the latest release,
-design goals and a community conversation. This session organizes that context in
-the HTML workbench and commits the study. **No new balance choice or mod change is
-authorized by this context-only request.**
+design goals and a community conversation. The latest request authorizes the approved Crimson palette, removal of its study
+page, Blood Reserve’s return to vanilla, and recording Blood Rage as confirmed.
+Further talent reworks remain recommendations only.
 
 Current release: [Carmilla Rework 0.4.11](https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11),
 tag `carmilla-rework-v0.4.11`, commit `0dfc639faba4e55bc72174ca16f6033976f013af`.
@@ -25,18 +25,25 @@ The latest release supersedes the local 0.4.3 candidate below:
 - Onslaught uses the next DASH within three seconds of SPECIAL, for
   30/40/50/60% base bite damage. The author's current summary specifies 15 stagger.
   **Player-confirmed (28 November):** exact rarity scaling and the current DASH
-  indicator/recolor. Its color is too pink; the next visual iteration should aim
-  for crimson / dark red. This is a design refinement, not a pending validation.
-- Blood Reserve grants 10/15/20/25% MOVE SPEED while BLOOD is strictly above 50%.
+  indicator/recolor. The author then approved Crimson: **#B00924 / #E32636 /
+  #650719**. Those values are now packaged in the glow, icon ramp and armed
+  fallback. The revised palette has not received a separate in-game check.
+- Blood Reserve is restored to vanilla **+20/25/30/35% maximum BLOOD**. The
+  movement-speed experiment is removed. Native ownership and tooltip references
+  are restored; the retained capacity math and gauge inputs are unchanged.
 - Completed Blood Rage applies 40/50/60/70% of each POWER orb or explosion hit
   as BLEED over five seconds. This supersedes the earlier flat 20/25/30/35 idea
   and the old local assessment that missing assets blocked implementation.
+  **Player-confirmed (28 November):** the author reports the quest progression,
+  completion and BLEED behavior are correct. Remove these from pending checks.
 - Puncture bursts on deaths under Carmilla-applied BLEED for 2/2.5/3/3.5× base
   damage, with the restored fire visual and no Ignite.
 - Razor Claws is vanilla again; the additional 15% ATTACK speed was reverted.
 
-The local builder, tests, old release documents and binary snapshots have **not**
-been brought forward from the other machine. Do not rebuild or call the local
+The original local builder, tests and binary snapshots remain historical.
+The current archive revision is reproducible with
+[`revise_0411.py`](../../tools/carmilla_rework/revise_0411.py), which accepts the
+hash-pinned original 0.4.11 ZIP. See [revision notes](releases/0.4.11.md). Do not rebuild or call the local
 0.4.3 candidate current merely because those files remain here. The previous
 instruction to keep 0.4.3 belongs to that historical iteration.
 
@@ -61,7 +68,7 @@ and meaningful resource costs are constraints, not automatic defects to remove.
   hypotheses. Reported damage numbers are not a validated formula; 35 × 4.2 is
   147, not the quoted 183. No nerf has been selected.
 - Blood Reserve capacity/generation and stored-blood damage ideas are competing
-  alternatives to the shipped movement bonus. Boiling Blood's two refresh rules
+  deferred alternatives to vanilla capacity; the movement bonus was reverted. Boiling Blood's two refresh rules
   are also alternatives. “Vajra treatment” for Puncture remains undefined.
 - Life Tap during POWER already has a release implementation path; it is not a
   fresh unimplemented idea. Blood Rage's proposed TRAIT explosion is separate
@@ -77,9 +84,8 @@ editorial organization, not new decisions or measured results.
 - `#review`: current 0.4.11 behaviors and verification status; 0.4.2 inspection
   retained in a collapsed historical section.
 - `#feedback`: new community discussion and all ideas; earlier discussion archived.
-- `#onslaught-look`: released color values beside an editable crimson/dark-red
-  preview. This uses approximate browser glow/artwork, not the game renderer.
-  See [onslaught-visual.md](onslaught-visual.md); no palette change is applied.
+- The Onslaught color-study page has been removed after approval. The applied
+  values and rendering references remain in [onslaught-visual.md](onslaught-visual.md).
 - Talent comparison remains the landing page. Base kits, talent buckets and
   browser-saved tiers retain their game-reference purpose and user overrides:
   Heartbreak / Mistress of Pain / Mass Punishment are ULT-only, Cruel Strike is
@@ -87,6 +93,15 @@ editorial organization, not new decisions or measured results.
 
 Keep removed pages removed. The resolved Life Tap / Angel and Demon / Gust
 interaction remains closed, and version-matching work remains deferred.
+
+Next candidates are recorded in [recommendations.md](recommendations.md): Boiling
+Blood and Seductive first, then Heartbreak and Mistress of Pain. These are
+proposals only; Blood Reserve remains vanilla.
+
+Current package SHA-256: `386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e`.
+The version remains 0.4.11. Blood Rage, Life Tap, Puncture, Onslaught damage and
+Impalement gameplay are preserved. New color and Reserve restoration passed
+package checks; no separate live playtest of this revision is claimed.
 
 ---
 

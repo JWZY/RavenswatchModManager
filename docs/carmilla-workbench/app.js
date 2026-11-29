@@ -6,10 +6,10 @@ const heroStudies = {
  carmilla: {
   title:'Blood connects the kit. Conditions narrow the payoff.',
   loop:[['Build blood','ATTACK / SPECIAL'],['Spend or hold','POWER / DEFENSE / Winged Form'],['Earn a payoff','Channel damage, mobility, Impalement']],
-  mechanics:'Her blood economy reaches several abilities. BLEED connects ATTACK and DEFENSE to Flesh Rip and Sadism. In 0.4.11, completed Blood Rage also applies BLEED from POWER, while Puncture adds a death-burst payoff. Injection connects SPECIAL to a POWER explosion; its exact reward inheritance remains a question.',
+  mechanics:'Her blood economy reaches several abilities. BLEED connects ATTACK and DEFENSE to Flesh Rip and Sadism. In 0.4.11, completed Blood Rage also applies BLEED from POWER, while Puncture adds a death-burst payoff. Injection connects SPECIAL to a POWER explosion, covered by the confirmed Blood Rage BLEED reward.',
   strength:'There are multiple starting points for a hybrid build. DEFENSE can establish a status, SPECIAL can set up damage from another ability, and the current Blood Rage reward helps POWER maintain BLEED after quest completion.',
   friction:'Some payoffs depend on how an action happened, not merely its label. A generated explosion may miss a held-cast gate. A damage ramp competes with the time remaining on bleed. Starter talents are mutually exclusive in normal play.',
-  lesson:'Blood Reserve now rewards holding more than half a pool with movement speed; other actions still ask you to spend it. Onslaught supplies a SPECIAL → DASH bridge, and Puncture turns Carmilla-applied BLEED into a death payoff. These create connections, but their reach across different builds still needs evaluation.',
+  lesson:'Blood Reserve is back to vanilla maximum BLOOD capacity; the movement-speed experiment is removed. Onslaught supplies a SPECIAL → DASH bridge, and Puncture turns Carmilla-applied BLEED into a death payoff. These create connections, but their reach across different builds still needs evaluation.',
   caveat:'This is a partial graph analysis, not a declaration that Carmilla is weak. A narrow, reliable payoff can be good design. The test is whether its cost and availability make sense in play.',
   source:'https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11',sourceLabel:'0.4.11 release handoff'
  },
@@ -35,8 +35,10 @@ const heroStudies = {
  }
 };
 function route(){
- const page=location.hash.slice(1)||'talent-map';
- const allowed=['onslaught-look','direction','carmilla-tiers','inventory','base-kits','talent-map','review','connections','feedback'];
+ const requested=location.hash.slice(1)||'talent-map';
+ const page=requested==='onslaught-look'?'review':requested;
+ if(requested==='onslaught-look')history.replaceState(null,'','#review');
+ const allowed=['direction','carmilla-tiers','inventory','base-kits','talent-map','review','connections','feedback'];
  const active=allowed.includes(page)?page:'talent-map';
  if(page==='overview'||page==='sources')history.replaceState(null,'','#talent-map');
  document.querySelectorAll('.page').forEach(el=>{el.hidden=el.id!==active;});

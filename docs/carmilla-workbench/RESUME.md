@@ -8,25 +8,29 @@ The user continued on another machine. The current published release is
 not the old 0.4.3 candidate in this checkout. The full release handoff and asset
 metadata are preserved in [evidence/release-0.4.11.json](evidence/release-0.4.11.json).
 
-This session updates and commits the **HTML study and context only**. It does not
-sync the mod implementation, build a package, or select new balance changes.
+The latest authorized revision applies Crimson, restores vanilla Blood Reserve,
+removes the color-study page and records Blood Rage as player-confirmed. Version
+remains 0.4.11. Further reworks are recommendations only.
 The comparison study was previously pushed on `codex/carmilla-rework-study`;
 this work continues on `codex/carmilla-rework-fixes`.
 
 Key corrections to older local notes:
 
 - Blood Rage's completed quest applies **40/50/60/70% of each POWER orb/explosion
-  hit as BLEED over five seconds**. The flat 20/25/30/35 proposal is superseded.
+  hit as BLEED over five seconds**. The flat 20/25/30/35 proposal is superseded. The author confirmed quest
+  progression, completion and BLEED behavior correct on 28 November.
 - Puncture's BLEED death bursts are implemented, at **2/2.5/3/3.5× base damage**.
 - Razor Claws' added attack speed was reverted; its current behavior is vanilla.
-- Blood Reserve grants **10/15/20/25% MOVE SPEED above 50% BLOOD**.
+- Blood Reserve is restored to vanilla **+20/25/30/35% maximum BLOOD**. The
+  movement-speed bonus is removed.
 - Life Tap has a new input path during POWER in 0.4.11. Animation removal alone
   did not prevent interruption; channel continuity still needs live confirmation.
 - Impalement retains BLOOD in Winged Form. Onslaught retains its three-second
   SPECIAL → DASH window and 30/40/50/60% bite fractions; author specifies 15 stagger.
   **Player-confirmed (28 November):** exact rarity scaling and the current DASH
-  indicator/recolor. Its color is too pink; the next visual iteration should aim
-  for crimson / dark red. This is a design refinement, not a pending validation.
+  indicator/recolor. The approved Crimson palette is now packaged in both glow
+  and icon: **#B00924 / #E32636 / #650719**. New colors are package-checked;
+  this revision has no separate in-game playtest.
 - Seductive Provocation’s boss status application via stationary DASH is
   **player-confirmed by the mod author (28 November 2026)**. It is no longer a
   pending playtest. The moving-dash-end trigger remains unshipped.
@@ -35,19 +39,15 @@ Reported playtests are attributed to the release handoff, not independently
 verified here. Local builder/test/release files still describe older iterations.
 Do not treat the earlier “keep 0.4.3” instruction as current or publish an old build.
 
-## Onslaught color study
+## Reproducing the current package
 
-Open `#onslaught-look` for an interactive color comparison. The published ZIP’s
-material uses `u_color = (1, 0.0039215684, 0.2851672173, 1)` and
-`u_color_b = (1, 0.3647058904, 0.7686275244, 1)` — approximately `#FF0149`
-and `#FF5DC4`. The icon ramp repeats these colors with `#BB1038` at its low point.
-Both the material and icon ramp need attention for a consistent dark-red look.
-
-See [onslaught-visual.md](onslaught-visual.md) and
-[evidence/onslaught-0.4.11-visual.json](evidence/onslaught-0.4.11-visual.json).
-The browser preview uses exact extracted color data but approximate glow/artwork;
-the actual textures and shader are absent. No new palette has been selected or
-applied to the mod. Rarity scaling and the existing recolor are confirmed.
+Use [revision notes](releases/0.4.11.md) and
+[`revise_0411.py`](../../tools/carmilla_rework/revise_0411.py) with the hash-pinned
+original published ZIP. Do not run the historical 0.4.3 builder for this release.
+The revised package is `/Users/javan/Downloads/carmilla-rework-0.4.11.zip`.
+See [onslaught-visual.md](onslaught-visual.md) for the applied colors and exact asset
+references. The color-study page and its scripts/styles are removed; its old
+route redirects to Current release. Do not revive it unless requested.
 
 ## Continue the working session
 

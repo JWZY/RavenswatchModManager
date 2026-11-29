@@ -28,12 +28,12 @@ The rendered inventory deliberately distinguishes internal group, acquisition ti
 
 - `/#direction`: qualitative power curve, four goals, identity and deliberate limitations.
 - `/#review`: current release behavior and reported verification, with the old 0.4.2 inspection collapsed underneath.
-- `/#onslaught-look`: live comparison of extracted Onslaught colors and an editable crimson/dark-red candidate. The glow and symbol are explicitly browser approximations, not game rendering.
 - `/#feedback`: the Cruel Strike × Mass Punishment discussion and sixteen ideas grouped by theme. Quotes, estimates, alternative proposals and implemented behavior stay distinct.
 - `/#inventory`: historical game reference and 0.4.2 package details, not a current-mod inventory.
 
-The release handoff reflects work from another machine. This update does not sync
-or rebuild the local mod tools. Rankings, game-reference datasets and mod files
+The release handoff reflects work from another machine. The approved revision is documented in
+[releases/0.4.11.md](releases/0.4.11.md), with a hash-pinned archive revision tool.
+Historical builders remain separate. Rankings, game-reference datasets and mod files
 are not changed by the context pages.
 
 ## Comparison pages
@@ -59,3 +59,12 @@ entries, sixteen ideas, exact supplied quotes, disclosure controls and mobile
 page width. Existing comparison and tier-board loading passed; navigation kept
 stored rankings unchanged. JavaScript syntax and whitespace checks passed.
 This verifies the website, not gameplay claims in the release handoff.
+
+## Current revision · 28 November 2026
+
+Onslaught now uses the approved Crimson palette in its glow and icon animation.
+The color-study page is removed. Blood Reserve is vanilla +20/25/30/35% maximum
+BLOOD again; no movement-speed bonus remains. Blood Rage’s quest and BLEED reward
+are player-confirmed, with gameplay data preserved. Version remains 0.4.11.
+See [revision checks](releases/0.4.11-checks.json) and
+[rendering values](onslaught-visual.md). Historical inventories stay historical.
