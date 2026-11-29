@@ -3,7 +3,15 @@
 28 November 2026. These follow the approved Crimson/vanilla-Reserve revision.
 They do not select values or authorize implementation.
 
-The strongest next work is on **Boiling Blood and Seductive Provocation**. They
+**Updated evaluation context:** the author’s [current build baseline](build-baseline.md)
+is DEFENSE + ULTIMATE **10**, SPECIAL **8**, POWER **4**. Bat Master is usually
+preferred across all three, and the Blood Lash + Cruel Strike + Mass Punishment
+finish dominates late game. Shared sustain, mobility and status buffs could
+strengthen that leading route too. Reassess the proposals below against weaker
+paths and starter opportunity cost before choosing an implementation. No new
+rework is selected by this context update.
+
+The earlier recommendation was to start with **Boiling Blood and Seductive Provocation**. They
 can improve ordinary builds before level 10. Heartbreak and Mistress of Pain
 are late-game alternatives and cannot repair the level 6–9 dip by themselves.
 The current game-reference descriptions were checked against the

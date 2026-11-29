@@ -38,7 +38,7 @@ function route(){
  const requested=location.hash.slice(1)||'talent-map';
  const page=requested==='onslaught-look'?'review':requested;
  if(requested==='onslaught-look')history.replaceState(null,'','#review');
- const allowed=['direction','carmilla-tiers','inventory','base-kits','talent-map','review','connections','feedback'];
+ const allowed=['builds','direction','carmilla-tiers','inventory','base-kits','talent-map','review','connections','feedback'];
  const active=allowed.includes(page)?page:'talent-map';
  if(page==='overview'||page==='sources')history.replaceState(null,'','#talent-map');
  document.querySelectorAll('.page').forEach(el=>{el.hidden=el.id!==active;});

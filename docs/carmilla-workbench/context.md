@@ -3,8 +3,10 @@
 ## Current source of truth: published 0.4.11
 
 The user continued development on another machine and supplied the latest release,
-design goals and a community conversation. The latest request authorizes the approved Crimson palette, removal of its study
-page, Blood Reserve’s return to vanilla, and recording Blood Rage as confirmed.
+design goals and a community conversation. The prior release revision applied
+the approved Crimson palette, removed its study page, restored vanilla Blood
+Reserve and recorded Blood Rage as confirmed.
+The latest follow-up records the author’s three current build paths and ratings.
 Further talent reworks remain recommendations only.
 
 Current release: [Carmilla Rework 0.4.11](https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11),
@@ -47,6 +49,54 @@ hash-pinned original 0.4.11 ZIP. See [revision notes](releases/0.4.11.md). Do no
 0.4.3 candidate current merely because those files remain here. The previous
 instruction to keep 0.4.3 belongs to that historical iteration.
 
+## Current base-game builds — author’s baseline, 28 November 2026
+
+Read [build-baseline.md](build-baseline.md) and [build-baseline.json](build-baseline.json)
+before selecting another rework. The author supplied three screenshots and the
+relative power ratings **DEFENSE + ULTIMATE 10 / SPECIAL 8 / POWER 4**. These are
+qualitative assessments of power, safety and ease, not measured DPS ratios,
+individual talent tiers or results for the reworked 0.4.11 package.
+
+All icons were visually matched against official Carmilla artwork. Each strip
+shows nine talents and one ULTIMATE, preserved left to right:
+
+1. **DEFENSE + ULTIMATE — 10/10:** Bat Master, Dispersion, Aggressive Flock,
+   Sadism, **Blood Lash**, Cruel Strike, Razor Claws, Angel and Demon,
+   Victimization, Mass Punishment. The author’s strongest current meta route:
+   extremely safe, powerful and easy to clear with.
+2. **SPECIAL — 8/10:** Life Essence, Go for the Throat, Dispersion, Sadism,
+   **Impalement**, Injection, Victimization, Flesh Rip, Angel and Demon,
+   Torture of the Pale. The author says players usually choose **Bat Master**
+   instead of the pictured Life Essence for traversal, scouting and stealing.
+3. **POWER — 4/10:** Blood Rage, Furious Tempest, Dispersion, Flesh Rip,
+   **Impalement**, Sadism, Injection, Wild Heart, Victimization,
+   Torture of the Pale. The weakest of the three. The author rates vanilla
+   Blood Rage poorly and says **Bat Master** is usually preferred. The video
+   predates the Impalement nerf according to the author; **Blood Lash + Cruel
+   Strike + Mass Punishment** is the better current finish and can trivialize
+   the last third of a run. No exact video date/patch or source URL was supplied.
+
+Do not silently replace the pictured talents with a fabricated modern ten-slot
+loadout. Show the original selection and today’s stated adjustments separately.
+“Speed” from Bat Master describes map traversal and sustained out-of-combat
+DEFENSE, not a separately asserted movement-speed stat modifier. Its opportunity
+cost includes scouting and stealing even in builds centered on another ability.
+
+**Shared picks:** Dispersion, Sadism and Victimization occur in all three examples.
+**Absent:** all seven red Carmilla rework targets. Absence from these examples is
+not proof that a talent is universally nonviable. Preserve saved S/A/B/C/D ranks.
+
+The previous general concern about levels 6–9 must be read by build: the leading
+DEFENSE + ULTIMATE route is described as safe throughout. Evaluate whether a
+proposal improves POWER/alternative starters or mostly strengthens the leading
+path. Earlier recommendations remain proposals to reassess, not selected work.
+Vanilla Blood Rage’s weak balance assessment does **not** reopen the confirmed
+mod BLEED reward or establish a 4/10 rating for the modded POWER build.
+
+Original screenshots, cropped strips and official icon metadata are stored in
+`evidence/build-baseline/`. The site’s `#builds` page shows all three paths.
+This request changes context/site content only; no further gameplay rework.
+
 ## Current design philosophy and community context
 
 The author's assessment: Bat Master and Blood Orb make the early game strong;
@@ -80,6 +130,8 @@ editorial organization, not new decisions or measured results.
 
 ## Workbench organization
 
+- `#builds`: three pictured builds, 10 / 8 / 4 ratings, current starter/finish
+  preferences and source screenshots. Base-game assessment, separate from the mod.
 - `#direction`: goals, qualitative power curve, identity and constraints.
 - `#review`: current 0.4.11 behaviors and verification status; 0.4.2 inspection
   retained in a collapsed historical section.

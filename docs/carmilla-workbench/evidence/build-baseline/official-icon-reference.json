@@ -1,0 +1,247 @@
+{
+  "retrievedLocalDate": "2026-11-28",
+  "sourceUrl": "https://buildmaker.ravenswatch.com/api/game-heroes/carmilla?lang=en",
+  "skills": [
+    {
+      "id": "86897fc5-3e66-4ace-9577-cd55daed0250",
+      "name": "Razor Claws",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Attack_Bleed.png",
+      "iconSha256": "ed59b95b327ba5b70304a4afd6af28a160b7c392a7f24b45f407848394f33676",
+      "descriptions": [
+        "• <span class=\"key_words\">ATTACK</span> deals <span class=\"improvement\">+40%</span> damage as <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">ATTACK</span> deals <span class=\"improvement\">+50%</span> damage as <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">ATTACK</span> deals <span class=\"improvement\">+60%</span> damage as <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">ATTACK</span> deals <span class=\"improvement\">+70%</span> damage as <span class=\"key_words\">BLEED</span>"
+      ]
+    },
+    {
+      "id": "5adf8dba-e5b2-4589-bfd8-3c754bafb645",
+      "name": "Cruel Strike",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Attack_Last_Combo_Move.png",
+      "iconSha256": "67c5c6be587b140235b47d50ac4f9aa5dbd8bc65a79da178ca15f7f03b15fef6",
+      "descriptions": [
+        "• After <span class=\"key_words\">DASH</span> or <span class=\"key_words\">DEFENSE</span>, the next <span class=\"key_words\">ATTACK</span> starts with a combo finishing move, dealing <span class=\"improvement\">+100%</span> damage ",
+        "• After <span class=\"key_words\">DASH</span> or <span class=\"key_words\">DEFENSE</span>, the next <span class=\"key_words\">ATTACK</span> starts with a combo finishing move, dealing <span class=\"improvement\">+125%</span> damage ",
+        "• After <span class=\"key_words\">DASH</span> or <span class=\"key_words\">DEFENSE</span>, the next <span class=\"key_words\">ATTACK</span> starts with a combo finishing move, dealing <span class=\"improvement\">+150%</span> damage ",
+        "• After <span class=\"key_words\">DASH</span> or <span class=\"key_words\">DEFENSE</span>, the next <span class=\"key_words\">ATTACK</span> starts with a combo finishing move, dealing <span class=\"improvement\">+175%</span> damage "
+      ]
+    },
+    {
+      "id": "4f4539b7-dbef-4f88-b0ea-277381efc649",
+      "name": "Dispersion",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Defense_Aoe_Bleed.png",
+      "iconSha256": "173db71ba0c33f5f4ed259c8ece8fb9e05c9dd88514af87a9dfd25d11d5a9101",
+      "descriptions": [
+        "• After <span class=\"key_words\">DEFENSE</span>, bats disperse around Carmilla, dealing <span class=\"improvement\">60</span> area damage as <span class=\"key_words\">BLEED</span>",
+        "• After <span class=\"key_words\">DEFENSE</span>, bats disperse around Carmilla, dealing <span class=\"improvement\">75</span> area damage as <span class=\"key_words\">BLEED</span>",
+        "• After <span class=\"key_words\">DEFENSE</span>, bats disperse around Carmilla, dealing <span class=\"improvement\">90</span> area damage as <span class=\"key_words\">BLEED</span>",
+        "• After <span class=\"key_words\">DEFENSE</span>, bats disperse around Carmilla, dealing <span class=\"improvement\">105</span> area damage as <span class=\"key_words\">BLEED</span>"
+      ]
+    },
+    {
+      "id": "f0f172ee-ae66-4934-964e-f627987b8a44",
+      "name": "Bat Master",
+      "tier": 0,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Defense_Master.png",
+      "iconSha256": "e4e263372d90c7c3bfd33c40b0e23999861167ad730a784b7b531b6ae0551974",
+      "descriptions": [
+        "• When not in combat, <span class=\"key_words\">DEFENSE</span> grants <span class=\"key_words\">STEALTH</span> and can be held without consuming <span class=\"degradation\">BLOOD</span>\n• <span class=\"key_words\">DEFENSE</span> deals <span class=\"improvement\">+20%</span> damage\n• <span class=\"key_words\">STEALTH</span> make Carmilla undetectable by enemies ",
+        "• When not in combat, <span class=\"key_words\">DEFENSE</span> grants <span class=\"key_words\">STEALTH</span> and can be held without consuming <span class=\"degradation\">BLOOD</span>\n• <span class=\"key_words\">DEFENSE</span> deals <span class=\"improvement\">+25%</span> damage\n• <span class=\"key_words\">STEALTH</span> make Carmilla undetectable by enemies ",
+        "• When not in combat, <span class=\"key_words\">DEFENSE</span> grants <span class=\"key_words\">STEALTH</span> and can be held without consuming <span class=\"degradation\">BLOOD</span>\n• <span class=\"key_words\">DEFENSE</span> deals <span class=\"improvement\">+30%</span> damage\n• <span class=\"key_words\">STEALTH</span> make Carmilla undetectable by enemies ",
+        "• When not in combat, <span class=\"key_words\">DEFENSE</span> grants <span class=\"key_words\">STEALTH</span> and can be held without consuming <span class=\"degradation\">BLOOD</span>\n• <span class=\"key_words\">DEFENSE</span> deals <span class=\"improvement\">+35%</span> damage\n• <span class=\"key_words\">STEALTH</span> make Carmilla undetectable by enemies "
+      ]
+    },
+    {
+      "id": "f107aeea-17d6-4b55-89a9-1234280b28b0",
+      "name": "Aggressive Flock",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Defense_Projectile.png",
+      "iconSha256": "752d19936f463736612ac1618ca6ae46192f61c0cd43dc0233a5322ad5db9cad",
+      "descriptions": [
+        "• During <span class=\"key_words\">DEFENSE</span>, Carmilla casts a bat every <span class=\"improvement\">0.5</span> second(s) that seeks out nearby enemies and pierces through them, dealing <span class=\"key_words\">10</span> damage",
+        "• During <span class=\"key_words\">DEFENSE</span>, Carmilla casts a bat every <span class=\"improvement\">0.35</span> second(s) that seeks out nearby enemies and pierces through them, dealing <span class=\"key_words\">10</span> damage",
+        "• During <span class=\"key_words\">DEFENSE</span>, Carmilla casts a bat every <span class=\"improvement\">0.3</span> second(s) that seeks out nearby enemies and pierces through them, dealing <span class=\"key_words\">10</span> damage",
+        "• During <span class=\"key_words\">DEFENSE</span>, Carmilla casts a bat every <span class=\"improvement\">0.25</span> second(s) that seeks out nearby enemies and pierces through them, dealing <span class=\"key_words\">10</span> damage"
+      ]
+    },
+    {
+      "id": "e39af70d-ce8c-45c5-9437-0dff155ce735",
+      "name": "Sadism",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Passive_Critical_Bleed.png",
+      "iconSha256": "c8f9f70eed5f9b6d982deb8dc4ed9796511c91f1de13a5f6d4dc16ba5283ccb5",
+      "descriptions": [
+        "• <span class=\"key_words\">Critical Hits</span> deal <span class=\"improvement\">+40%</span> damage on enemies affected by <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">Critical Hits</span> deal <span class=\"improvement\">+60%</span> damage on enemies affected by <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">Critical Hits</span> deal <span class=\"improvement\">+80%</span> damage on enemies affected by <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">Critical Hits</span> deal <span class=\"improvement\">+100%</span> damage on enemies affected by <span class=\"key_words\">BLEED</span>"
+      ]
+    },
+    {
+      "id": "7131c88d-8c69-49c0-a767-204284a06e84",
+      "name": "Flesh Rip",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Power_Bleed_Crit.png",
+      "iconSha256": "9ecbee3e68fc41f4d9947a1bf68e954dad91e65f77df3a1fdab94aef70a4b1f8",
+      "descriptions": [
+        "• <span class=\"key_words\">POWER</span> has <span class=\"improvement\">+40%</span> Crit Chance on enemies affected by <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">POWER</span> has <span class=\"improvement\">+50%</span> Crit Chance on enemies affected by <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">POWER</span> has <span class=\"improvement\">+60%</span> Crit Chance on enemies affected by <span class=\"key_words\">BLEED</span>",
+        "• <span class=\"key_words\">POWER</span> has <span class=\"improvement\">+70%</span> Crit Chance on enemies affected by <span class=\"key_words\">BLEED</span>"
+      ]
+    },
+    {
+      "id": "d78c22b1-f167-4b1b-9160-c8893bb7b17b",
+      "name": "Furious Tempest",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Power_Maintained_Damage.png",
+      "iconSha256": "76a10124399eea0edfe71c670e24f422480838185b114e9693fcb0d35a3c629e",
+      "descriptions": [
+        "• Consuming <span class=\"degradation\">BLOOD</span> to fuel <span class=\"key_words\">POWER</span> gradually increases its damage, up to <span class=\"improvement\">+40%</span> after <span class=\"key_words\">3.0</span> seconds of holding",
+        "• Consuming <span class=\"degradation\">BLOOD</span> to fuel <span class=\"key_words\">POWER</span> gradually increases its damage, up to <span class=\"improvement\">+50%</span> after <span class=\"key_words\">3.0</span> seconds of holding",
+        "• Consuming <span class=\"degradation\">BLOOD</span> to fuel <span class=\"key_words\">POWER</span> gradually increases its damage, up to <span class=\"improvement\">+60%</span> after <span class=\"key_words\">3.0</span> seconds of holding",
+        "• Consuming <span class=\"degradation\">BLOOD</span> to fuel <span class=\"key_words\">POWER</span> gradually increases its damage, up to <span class=\"improvement\">+70%</span> after <span class=\"key_words\">3.0</span> seconds of holding"
+      ]
+    },
+    {
+      "id": "b288565a-22e1-47f8-be94-c3f36db1d3ee",
+      "name": "Blood Rage",
+      "tier": 0,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Power_Quest.png",
+      "iconSha256": "8ad81e40b223ad1af8944ad4ecba242c46c4e7d1281317e3ce34be9c5fec5675",
+      "descriptions": [
+        "• <span class=\"key_words\">Quest(x20):</span> Hitting an enemy with the <span class=\"key_words\">POWER</span> held for at least <span class=\"key_words\">1</span> second to gain <span class=\"key_words\">+0.5 DMG</span>\n• <span class=\"key_words\">Complete:</span> Repeating this action increases <span class=\"key_words\">POWER</span> explosion damage by <span class=\"improvement\">+80%</span>",
+        "• <span class=\"key_words\">Quest(x20):</span> Hitting an enemy with the <span class=\"key_words\">POWER</span> held for at least <span class=\"key_words\">1</span> second to gain <span class=\"key_words\">+0.5 DMG</span>\n• <span class=\"key_words\">Complete:</span> Repeating this action increases <span class=\"key_words\">POWER</span> explosion damage by <span class=\"improvement\">+100%</span>",
+        "• <span class=\"key_words\">Quest(x20):</span> Hitting an enemy with the <span class=\"key_words\">POWER</span> held for at least <span class=\"key_words\">1</span> second to gain <span class=\"key_words\">+0.5 DMG</span>\n• <span class=\"key_words\">Complete:</span> Repeating this action increases <span class=\"key_words\">POWER</span> explosion damage by <span class=\"improvement\">+120%</span>",
+        "• <span class=\"key_words\">Quest(x20):</span> Hitting an enemy with the <span class=\"key_words\">POWER</span> held for at least <span class=\"key_words\">1</span> second to gain <span class=\"key_words\">+0.5 DMG</span>\n• <span class=\"key_words\">Complete:</span> Repeating this action increases <span class=\"key_words\">POWER</span> explosion damage by <span class=\"improvement\">+140%</span>"
+      ]
+    },
+    {
+      "id": "73ac8d46-2804-460a-85e4-8d53e4e9dc59",
+      "name": "Wild Heart",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Power_Range.png",
+      "iconSha256": "28f4d4f1540a5c2c4ddc11a7d6aac065e50d9526eb3b6acedd1f1759e7e39b84",
+      "descriptions": [
+        "• <span class=\"key_words\">POWER</span>'s orb move speed is increased by <span class=\"key_words\">100%</span>\n• <span class=\"key_words\">POWER</span> explosion gains <span class=\"improvement\">+20%</span> range",
+        "• <span class=\"key_words\">POWER</span>'s orb move speed is increased by <span class=\"key_words\">100%</span>\n• <span class=\"key_words\">POWER</span> explosion gains <span class=\"improvement\">+25%</span> range",
+        "• <span class=\"key_words\">POWER</span>'s orb move speed is increased by <span class=\"key_words\">100%</span>\n• <span class=\"key_words\">POWER</span> explosion gains <span class=\"improvement\">+30%</span> range",
+        "• <span class=\"key_words\">POWER</span>'s orb move speed is increased by <span class=\"key_words\">100%</span>\n• <span class=\"key_words\">POWER</span> explosion gains <span class=\"improvement\">+35%</span> range"
+      ]
+    },
+    {
+      "id": "50ab0b37-4d87-46c7-892f-c7b342423791",
+      "name": "Injection",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Power_Special_Bomb.png",
+      "iconSha256": "7a755b260ab68e84c1ed1a567bcae4997962398b9ae68d653f945f6617592737",
+      "descriptions": [
+        "• <span class=\"key_words\">SPECIAL</span> implants a blood seed into the bitten enemy that shortly after triggers an explosion of <span class=\"key_words\">POWER</span>, dealing <span class=\"improvement\">80%</span> area damage",
+        "• <span class=\"key_words\">SPECIAL</span> implants a blood seed into the bitten enemy that shortly after triggers an explosion of <span class=\"key_words\">POWER</span>, dealing <span class=\"improvement\">100%</span> area damage",
+        "• <span class=\"key_words\">SPECIAL</span> implants a blood seed into the bitten enemy that shortly after triggers an explosion of <span class=\"key_words\">POWER</span>, dealing <span class=\"improvement\">120%</span> area damage",
+        "• <span class=\"key_words\">SPECIAL</span> implants a blood seed into the bitten enemy that shortly after triggers an explosion of <span class=\"key_words\">POWER</span>, dealing <span class=\"improvement\">140%</span> area damage"
+      ]
+    },
+    {
+      "id": "f6280fb1-5a1a-4321-8300-6ef48c71132f",
+      "name": "Go for the Throat",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Special_Critical_Distance.png",
+      "iconSha256": "187ccc76e8d4be92115e45b49fa0032f0b1ef683a50cd4b389267bab2821f2fc",
+      "descriptions": [
+        "• Distance covered before <span class=\"key_words\">SPECIAL</span>'s bite increases its damage and <span class=\"key_words\">Crit Chance</span>, up to <span class=\"improvement\">+40%</span> ",
+        "• Distance covered before <span class=\"key_words\">SPECIAL</span>'s bite increases its damage and <span class=\"key_words\">Crit Chance</span>, up to <span class=\"improvement\">+50%</span> ",
+        "• Distance covered before <span class=\"key_words\">SPECIAL</span>'s bite increases its damage and <span class=\"key_words\">Crit Chance</span>, up to <span class=\"improvement\">+60%</span> ",
+        "• Distance covered before <span class=\"key_words\">SPECIAL</span>'s bite increases its damage and <span class=\"key_words\">Crit Chance</span>, up to <span class=\"improvement\">+70%</span> "
+      ]
+    },
+    {
+      "id": "e426e77e-0cfe-4198-8e7e-37a42124e4b0",
+      "name": "Victimization",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Special_Marked.png",
+      "iconSha256": "1ac2927424715f8fb421a63a2718a61ff757ca5d0dc7522227ff5c075c92bf0e",
+      "descriptions": [
+        "• <span class=\"key_words\">SPECIAL</span> applies <span class=\"key_words\">MARKED</span> to bitten enemy for <span class=\"improvement\">4.0</span> seconds\n• <span class=\"key_words\">MARKED</span> targets take <span class=\"key_words\">+25%</span> damage and spread this status to another nearby enemy when they die",
+        "• <span class=\"key_words\">SPECIAL</span> applies <span class=\"key_words\">MARKED</span> to bitten enemy for <span class=\"improvement\">6.0</span> seconds\n• <span class=\"key_words\">MARKED</span> targets take <span class=\"key_words\">+25%</span> damage and spread this status to another nearby enemy when they die",
+        "• <span class=\"key_words\">SPECIAL</span> applies <span class=\"key_words\">MARKED</span> to bitten enemy for <span class=\"improvement\">8.0</span> seconds\n• <span class=\"key_words\">MARKED</span> targets take <span class=\"key_words\">+25%</span> damage and spread this status to another nearby enemy when they die",
+        "• <span class=\"key_words\">SPECIAL</span> applies <span class=\"key_words\">MARKED</span> to bitten enemy for <span class=\"improvement\">10.0</span> seconds\n• <span class=\"key_words\">MARKED</span> targets take <span class=\"key_words\">+25%</span> damage and spread this status to another nearby enemy when they die"
+      ]
+    },
+    {
+      "id": "c963741d-aef6-4779-9bdd-8bea8ccc29dd",
+      "name": "Life Essence",
+      "tier": 0,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Special_Quest.png",
+      "iconSha256": "bbee84aa1dd17790ca271b69b550a3a817788f0b32b1c8579433e1e392329ce1",
+      "descriptions": [
+        "• <span class=\"key_words\">Quest (x30):</span> Killing an enemy with <span class=\"key_words\">SPECIAL</span>'s bite earns <span class=\"key_words\">VITALITY +1</span>\n• <span class=\"key_words\">Complete:</span> Repeating this action restores <span class=\"improvement\">20</span> health to Carmilla",
+        "• <span class=\"key_words\">Quest (x30):</span> Killing an enemy with <span class=\"key_words\">SPECIAL</span>'s bite earns <span class=\"key_words\">VITALITY +1</span>\n• <span class=\"key_words\">Complete:</span> Repeating this action restores <span class=\"improvement\">25</span> health to Carmilla",
+        "• <span class=\"key_words\">Quest (x30):</span> Killing an enemy with <span class=\"key_words\">SPECIAL</span>'s bite earns <span class=\"key_words\">VITALITY +1</span>\n• <span class=\"key_words\">Complete:</span> Repeating this action restores <span class=\"improvement\">30</span> health to Carmilla",
+        "• <span class=\"key_words\">Quest (x30):</span> Killing an enemy with <span class=\"key_words\">SPECIAL</span>'s bite earns <span class=\"key_words\">VITALITY +1</span>\n• <span class=\"key_words\">Complete:</span> Repeating this action restores <span class=\"improvement\">35</span> health to Carmilla"
+      ]
+    },
+    {
+      "id": "b61aa384-29bc-442a-a92e-6566573935e5",
+      "name": "Angel and Demon",
+      "tier": 1,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Trait_Heal_Buff.png",
+      "iconSha256": "b5bc577a4e2c3cf0fca29b2e9c8a79938be5ccb540f89998799bb3814b0d0321",
+      "descriptions": [
+        "• When using <span class=\"key_words\">TRAIT</span>:\n• <span class=\"key_words\">DAY</span> : restore <span class=\"improvement\">20</span> health to all nearby heroes\n• <span class=\"key_words\">NIGHT</span> : Grants <span class=\"key_words\">STRENGTH</span> to all nearby heroes for <span class=\"improvement\">4.0</span> seconds ",
+        "• When using <span class=\"key_words\">TRAIT</span>:\n• <span class=\"key_words\">DAY</span> : restore <span class=\"improvement\">25</span> health to all nearby heroes\n• <span class=\"key_words\">NIGHT</span> : Grants <span class=\"key_words\">STRENGTH</span> to all nearby heroes for <span class=\"improvement\">5.0</span> seconds ",
+        "• When using <span class=\"key_words\">TRAIT</span>:\n• <span class=\"key_words\">DAY</span> : restore <span class=\"improvement\">30</span> health to all nearby heroes\n• <span class=\"key_words\">NIGHT</span> : Grants <span class=\"key_words\">STRENGTH</span> to all nearby heroes for <span class=\"improvement\">6.0</span> seconds ",
+        "• When using <span class=\"key_words\">TRAIT</span>:\n• <span class=\"key_words\">DAY</span> : restore <span class=\"improvement\">35</span> health to all nearby heroes\n• <span class=\"key_words\">NIGHT</span> : Grants <span class=\"key_words\">STRENGTH</span> to all nearby heroes for <span class=\"improvement\">7.0</span> seconds "
+      ]
+    },
+    {
+      "id": "d348c049-0661-4217-86c7-3433919c150f",
+      "name": "Torture of the Pale",
+      "tier": 3,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Ultimate_1_Return.png",
+      "iconSha256": "9389af6eb8630177ca7fe0788eb4dafce3ebb1a9d036d1d8129db9331aa14bf8",
+      "descriptions": [
+        "• At the end of their course, <span class=\"key_words\">ULTIMATE</span> blood spikes return toward Carmilla, dealing <span class=\"improvement\">40%</span> damage ",
+        "• At the end of their course, <span class=\"key_words\">ULTIMATE</span> blood spikes return toward Carmilla, dealing <span class=\"improvement\">50%</span> damage ",
+        "• At the end of their course, <span class=\"key_words\">ULTIMATE</span> blood spikes return toward Carmilla, dealing <span class=\"improvement\">60%</span> damage ",
+        "• At the end of their course, <span class=\"key_words\">ULTIMATE</span> blood spikes return toward Carmilla, dealing <span class=\"improvement\">70%</span> damage "
+      ]
+    },
+    {
+      "id": "9fcd6781-3b42-4240-bc07-135d68f4a5a3",
+      "name": "Mass Punishment",
+      "tier": 3,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Skill_Ultimate_2_Add_Zone_Attack.png",
+      "iconSha256": "99bc5caa23d4e1e0944887b6bc4d0ec679794639c4e272ac1e004421674139d1",
+      "descriptions": [
+        "• Add a fourth <span class=\"key_words\">ATTACK</span> to <span class=\"key_words\">ULTIMATE</span> combo, dealing <span class=\"improvement\">240%</span> area damage ",
+        "• Add a fourth <span class=\"key_words\">ATTACK</span> to <span class=\"key_words\">ULTIMATE</span> combo, dealing <span class=\"improvement\">300%</span> area damage ",
+        "• Add a fourth <span class=\"key_words\">ATTACK</span> to <span class=\"key_words\">ULTIMATE</span> combo, dealing <span class=\"improvement\">360%</span> area damage ",
+        "• Add a fourth <span class=\"key_words\">ATTACK</span> to <span class=\"key_words\">ULTIMATE</span> combo, dealing <span class=\"improvement\">420%</span> area damage "
+      ]
+    },
+    {
+      "id": "f7f256f1-a580-4d54-8ea3-6e1cc8f0e4eb",
+      "name": "Impalement",
+      "tier": 2,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Ability_Carmilla_Ultimate_1.png",
+      "iconSha256": "daf9ea56beac6604bfb139506c8f32175f452b22b5f6d98fc88c8481e63b944d",
+      "descriptions": [
+        "• Consume all <span class=\"degradation\">BLOOD</span> to launch a series of blood spikes errupting from the ground in front, dealing damage to enemies passed"
+      ]
+    },
+    {
+      "id": "8c4359c5-eaa1-43da-8da8-79cd444c12d0",
+      "name": "Blood Lash",
+      "tier": 2,
+      "iconUrl": "http://dt-live-3.passtechgames.com:8080/heroes/carmilla/Ability_Carmilla_Ultimate_2.png",
+      "iconSha256": "e1c3a1c84e20f9c904cd6448e44691eb4440476ee596815a4d540965c7ca4c72",
+      "descriptions": [
+        "• Summon a whip of blood, dealing area damage\n• Next <span class=\"improvement\">12</span> <span class=\"key_words\">ATTACKS</span> use the whip to strike in large areas"
+      ]
+    }
+  ]
+}

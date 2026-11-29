@@ -22,3 +22,10 @@ native disclosures; quotes are optional detail, ideas remain individually
 identified, and competing proposals retain their separate status. The previous
 package review and earlier feedback remain collapsed historical material. No
 new global Sources or session-notes page is introduced.
+
+The Current builds page preserves three supplied icon strips as evidence and
+labels their selections in image order. A compact table separates qualitative
+build ratings, pictured starters and current preferences. Labeled icons wrap into
+two columns on phones; original strips use native disclosure controls. These
+ratings never write to individual talent tiers. Base-game strength assessments
+are visibly separate from the current mod release and its playtest status.

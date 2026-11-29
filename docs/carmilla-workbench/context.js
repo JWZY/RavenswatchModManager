@@ -12,11 +12,12 @@
     document.querySelector('#direction-title').textContent = data.thesis;
     document.querySelector('#direction .lede').textContent = data.framing;
     return `<p class="context-boundary">The author’s working assessment · 28 November 2026. The curve below is qualitative, not measured DPS.</p>
+      <p class="map-note"><strong>Current build baseline:</strong> DEFENSE + ULTIMATE <strong>10/10</strong>, SPECIAL <strong>8/10</strong>, POWER <strong>4/10</strong>, in the author’s assessment. Bat Master remains the preferred starter across all three paths. <a href="#builds">See the pictured talents and today’s preferred choices →</a></p>
       <div class="power-curve" aria-label="Qualitative power curve">${data.curve.map(item => `<article><p class="curve-stage">${escape(item.stage)}</p><h2>${escape(item.assessment)}</h2><p>${escape(item.detail)}</p></article>`).join('')}</div>
       <section class="direction-section" aria-labelledby="goals-title"><p class="eyebrow">What this rework should achieve</p><h2 id="goals-title">Four goals to judge changes against.</h2><ol class="design-goals">${data.goals.map((goal, index) => `<li><span aria-hidden="true">0${index + 1}</span><div><h3>${escape(goal.title)}</h3><p>${escape(goal.text)}</p></div></li>`).join('')}</ol></section>
       <section class="identity-columns direction-section" aria-label="Identity and deliberate limits"><div><h2>Keep the identity.</h2>${list(data.identity)}</div><div><h2>Keep the limitations.</h2>${list(data.constraints)}</div></section>
       <aside class="direction-question"><p class="eyebrow">The central tension</p><h2>Fix the combo without losing the talent.</h2><p>Cruel Strike can feel underwhelming alone while becoming an outlier with Mass Punishment. The discussion points to damage multiplication, finisher access, area coverage and mobility; the contribution of each still needs separating.</p><a class="text-link" href="#feedback">Read the reports and the open questions →</a></aside>
-      <section class="direction-section"><p class="eyebrow">Next candidates / proposals only</p><h2>Start with the talents that can help the middle game.</h2><p>Boiling Blood: make health spending reliably refresh regeneration. Seductive Provocation: add a completed-DASH trigger with its existing cooldown and limits. Heartbreak and Mistress of Pain can then create late-game POWER and BLOOD connections. Blood Reserve stays vanilla for now.</p><a class="text-link" href="recommendations.md">Read the recommendations and tradeoffs →</a></section>
+      <section class="direction-section"><p class="eyebrow">Earlier candidates / reassess against the builds</p><h2>Check who benefits before choosing a buff.</h2><p>The earlier Boiling Blood, Seductive Provocation, Heartbreak and Mistress of Pain proposals remain open. Test their value against the 10 / 8 / 4 baseline: a broadly useful buff may also strengthen the leading DEFENSE + ULTIMATE build. Blood Reserve stays vanilla; no next rework is selected.</p><a class="text-link" href="recommendations.md">Read the recommendations and tradeoffs →</a></section>
       <div class="context-next"><a href="#review">Current release · ${escape(data.release.version)} →</a><a href="#feedback">Community ideas · ${data.themes.reduce((count, theme) => count + theme.ideas.length, 0)} entries →</a></div>`;
   }
 
@@ -41,7 +42,7 @@
 
   async function initContext() {
     try {
-      const response = await fetch('rework-context.json?v=crimson-reserve-20261128');
+      const response = await fetch('rework-context.json?v=builds-20261128');
       if (!response.ok) throw new Error(`Context returned ${response.status}`);
       const data = await response.json();
       document.getElementById(targetIds[0]).innerHTML = direction(data);

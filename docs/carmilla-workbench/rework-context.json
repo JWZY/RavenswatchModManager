@@ -78,13 +78,13 @@
     },
     {
       "stage": "Levels 6–9",
-      "assessment": "The softer middle",
-      "detail": "The author’s working assessment is that this stretch has fewer reliable payoffs."
+      "assessment": "Uneven alternatives",
+      "detail": "The earlier middle-game concern is build-dependent: the author describes DEFENSE + ULTIMATE as safe throughout. Judge weaker paths separately."
     },
     {
       "stage": "Level 10+",
       "assessment": "A concentrated spike",
-      "detail": "Mass Punishment + Cruel Strike can dominate the late game; alternatives should still feel worthwhile."
+      "detail": "The author says Blood Lash + Cruel Strike + Mass Punishment can trivialize the final third and is preferred over the older POWER screenshot’s Impalement finish."
     }
   ],
   "goals": [
@@ -367,5 +367,19 @@
       ]
     }
   ],
-  "sourceNote": "Community material was supplied in this chat on 28 November 2026. Original message dates and a public conversation link were not supplied. Speaker names are retained only where given. No new balance decision is implied."
+  "sourceNote": "Community material was supplied in this chat on 28 November 2026. Original message dates and a public conversation link were not supplied. Speaker names are retained only where given. No new balance decision is implied.",
+  "buildBaseline": {
+    "path": "build-baseline.json",
+    "page": "#builds",
+    "asOf": "2026-11-28",
+    "basis": "Author-provided base-game assessment and three matched screenshots; separate from mod release validation.",
+    "ratings": {
+      "DEFENSE + ULTIMATE": 10,
+      "SPECIAL": 8,
+      "POWER": 4
+    },
+    "preferredStarter": "Bat Master",
+    "preferredLateGame": "Blood Lash + Cruel Strike + Mass Punishment",
+    "status": "Reference baseline; no new rework chosen"
+  }
 }

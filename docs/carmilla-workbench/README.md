@@ -26,6 +26,8 @@ The rendered inventory deliberately distinguishes internal group, acquisition ti
 
 ## Rework context
 
+- `/#builds`: three identified screenshot builds, the author’s 10 / 8 / 4 ratings,
+  and pictured versus currently preferred starters/finishers.
 - `/#direction`: qualitative power curve, four goals, identity and deliberate limitations.
 - `/#review`: current release behavior and reported verification, with the old 0.4.2 inspection collapsed underneath.
 - `/#feedback`: the Cruel Strike × Mass Punishment discussion and sixteen ideas grouped by theme. Quotes, estimates, alternative proposals and implemented behavior stay distinct.
@@ -68,3 +70,12 @@ BLOOD again; no movement-speed bonus remains. Blood Rage’s quest and BLEED rew
 are player-confirmed, with gameplay data preserved. Version remains 0.4.11.
 See [revision checks](releases/0.4.11-checks.json) and
 [rendering values](onslaught-visual.md). Historical inventories stay historical.
+
+## Current build baseline · 28 November 2026
+
+`build-baseline.json` / `build-baseline.md` record the author’s base-game references:
+DEFENSE + ULTIMATE 10, SPECIAL 8, POWER 4. `builds.js` renders the comparison and
+30 labeled pictured slots. All 19 unique icons are local copies matched to the
+official card data; source screenshots, crops and icon metadata live in
+`evidence/build-baseline/`. Ratings are author assessments, separate from mod
+verification and individual S/A/B/C/D ranks. Earlier proposals remain unselected.

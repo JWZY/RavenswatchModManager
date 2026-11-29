@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-28",
+  "identity": "All 30 pictured slots matched visually to official artwork; nine talents and one ultimate per image.",
+  "uniqueIcons": 19,
+  "ratings": [
+    10,
+    8,
+    4
+  ],
+  "sourceImageHashesVerified": true,
+  "officialIconHashesVerified": true,
+  "sharedPicksVerified": true,
+  "focusAbsenceVerified": true,
+  "browser": {
+    "viewports": [
+      [
+        1440,
+        1000
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "routes": 9,
+    "mobileDocumentOverflow": false,
+    "labeledPicks": 30,
+    "iconLoads": true,
+    "sourceDisclosures": true,
+    "originalSourceImageLoads": true,
+    "consoleErrors": false
+  },
+  "checks": [
+    "JavaScript syntax",
+    "git diff --check"
+  ],
+  "scope": "Documentation and site only; no mod package or talent tier data changed."
+}

@@ -2,7 +2,8 @@
 
 ## Current baseline and scope
 
-Read [context.md](context.md) and [rework-context.json](rework-context.json) first.
+Read [context.md](context.md), [build-baseline.md](build-baseline.md) and
+[rework-context.json](rework-context.json) first.
 The user continued on another machine. The current published release is
 [Carmilla Rework 0.4.11](https://github.com/JWZY/RavenswatchModManager/releases/tag/carmilla-rework-v0.4.11),
 not the old 0.4.3 candidate in this checkout. The full release handoff and asset
@@ -48,6 +49,22 @@ The revised package is `/Users/javan/Downloads/carmilla-rework-0.4.11.zip`.
 See [onslaught-visual.md](onslaught-visual.md) for the applied colors and exact asset
 references. The color-study page and its scripts/styles are removed; its old
 route redirects to Current release. Do not revive it unless requested.
+
+## Build baseline before the next rework
+
+The author’s current base-game assessments are **DEFENSE + ULTIMATE 10/10,
+SPECIAL 8/10, POWER 4/10**. `#builds` labels every icon in three supplied screenshots
+and separates pictured picks from current preferences. Bat Master is the preferred
+starter across paths for traversal/scouting/stealing. The dominant Blood Lash +
+Cruel Strike + Mass Punishment finish can trivialize the final third; the older
+POWER screenshot uses Impalement before its nerf, according to the author.
+
+Keep vanilla Blood Rage’s weak assessment separate from the mod’s confirmed
+BLEED reward. These scores do not measure the reworked builds. The earlier
+recommendations now need checking against this baseline, especially whether
+shared buffs disproportionately help the already safe DEFENSE + ULTIMATE route.
+No new balance change is selected. All seven red Carmilla targets are absent
+from these three examples; do not turn that fact into automatic tier rankings.
 
 ## Continue the working session
 
