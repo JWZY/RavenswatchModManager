@@ -1,0 +1,263 @@
+"""Build the next Carmilla candidate from the reviewed, revised 0.4.11 ZIP.
+
+Repository authoring tool only; never shipped inside the mod. The source is
+hash-pinned because the original release builder lives on another machine.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import tempfile
+import tomllib
+import zipfile
+from pathlib import Path
+
+from rsmm.engine import entity_check, entity_graph
+from rsmm.engine import entity_parts as P
+from rsmm.engine.entity_graph_edit import EntityFile
+from rsmm.engine.talent_writer import TalentWriter, link_to
+from rsmm.engine.text_patches import parse_text_bytes, write_text_file
+from rsmm.sdk.archive import safe_extract
+
+from .revise_0411 import BASE, PREFIX, field, require, sha
+
+SOURCE_SHA256 = "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e"
+VERSION = "0.4.12"
+UPDATE = BASE.replace("Hero_Carmilla.entity.ot", "Hero_Carmilla_Update6.entity.ot")
+SEED = f"carmilla-rework-{VERSION}"
+CRUEL_FLAG = "State Skill Attack Last Combo Move Flag"
+CRUEL_AMOUNT = "Skill Attack Last Combo Move Damage Selector"
+MP_EVENT = "Event Skill Ultimate 2 Add Zone Attack Active Combo Zone"
+MP_DAMAGE = "Ultimate 2 Ability Damage"
+MP_GATE = "Cruel Strike Bonus Outside Mass Punishment"
+MP_SHORTCUT = "Skill Ultimate 2 Add Zone Attack Combo Start Selector"
+BOILING_OWNED = "Skill Passive Life Use Regen"
+BOILING_PROC = "Event Skill Passive Life Use Regen Proc"
+BOILING_GATE = "Boiling Blood From Paid Life Tap"
+LIFE_TAP_PAID = "Event Skill Trait Life Tap Active"
+
+
+def subcomponent(e: EntityFile, oid: int):
+    return entity_graph.Component(
+        oid + 1, e._class(oid), "", "", b"", None,
+        body=bytes(e.objects[oid]), classes=[c.name for c in e.cf.classes],
+    )
+
+
+def cruel_debuff(e: EntityFile) -> int:
+    """Locate the owned modifier by its amount reference, never a baked index."""
+    found = [
+        i for i in e.subtree({e.component(MP_DAMAGE).index - 1})
+        if e._class(i) == "oCDtDamageDebuffSettings"
+        and any(t.kind == "ref" and t.text.endswith("\\" + CRUEL_AMOUNT)
+                for t in entity_graph.tokens(subcomponent(e, i)))
+    ]
+    require(len(found) == 1, "Expected exactly one Cruel Strike modifier on Blood Lash")
+    return found[0]
+
+
+def changed_existing(before: EntityFile, after: EntityFile) -> set[int]:
+    require(before.cf.classes == after.cf.classes, "Unexpected class-table change")
+    require(len(after.objects) >= len(before.objects), "Existing objects removed")
+    return {i for i, obj in enumerate(before.objects) if obj != after.objects[i]}
+
+
+def patch_mass_punishment(e: EntityFile) -> int:
+    """Exclude only MP from Cruel's bonus on the shared Blood Lash damage path.
+
+    MP's own multiplier already reads MP_EVENT. Reusing that discriminator keeps
+    the exception aligned with damage evaluation without a separate timer/flag.
+    The combo-start selector and all attack effects remain exactly as shipped.
+    """
+    oid = cruel_debuff(e)
+    before = bytes(e.objects[oid])
+    switch = P._num(before, 4)
+    end = 4 + len(P.num_bytes(switch, e._class_index))
+    require(switch.source == link_to(e, CRUEL_FLAG) and switch.key == 0x0FD2832A,
+            "Unexpected native Cruel Strike condition")
+    w = TalentWriter(e, SEED, "Skill Ultimate 2 Add Zone Attack")
+    w.gate(MP_GATE, on=link_to(e, CRUEL_FLAG), off=link_to(e, MP_EVENT), then=P.Link())
+    e.set_flags(MP_GATE, 0x101)  # Pure predicate, not an event activated elsewhere.
+    require(e.swap_refs(MP_DAMAGE, e.component(CRUEL_FLAG).guid, MP_GATE,
+                        subobjects=True, cross_kind=True) == 1,
+            "Cruel exclusion must change one shared-damage reference")
+    after = bytes(e.objects[oid])
+    edited = P._num(after, 4)
+    edited_end = 4 + len(P.num_bytes(edited, e._class_index))
+    require(edited.source == link_to(e, MP_GATE) and edited.key == 0x103B05AF,
+            "Damage condition needs the tester's boolean accessor")
+    require(before[end:] == after[edited_end:], "Cruel damage/effects changed")
+    return oid
+
+
+def patch_boiling(base: EntityFile, update: EntityFile):
+    """Add an owned, one-shot gate at Life Tap's successful-payment event.
+
+    Ordinary and during-POWER activation already converge here. Reuse the native
+    regeneration event, including its FX and normal refresh rules. Refused input
+    never reaches this event. Update6 overrides the base event, so wire both.
+    """
+    w = TalentWriter(base, SEED, "Skill Passive Life Use Regen")
+    w.gate(BOILING_GATE, on=link_to(base, BOILING_OWNED),
+           off=link_to(base, BOILING_PROC), then=link_to(base, BOILING_PROC))
+    gate = link_to(base, BOILING_GATE)
+    base.add_ref(LIFE_TAP_PAID, "activates", BOILING_GATE)
+    update.add_external_ref(LIFE_TAP_PAID, "activates", gate.guid, gate.path)
+
+
+def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
+    before = {key: EntityFile(original[key]) for key in (BASE, UPDATE)}
+    for key, e in before.items():
+        require(e.to_bytes() == original[key], f"Input does not round-trip: {key}")
+    base, update = EntityFile(original[BASE]), EntityFile(original[UPDATE])
+    oid = patch_mass_punishment(base)
+    allowed_base, allowed_update = {oid}, set()
+    if boiling:
+        patch_boiling(base, update)
+        allowed_base.add(base.component(LIFE_TAP_PAID).index - 1)
+        allowed_update.add(update.component(LIFE_TAP_PAID).index - 1)
+    require(changed_existing(before[BASE], base) == allowed_base,
+            "Unexpected existing base-object change")
+    require(changed_existing(before[UPDATE], update) == allowed_update,
+            "Unexpected existing Update6-object change")
+    result = {BASE: base.to_bytes(), UPDATE: update.to_bytes()}
+    issues = {}
+    def reader(ref):
+        return result.get(PREFIX + "assets/" + entity_check.entity_rel(ref))
+    for key, data in result.items():
+        require(EntityFile(data).to_bytes() == data, f"Output does not round-trip: {key}")
+        problems = entity_check.check(data, original[key], read=reader)
+        issues[key] = [str(i) for i in problems]
+        require(not problems, f"Entity validation failed: {issues[key]}")
+    report = {
+        "mass_punishment_cruel_damage_excluded": True,
+        "mass_punishment_vanilla_shortcut_unchanged": True,
+        "cruel_strike_standalone_bonus_unchanged": True,
+        "boiling_blood_paid_life_tap_added": boiling,
+        "blood_reserve_unchanged_from_0411": True,
+        "seductive_provocation_unchanged": True,
+        "changed_existing_objects": {
+            BASE: sorted(allowed_base), UPDATE: sorted(allowed_update),
+        },
+        "entity_check": issues,
+        "live_playtest": False,
+    }
+    return result, report
+
+
+def read_source(source: Path):
+    require(sha(source.read_bytes()) == SOURCE_SHA256, "Expected the revised 0.4.11 source ZIP")
+    with zipfile.ZipFile(source) as z:
+        entries = z.infolist()
+        require(len({i.filename for i in entries}) == len(entries), "Duplicate ZIP members")
+        with tempfile.TemporaryDirectory(prefix="carmilla-source-") as tmp:
+            safe_extract(z, Path(tmp))
+        return entries, {i.filename: z.read(i) for i in entries}
+
+
+def revise(source: Path, output: Path, *, boiling: bool = False):
+    require(not output.exists(), f"Refusing to overwrite {output}")
+    checks_path = output.with_suffix(".checks.json")
+    require(not checks_path.exists(), f"Refusing to overwrite {checks_path}")
+    entries, original = read_source(source)
+    updated = dict(original)
+    assets, validation = patch_entities(original, boiling=boiling)
+    updated.update(assets)
+    banks = [n for n in original if "/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.Lang" in n]
+    require(len(banks) == 13, "Expected 13 language banks")
+    texts = {
+        38: "• After #DASH@ or #DEFENSE@, the next #ATTACK@ starts with a combo finishing move, "
+            "dealing &+{0}%~ damage\n• The damage bonus does not apply to #Mass Punishment@",
+        78: "• Add a fourth #ATTACK@ to #ULTIMATE@ combo, dealing &{0}%~ area damage\n"
+            "• #Cruel Strike@ retains its combo shortcut but does not increase this damage",
+    }
+    if boiling:
+        texts[20] = (
+            "• After consuming Health for at least #{0}@ second(s) to fuel an ability, "
+            "or paying Health with #Life Tap@, gain #REGENERATION@ &+{1}~"
+        )
+    for n in banks:
+        tf = parse_text_bytes(original[n], Path(n))
+        require(write_text_file(tf) == original[n], "Text input does not round-trip")
+        old = list(tf.entries)
+        for i, text in texts.items():
+            tf.entries[i] = text
+        updated[n] = write_text_file(tf)
+        after = parse_text_bytes(updated[n], Path(n))
+        require({i for i, (a, b) in enumerate(zip(old, after.entries, strict=True)) if a != b}
+                == set(texts), "Unexpected text edits")
+    mk = PREFIX + "manifest.toml"
+    manifest = original[mk].decode()
+    require(tomllib.loads(manifest)["mod"]["version"] == "0.4.11", "Unexpected manifest version")
+    updated[mk] = manifest.replace('version           = "0.4.11"',
+                                   f'version           = "{VERSION}"', 1).encode()
+    require(tomllib.loads(updated[mk].decode())["mod"]["version"] == VERSION,
+            "Manifest version did not update")
+    notes_key = PREFIX + "PATCH-NOTES.md"
+    notes = original[notes_key].decode().replace("\r\n", "\n")
+    notes = notes.replace("# Carmilla Rework 0.4.11", f"# Carmilla Rework {VERSION}", 1)
+    lines = ["- **Mass Punishment:** No longer gains Cruel Strike’s damage bonus; "
+             "the vanilla combo-finisher shortcut is retained."]
+    if boiling:
+        lines.append("- **Boiling Blood:** Successfully paying health with Life Tap "
+                     "also triggers its existing regeneration.")
+    notes += (f"\n## {VERSION} candidate · 29 November 2026\n\n" + "\n".join(lines)
+              + "\n\nPackage-checked; these changes have not yet been tested in game. "
+              "Blood Reserve remains vanilla in this candidate.\n")
+    updated[notes_key] = notes.encode()
+    vk = PREFIX + "validation.json"
+    inherited = json.loads(original[vk])
+    inherited.update(validation)
+    inherited.update({
+        "version": VERSION, "revision": "2026-11-29-mp-cruel-exclusion",
+        "source_zip_sha256": SOURCE_SHA256, "revision_live_playtest": False,
+        "changed_tooltip_entries": sorted(texts), "restored_language_banks": len(banks),
+    })
+    updated[vk] = (json.dumps(inherited, indent=2) + "\n").encode()
+    allowed = {BASE, mk, notes_key, vk, *banks}
+    if boiling:
+        allowed.add(UPDATE)
+    changed = {n for n in original if original[n] != updated[n]}
+    require(changed == allowed, "Archive diff escaped selected release scope")
+    with tempfile.TemporaryDirectory(prefix="carmilla-candidate-") as tmp:
+        candidate = Path(tmp) / output.name
+        with zipfile.ZipFile(
+            candidate, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+        ) as z:
+            for i in entries:
+                z.writestr(i, updated[i.filename])
+        with zipfile.ZipFile(candidate) as z:
+            require(z.testzip() is None, "Corrupt ZIP")
+            require({n: z.read(n) for n in z.namelist()} == updated, "ZIP content differs")
+            root = Path(tmp) / "lint"
+            safe_extract(z, root)
+        from rsmm.cli.lint import lint_one
+        errors, warnings = lint_one(root / "carmilla-rework")
+        require(errors == 0, f"rsmm lint: {errors} errors")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("xb") as f:
+            f.write(candidate.read_bytes())
+    report = {
+        "version": VERSION, "sourceSha256": SOURCE_SHA256,
+        "zipSha256": sha(output.read_bytes()),
+        "lint": {"errors": errors, "warnings": warnings},
+        "changedMembers": sorted(changed),
+        "unchangedMembers": sorted(set(original) - changed), "checks": inherited,
+    }
+    with checks_path.open("x") as f:
+        f.write(json.dumps(report, indent=2) + "\n")
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("source", type=Path)
+    ap.add_argument("output", type=Path)
+    ap.add_argument("--boiling", action="store_true", help="Also add the paid-Life-Tap trigger")
+    args = ap.parse_args()
+    print(json.dumps(revise(args.source, args.output, boiling=args.boiling), indent=2))
+
+
+if __name__ == "__main__":
+    main()

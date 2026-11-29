@@ -1,3 +1,54 @@
+# Next-release candidate: 0.4.12
+
+Use `revise_0412.py` for the current candidate; the older builder instructions
+below are historical. The input is the revised 0.4.11 ZIP with SHA-256
+`386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e`.
+
+```sh
+PYTHONPATH=src python -m tools.carmilla_rework.revise_0412 \
+  /path/to/carmilla-rework-0.4.11.zip /path/to/carmilla-rework-0.4.12-candidate.zip
+```
+
+**Mass Punishment:** No longer gains Cruel Strike's damage bonus; the vanilla
+combo-finisher shortcut is retained. This is the author's latest selected
+option, replacing the earlier additive-bonus proposal. Ordinary Cruel Strike,
+MP's own damage curve, attack budget, area, combo steps and effects are untouched.
+
+The shared Blood Lash damage modifier now reads a pure predicate: Cruel Strike
+armed AND the existing MP active-combo-zone event OFF. MP's own damage selector
+already uses that event. Only the Cruel modifier's condition changes among
+existing gameplay objects. All 13 language banks describe the exception using
+the release's existing English-fallback convention.
+
+The separately requested Boiling Blood addition is available with `--boiling`:
+the successful Life Tap payment event activates an owned, one-frame gate into
+the native regeneration proc, in both the base and Update6 layers. Existing
+health cost, input eligibility, cooldown, regeneration strength and normal
+health-fuel trigger are unchanged. This option is **not in the default candidate**.
+
+Blood Reserve remains the revised 0.4.11 vanilla capacity behavior. Its future
+full-BLOOD TRAIT reset is pending the author's capacity-retention decision and
+controller-specific reset wiring. Do not mistake `CLEAR_TRAIT_CD` for a proven
+reset of just the transformation controller: Life Tap has another controller in
+the same slot. Seductive Provocation remains unchanged.
+
+Validation: `CARMILLA_0411_ZIP=/path/to/revised.zip PYTHONPATH=src python -m pytest
+tests/test_carmilla_0412_revision.py`. The 19 cases cover serialized predicate
+truth tables, exhaustive existing-object diffs, unchanged shortcut/rarity data,
+Life Tap ownership/payment wiring, source/output protection, tooltip coverage,
+binary round-trips, entity checks, archive reproducibility and RSMM lint.
+No game installation, save or core SDK files are changed. The one known lint
+warning concerns the already-shipped private Onslaught material.
+
+The candidate still needs an in-game comparison: normal Cruel Strike with and
+without Blood Lash; MP with and without Cruel Strike; repeated DASH/DEFENSE →
+finisher shortcuts; all rarities, equal stats. The illustrative Legendary hit
+becomes 35 × 5.2 = 182 instead of 35 × 5.2 × 2.75 = 500.5, excluding other
+modifiers. This is not a measured damage or full-build DPS result.
+
+
+---
+
 > Historical iteration. Current 0.4.11 restores Blood Reserve to vanilla +20/25/30/35% maximum BLOOD, packages Crimson for Onslaught, and records Blood Rage’s 40/50/60/70% per-hit BLEED reward as player-confirmed. Use docs/carmilla-workbench/releases/0.4.11.md and tools/carmilla_rework/revise_0411.py for the current package; the recipe below is superseded.
 
 # Carmilla rework authoring tools
