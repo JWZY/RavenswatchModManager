@@ -1714,8 +1714,11 @@ reapply    = "refresh"
 
 `name` is the block's identity; the status id is the engine's hash of
 `"<mod id>:<name>"`, so two mods can both declare "Frostbite". `look` is
-`buff` or `debuff`; `hidden = true` keeps the status off the HUD; `icon` names a
-texture the game ships (`icon` empty shows none). `value` is `float`, `int` or
+`buff` or `debuff`; `hidden = true` keeps the status off the HUD. `icon` accepts
+a texture path in the game's `Ui` archive. To use your own PNG, ship it in the
+mod outside `assets/` and set `icon = "./art/frostbite.png"`. RSMM cooks and
+registers it on apply, and the game positions it in the normal status row.
+Leave `icon` empty to show no icon. `value` is `float`, `int` or
 `bool`; `combine` (`add`, `sub`, `mult`, `max`, `min`, `reduce`, `oldest`) says
 how several stacks fold into one value; `hud_combine` (same names, default
 `combine`) is the kind the HUD uses to work out the icon value; `reapply` (`keep`, `extend`, `refresh`,
