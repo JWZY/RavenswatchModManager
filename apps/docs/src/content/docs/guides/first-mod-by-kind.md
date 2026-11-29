@@ -1747,7 +1747,7 @@ needs the loader installed.
 
 - [Content kinds & confidence](/reference/sdk-api/kinds/) — the generated rating
   table, and the only place a rating is written down for readers.
-- [Authoring mods](/guides/modding/) — the full manifest surface, patches,
+- [Mod authoring reference](/reference/mod-authoring/) — the full manifest surface, patches,
   merges, load order.
 - [Conventions & best practices](/reference/conventions/) — naming, pre-flight
   checklist, surviving game updates.
