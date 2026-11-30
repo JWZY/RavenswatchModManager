@@ -1121,7 +1121,7 @@ albedo = "art/nyx_mercenary.png"
 # How her abilities are wired: copy, set and rewire parts, by the names
 # `rsmm entity-graph Piper` shows. Applied in order.
 [[content.abilities]]
-clone = "Ability Secondary"          # a group, or a list of parts
+clone = "Ability Secondary"          # a group
 as    = "Echo"                       # new group; each part gets " Echo"
 
 [[content.abilities]]
@@ -1139,9 +1139,12 @@ to    = "State Secondary Ability Echo"
 ```
 
 To copy parts under exact names, use `clone = { "Source Part" = "New Part" }`.
-This is equivalent to `clone = ["Source Part"]` with
-`rename = { "Source Part" = "New Part" }`. The map can include multiple parts
-and works with `from` for copies from another entity.
+The map can include multiple parts and works with `from` for copies from
+another entity. `rsmm lint` warns on the deprecated list syntax, with removal
+planned for late December 2026. To migrate, map each source to its existing
+`rename` value or to the source name plus its suffix (by default `" Copy"`,
+or a space followed by `as` when set). Keep `from` and `entity` if the step
+uses them.
 
 - **`name` / `description`** are added to the base's text bank as
   `Hero_<id>_Name` / `Hero_<id>_Desc` in every language (English text for all
@@ -1220,9 +1223,10 @@ and works with `from` for copies from another entity.
   `rsmm entity-graph Piper --group "Ability Secondary"` lists one ability's
   parts and links, and `--show "<part>"` shows a part's fields by name. Each
   step is one of:
-  - `clone = "<group>"` + `as = "<new group>"` (or `clone = ["part", ...]`):
-    copy the parts under new names (`suffix`, default `" " + as`). Links among
-    the copies point at the copies; everything they own is copied too.
+  - `clone = "<group>"` + `as = "<new group>"` copies a group under new part
+    names (`suffix`, default `" " + as`). Use a clone map to name individual
+    parts. Links among the copies point at the copies, and everything they own
+    is copied too.
     `from = "Juliet"` copies from another hero.
   - `set = "Part.field"` + `value`: a number, a bool, or `[x, y, z]`.
     `"Part.field[n]"` sets the n-th number (or `[x, y, z]`) inside an object
@@ -1239,7 +1243,8 @@ and works with `from` for copies from another entity.
     turned that way all went the way the hero faced. The game turns a spawn
     the way Piper fans her notes: the spawner reads a 3D node, whose Y angle
     (radians) comes from a value. Copy a spawner together with its node
-    (`clone = ["Attack Shoot Projectile Spawner 02", "Attack Shoot 3d Node 02"]`)
+    (map `"Attack Shoot Projectile Spawner 02"` and `"Attack Shoot 3d Node 02"`
+    to names ending in `" Copy"`)
     and point the node's angle at a value of your own
     (`link = "Attack Shoot 3d Node 02 Copy.obj_4[5]"`).
   - `add_link = "Part.list"` + `to`, and `remove_link = "Part.list[i]"`.
@@ -1683,8 +1688,8 @@ A value `"own:<Id>"` names one of its own entities:
 ```toml
 [content.frame]
 edits = [
-  { clone = ["Blood Bomb Explode Listener", "Skill Power Special Bomb Spawner"], from = "Carmilla" },
-  { set = "Skill Power Special Bomb Spawner.template[1]", value = "own:Bomb" },
+  { clone = { "Blood Bomb Explode Listener" = "Bomb Listener", "Skill Power Special Bomb Spawner" = "Bomb Spawner" }, from = "Carmilla" },
+  { set = "Bomb Spawner.template[1]", value = "own:Bomb" },
 ]
 ```
 
