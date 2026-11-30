@@ -1534,14 +1534,13 @@ the pick at the start of a run (a hero with none shows "available in an
 upcoming update" on every starting card). `show_counter = true` puts the number
 badge quest and stack talents use on the card.
 
-A hero written from scratch unlocks its book the way the base game's heroes do.
-Starters are always open; of the other talents, the last twelve open at hero
-ranks 2, 2, 3, 3, 4, 4, 5, 5, 7, 7, 8 and 8, in list order, and at least six
-always stay open (a smaller hero locks fewer, lowest ranks first). The ultimate
-rows lock as every hero's do, and the story pages (`memoirs`) open at ranks 2, 4,
-6, 8, 9, 9 and 9. Set `unlock_rank = <n>` (0 to 9; `0` = always open) on a
-talent or a memoir to choose its rank yourself; a starter cannot be locked. A
-hero cloned from a base keeps the base's locks and takes no `unlock_rank`.
+For a hero written from scratch, talents are available at the starting hero
+rank by default. Set `unlock_rank` on a level-up talent to require a hero
+rank from 1 to 9. Use `0` to make it available from the start. Starter
+talents are always open. Ultimate rows follow the same unlock ranks as the
+base game, and story pages (`memoirs`) default to ranks 2, 4, 6, 8, 9, 9
+and 9. You can also set `unlock_rank` on a memoir. A hero cloned from a
+base keeps the base hero's locks.
 
 A hit's `fx` sets the burst's look
 (any shipped `.vfx.ot`; the default is the shared explosion, a fire burst).
