@@ -1227,8 +1227,14 @@ uses them.
     names (`suffix`, default `" " + as`). Use a clone map to name individual
     parts. Links among the copies point at the copies, and everything they own
     is copied too.
-    `from = "Juliet"` copies from another hero.
-  - `set = "Part.field"` + `value`: a number, a bool, or `[x, y, z]`.
+    `from = "Juliet"` copies from another hero. A part that is an override of
+    an inherited part is refused unless `as_new = true`: the copy then drops
+    the override and becomes a new part, and the clone map must give it a new
+    name.
+  - `set = "Part.field"` + `value`: a number, a bool, or `[x, y, z]`. A
+    resource slot (a mesh's material) takes an asset path, or `"mat:<name>"`
+    for one of the hero's own materials (`frame.materials`). A blank slot
+    that reads its resource from another part is refused: set that part.
     `"Part.field[n]"` sets the n-th number (or `[x, y, z]`) inside an object
     field, as `--show` prints them; with a text `value` it replaces the n-th
     string instead, e.g. `set = "My Spawner.template[1]"` with
@@ -1513,6 +1519,25 @@ travel_until = 0.35     # seconds; default 55% of the clip
   about 140–180 per basic attack, 250–900 with a power, around 150 per special
   hit (finishers 600–900), and 800–4000 per ultimate hit, with ultimates on a
   60–90 second cooldown.
+
+A `template` that starts with `Characters\\` names a clip of another rig (an
+enemy, a summon). The clip is cooked on that rig's bones, written next to the
+template, and is not fitted to the hero's body, so only that rig plays it:
+`"anim:<name>"` names it in `frame.edits` (an `animatic_clip` step takes the
+clip's own length), and a slot or button of the hero refuses it. Names in
+`frame.animations` and `frame.materials` are letters, digits and `_`.
+
+`[content.frame.materials.<name>]` writes a material of the hero's own: a copy
+of a shipped `template` material with your `albedo`, `mra` and/or `normal`
+maps. The template's other maps stay. `"mat:<name>"` names it in
+`frame.edits`, so a summon's mesh can wear it without touching the shipped
+enemy:
+
+```toml
+[content.frame.materials.BigWolf]
+template = "Characters\\Enemies\\Wolves\\Textures\\M_WolfAlpha.mat.ot"
+albedo   = "art/big_wolf.png"
+```
 
 Every file of a hero written from scratch is checked while it is built: each
 link must reach a part the hero inherits (through Hero_Common's alias) or one
