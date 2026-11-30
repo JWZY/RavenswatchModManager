@@ -1029,7 +1029,10 @@ def _cmd_gen(smap: SymbolMap, check: bool) -> int:
         (SITE_DOCS_PAGE, _gen_docs_site(smap)),
     ]
     if check:
-        stale = [p for p, content in targets if not p.is_file() or p.read_text() != content]
+        stale = [
+            p for p, content in targets
+            if not p.is_file() or p.read_text(encoding="utf-8") != content
+        ]
         if stale:
             print("generated symbol files are stale; run `rsmm symbols gen`:", file=sys.stderr)
             for p in stale:
