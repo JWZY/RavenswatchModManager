@@ -700,6 +700,38 @@ def _vanilla_items_readable() -> bool:
     return bool(_vanilla_item_ids())
 
 
+def _lint_clone_lists(mod_s: str, where: str, kind: str, block: dict) -> int:
+    if kind == "entity":
+        edit_lists = {"steps": block.get("steps")}
+    elif kind == "hero":
+        edit_lists = {"abilities": block.get("abilities")}
+        frame = block.get("frame")
+        if isinstance(frame, dict):
+            edit_lists["frame.edits"] = frame.get("edits")
+            entities = frame.get("entities")
+            if isinstance(entities, dict):
+                edit_lists.update({
+                    f"frame.entities.{name}.edits": entity.get("edits")
+                    for name, entity in entities.items() if isinstance(entity, dict)
+                })
+    else:
+        return 0
+
+    warns = 0
+    for path, steps in edit_lists.items():
+        if not isinstance(steps, list):
+            continue
+        count = sum(isinstance(step, dict) and isinstance(step.get("clone"), list)
+                    for step in steps)
+        if count:
+            migration = ('use clone = { "Source Part" = "New Part" } with the names '
+                         'from rename or the existing suffix')
+            print(f"  {_T_WARN} {mod_s}: {where}.{path}: list-form clone is deprecated "
+                  f"({count} found). {_ST.dim(migration)}")
+            warns += 1
+    return warns
+
+
 def _lint_content(modname: str, blocks: list[dict],
                   *, experimental: bool = False,
                   mod_root: Path | None = None,
@@ -742,6 +774,7 @@ def _lint_content(modname: str, blocks: list[dict],
             continue
         errs += _report_unknown(mod_s, where, c, allowed)
         errs += _check_base(mod_s, where, str(kind), c.get("base"))
+        warns += _lint_clone_lists(mod_s, where, kind, c)
         if kind == "status":
             from rsmm.sdk.kinds import statuses as SK
             for msg in SK.validate(c):

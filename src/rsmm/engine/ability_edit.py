@@ -18,6 +18,9 @@ One step per table::
                                           EntitySettings ("Objects/Magical_Objects/
                                           Common/Dash_Crit_Chance")
 
+    clone = { "Step 2" = "Step 3" }       copy parts under exact new names
+                                          (may still specify "from")
+
     set = "Primary Ability Shots Delay.value"
     value = 0.2                           a number, bool or [x, y, z]; a number
                                           linked to another part becomes this
@@ -606,6 +609,17 @@ def _link_index(ef: EntityFile, part: str, field: str, to: str) -> int:
 
 
 def _clone(ef: EntityFile, step: dict, seed: str, read) -> None:
+    what = step["clone"]
+    rename = step.get("rename") or {}
+    if isinstance(what, dict):
+        if "rename" in step:
+            raise AbilityEditError("clone map already supplies new names; omit 'rename'")
+        if not what or not all(name and isinstance(target, str) and target
+                               for name, target in what.items()):
+            raise AbilityEditError("clone map needs source part names mapped to new part names")
+        rename = what
+        what = list(what)
+
     src = ef
     if step.get("from"):
         ref = source_entity_ref(str(step["from"]))
@@ -613,7 +627,6 @@ def _clone(ef: EntityFile, step: dict, seed: str, read) -> None:
         if raw is None:
             raise AbilityEditError(f"no entity {ref}")
         src = EntityFile(raw, ref.rsplit("\\", 1)[-1][:-len(".entity.ot")])
-    what = step["clone"]
     new_group = str(step.get("as") or "")
     groups = src.graph().groups()
     if isinstance(what, str) and what in groups:
@@ -640,7 +653,6 @@ def _clone(ef: EntityFile, step: dict, seed: str, read) -> None:
             " of an ancestor's part; a copy would replace that part, not add one. "
             "Copy a part of the entity's own, or use `override` to change the ancestor's")
     suffix = str(step.get("suffix", f" {new_group}" if new_group else " Copy"))
-    rename = step.get("rename") or {}
     if not isinstance(rename, dict) or set(rename) - set(names):
         raise AbilityEditError(f"rename maps copied parts to new names; it names "
                                f"{', '.join(sorted(set(rename) - set(names))) or rename!r}, "
