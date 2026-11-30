@@ -1,51 +1,49 @@
 # Next-release candidate: 0.4.12
 
-Use `revise_0412.py` for the current candidate; the older builder instructions
-below are historical. The input is the revised 0.4.11 ZIP with SHA-256
-`386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e`.
+Build from the hash-pinned revised 0.4.11 ZIP. No game installation or save files
+are changed; authoring scripts are never included in the mod.
 
 ```sh
 PYTHONPATH=src python -m tools.carmilla_rework.revise_0412 \
-  /path/to/carmilla-rework-0.4.11.zip /path/to/carmilla-rework-0.4.12-candidate.zip
+  /path/to/carmilla-rework-0.4.11.zip /path/to/carmilla-rework-0.4.12.zip
 ```
 
-**Mass Punishment:** No longer gains Cruel Strike's damage bonus; the vanilla
-combo-finisher shortcut is retained. This is the author's latest selected
-option, replacing the earlier additive-bonus proposal. Ordinary Cruel Strike,
-MP's own damage curve, attack budget, area, combo steps and effects are untouched.
+The default package now includes:
 
-The shared Blood Lash damage modifier now reads a pure predicate: Cruel Strike
-armed AND the existing MP active-combo-zone event OFF. MP's own damage selector
-already uses that event. Only the Cruel modifier's condition changes among
-existing gameplay objects. All 13 language banks describe the exception using
-the release's existing English-fallback convention.
+- **Puncture:** Each kill grants **7/10/13/16 BLOOD**. Replaces the BLEED death
+  explosions; no BLEED condition. Uses a self-only ENEMY_KILLED listener while
+  owned, a temporary routing flag, and the native capped BLOOD gain sequence.
+  The route is explicitly cleared after each event. Six explosion-marker
+  applications are disabled; their BLEED effects are unchanged. The old generic
+  Ignite explosion-damage override is detached.
+- **Blood Reserve:** Full BLOOD in normal form refreshes TRAIT, once every
+  **20/17/14/11 seconds**. Replaces maximum-BLOOD capacity. Uses the native
+  CLEAR_TRAIT_CD event with true payload on self, a full-BLOOD/form predicate,
+  and a persistent internal cooldown with native talent cooldown feedback.
+  Update6 Life Tap uses its own ten-second timer; that controller and timer are
+  unchanged. The proc currently starts its cooldown even if TRAIT was ready;
+  no verified remaining-transformation-cooldown accessor is available here.
+- **Mass Punishment:** Excludes Cruel Strike’s damage bonus only during MP;
+  the vanilla finisher shortcut and ordinary Cruel bonus remain. MP’s own
+  damage, area, effects, attack budget and combo steps remain unchanged.
 
-The separately requested Boiling Blood addition is available with `--boiling`:
-the successful Life Tap payment event activates an owned, one-frame gate into
-the native regeneration proc, in both the base and Update6 layers. Existing
-health cost, input eligibility, cooldown, regeneration strength and normal
-health-fuel trigger are unchanged. This option is **not in the default candidate**.
+`--boiling` separately adds the successful-Life-Tap-payment trigger into owned
+Boiling Blood regeneration. It remains **excluded from the default ZIP**.
+Seductive Provocation and all other 0.4.11 behavior remain unchanged.
 
-Blood Reserve remains the revised 0.4.11 vanilla capacity behavior. Its future
-full-BLOOD TRAIT reset is pending the author's capacity-retention decision and
-controller-specific reset wiring. Do not mistake `CLEAR_TRAIT_CD` for a proven
-reset of just the transformation controller: Life Tap has another controller in
-the same slot. Seductive Provocation remains unchanged.
+All four talent descriptions update across 13 language banks using the existing
+English fallback. No new Lua, SDK changes, engine addresses or runtime scripts.
 
-Validation: `CARMILLA_0411_ZIP=/path/to/revised.zip PYTHONPATH=src python -m pytest
-tests/test_carmilla_0412_revision.py`. The 19 cases cover serialized predicate
-truth tables, exhaustive existing-object diffs, unchanged shortcut/rarity data,
-Life Tap ownership/payment wiring, source/output protection, tooltip coverage,
-binary round-trips, entity checks, archive reproducibility and RSMM lint.
-No game installation, save or core SDK files are changed. The one known lint
-warning concerns the already-shipped private Onslaught material.
+Validation uses `CARMILLA_0411_ZIP=/path/to/revised.zip PYTHONPATH=src python -m
+pytest tests/test_carmilla_0412_revision.py`. **41 focused cases passed**, covering
+serialized conditions and curves, ownership/lifecycle, routing teardown, native
+BLOOD clamp preservation, removed explosions, separate Life Tap cooldown data,
+exact existing-object/member diffs, binary round-trips, tooltips, reproducible
+archives and input/output protection. RSMM lint: **0 errors, 1 inherited warning**
+for the private Onslaught material. The tests do not execute the game engine.
 
-The candidate still needs an in-game comparison: normal Cruel Strike with and
-without Blood Lash; MP with and without Cruel Strike; repeated DASH/DEFENSE →
-finisher shortcuts; all rarities, equal stats. The illustrative Legendary hit
-becomes 35 × 5.2 = 182 instead of 35 × 5.2 × 2.75 = 500.5, excluding other
-modifiers. This is not a measured damage or full-build DPS result.
-
+See [candidate notes and live checklist](../../docs/carmilla-workbench/releases/0.4.12.md).
+Published gameplay remains 0.4.11 until this candidate is explicitly released.
 
 ---
 

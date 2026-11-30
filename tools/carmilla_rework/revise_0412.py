@@ -20,11 +20,13 @@ from rsmm.engine.talent_writer import TalentWriter, link_to
 from rsmm.engine.text_patches import parse_text_bytes, write_text_file
 from rsmm.sdk.archive import safe_extract
 
+from . import resource_rework as resources
 from .revise_0411 import BASE, PREFIX, field, require, sha
 
 SOURCE_SHA256 = "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e"
 VERSION = "0.4.12"
 UPDATE = BASE.replace("Hero_Carmilla.entity.ot", "Hero_Carmilla_Update6.entity.ot")
+ORB = BASE.replace("Hero_Carmilla.entity.ot", "Hero_Carmilla_Power_Orb.entity.ot")
 SEED = f"carmilla-rework-{VERSION}"
 CRUEL_FLAG = "State Skill Attack Last Combo Move Flag"
 CRUEL_AMOUNT = "Skill Attack Last Combo Move Damage Selector"
@@ -107,12 +109,14 @@ def patch_boiling(base: EntityFile, update: EntityFile):
 
 
 def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
-    before = {key: EntityFile(original[key]) for key in (BASE, UPDATE)}
+    before = {key: EntityFile(original[key]) for key in (BASE, UPDATE, ORB)}
     for key, e in before.items():
         require(e.to_bytes() == original[key], f"Input does not round-trip: {key}")
-    base, update = EntityFile(original[BASE]), EntityFile(original[UPDATE])
+    base, update, orb = (EntityFile(original[key]) for key in (BASE, UPDATE, ORB))
     oid = patch_mass_punishment(base)
     allowed_base, allowed_update = {oid}, set()
+    puncture = resources.patch_puncture(base, orb)
+    allowed_base |= puncture["base"] | resources.patch_reserve(base, update)
     if boiling:
         patch_boiling(base, update)
         allowed_base.add(base.component(LIFE_TAP_PAID).index - 1)
@@ -121,7 +125,9 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
             "Unexpected existing base-object change")
     require(changed_existing(before[UPDATE], update) == allowed_update,
             "Unexpected existing Update6-object change")
-    result = {BASE: base.to_bytes(), UPDATE: update.to_bytes()}
+    require(changed_existing(before[ORB], orb) == puncture["orb"],
+            "Unexpected existing orb-object change")
+    result = {BASE: base.to_bytes(), UPDATE: update.to_bytes(), ORB: orb.to_bytes()}
     issues = {}
     def reader(ref):
         return result.get(PREFIX + "assets/" + entity_check.entity_rel(ref))
@@ -135,10 +141,22 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
         "mass_punishment_vanilla_shortcut_unchanged": True,
         "cruel_strike_standalone_bonus_unchanged": True,
         "boiling_blood_paid_life_tap_added": boiling,
-        "blood_reserve_unchanged_from_0411": True,
+        "blood_reserve_unchanged_from_0411": False,
+        "blood_reserve_native_graph_restored": False,
+        "blood_reserve_capacity_percent": [0, 0, 0, 0],
+        "blood_reserve_full_normal_form_trait_reset": True,
+        "blood_reserve_internal_cooldown_seconds": list(resources.RESET_SECONDS),
+        "blood_reserve_life_tap_timer_preserved": True,
+        "blood_reserve_already_ready_trait_consumes_proc": True,
+        "puncture_kill_blood": list(resources.KILL_BLOOD),
+        "puncture_bleed_requirement": False,
+        "puncture_death_explosions_disabled": True,
+        "puncture_stock_death_fx": False,
+        "puncture_generic_ignite_override_detached": True,
         "seductive_provocation_unchanged": True,
         "changed_existing_objects": {
             BASE: sorted(allowed_base), UPDATE: sorted(allowed_update),
+            ORB: sorted(puncture["orb"]),
         },
         "entity_check": issues,
         "live_playtest": False,
@@ -167,6 +185,9 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     banks = [n for n in original if "/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.Lang" in n]
     require(len(banks) == 13, "Expected 13 language banks")
     texts = {
+        18: "• Full #BLOOD@ while in normal form refreshes your #TRAIT@ cooldown. "
+            "This effect can happen once every &{0}~ seconds",
+        28: "• Each kill grants Carmilla &{0}~ #BLOOD@",
         38: "• After #DASH@ or #DEFENSE@, the next #ATTACK@ starts with a combo finishing move, "
             "dealing &+{0}%~ damage\n• The damage bonus does not apply to #Mass Punishment@",
         78: "• Add a fourth #ATTACK@ to #ULTIMATE@ combo, dealing &{0}%~ area damage\n"
@@ -197,25 +218,37 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     notes_key = PREFIX + "PATCH-NOTES.md"
     notes = original[notes_key].decode().replace("\r\n", "\n")
     notes = notes.replace("# Carmilla Rework 0.4.11", f"# Carmilla Rework {VERSION}", 1)
+    old_puncture = next(line for line in notes.splitlines() if line.startswith("- **Puncture**"))
+    notes = notes.replace(old_puncture,
+        "- **Puncture:** Each kill grants Carmilla **7/10/13/16 BLOOD**.\n"
+        "- **Blood Reserve:** Full BLOOD while in normal form refreshes TRAIT cooldown, "
+        "once every **20/17/14/11 seconds**. Replaces the maximum-BLOOD bonus.")
+    notes = notes.replace("## Also in 0.4.6",
+                          "## Historical changes (superseded where noted below)\n\n### 0.4.6")
     lines = ["- **Mass Punishment:** No longer gains Cruel Strike’s damage bonus; "
-             "the vanilla combo-finisher shortcut is retained."]
+             "the vanilla combo-finisher shortcut is retained.",
+             "- **(New Behavior) Puncture:** Each kill grants Carmilla **7/10/13/16 BLOOD**.",
+             "- **(New Behavior) Blood Reserve:** Full BLOOD in normal form refreshes "
+             "TRAIT cooldown, once every **20/17/14/11 seconds**."]
     if boiling:
         lines.append("- **Boiling Blood:** Successfully paying health with Life Tap "
                      "also triggers its existing regeneration.")
     notes += (f"\n## {VERSION} candidate · 29 November 2026\n\n" + "\n".join(lines)
               + "\n\nPackage-checked; these changes have not yet been tested in game. "
-              "Blood Reserve remains vanilla in this candidate.\n")
+              "Puncture replaces death explosions; Blood Reserve replaces capacity. "
+              "Life Tap’s separate timer remains unchanged. Reserve’s internal cooldown "
+              "starts on a full-BLOOD normal-form proc, even if TRAIT was already ready.\n")
     updated[notes_key] = notes.encode()
     vk = PREFIX + "validation.json"
     inherited = json.loads(original[vk])
     inherited.update(validation)
     inherited.update({
-        "version": VERSION, "revision": "2026-11-29-mp-cruel-exclusion",
+        "version": VERSION, "revision": "2026-11-29-puncture-reserve",
         "source_zip_sha256": SOURCE_SHA256, "revision_live_playtest": False,
         "changed_tooltip_entries": sorted(texts), "restored_language_banks": len(banks),
     })
     updated[vk] = (json.dumps(inherited, indent=2) + "\n").encode()
-    allowed = {BASE, mk, notes_key, vk, *banks}
+    allowed = {BASE, ORB, mk, notes_key, vk, *banks}
     if boiling:
         allowed.add(UPDATE)
     changed = {n for n in original if original[n] != updated[n]}
