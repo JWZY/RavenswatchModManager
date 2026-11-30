@@ -1138,6 +1138,11 @@ link  = "Primary Ability Shoot Timer.on_end"
 to    = "State Secondary Ability Echo"
 ```
 
+To copy parts under exact names, use `clone = { "Source Part" = "New Part" }`.
+This is equivalent to `clone = ["Source Part"]` with
+`rename = { "Source Part" = "New Part" }`. The map can include multiple parts
+and works with `from` for copies from another entity.
+
 - **`name` / `description`** are added to the base's text bank as
   `Hero_<id>_Name` / `Hero_<id>_Desc` in every language (English text for all
   of them), and the new herodef points at them.
