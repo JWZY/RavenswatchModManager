@@ -62,6 +62,40 @@ donor = "Ui/B.png.Texture.dxt"
     assert errs == 0, _out(capsys)
 
 
+def test_legacy_clone_lists_warn_in_manifest_edits(tmp_path, capsys):
+    errs = _lint(tmp_path, """
+experimental = true
+
+[[content]]
+kind = "hero"
+id = "Clone"
+abilities = [{ clone = ["A"], rename = { A = "B" } }, { clone = ["C"] },
+             { clone = { D = "E" } }, { clone = "Group", as = "New Group" }]
+
+[[content]]
+kind = "hero"
+id = "Scratch"
+[content.frame]
+edits = [{ clone = ["A"] }]
+[content.frame.entities.Pet]
+from = "Source"
+edits = [{ clone = ["A"] }]
+
+[[content]]
+kind = "entity"
+id = "Entity"
+entity = "Path"
+steps = [{ clone = ["A"] }]
+""")
+    out = _out(capsys)
+    assert errs == 0, out
+    assert out.count("list-form clone is deprecated") == 4
+    assert "abilities: list-form clone is deprecated (2 found)" in out
+    for path in ("frame.edits", "frame.entities.Pet.edits", "steps"):
+        assert f"{path}: list-form clone is deprecated (1 found)" in out
+    assert 'use clone = { "Source Part" = "New Part" }' in out
+
+
 @pytest.mark.parametrize("body, needle", [
     ('[[patch]]\nkind = "stat"\nname = "Bleed_Duration_Value"\nvaleu = 10\n',
      "unknown key 'valeu' (did you mean 'value'?)"),

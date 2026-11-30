@@ -358,11 +358,13 @@ def test_a_third_combo_step_from_a_renamed_clone_and_a_copied_combo_entry():
     from rsmm.engine import entity_fields as EF
     from rsmm.engine.entity_graph_edit import EntityFile
     step2, step3 = "State Wolf Basic Attack Step 2", "State Wolf Basic Attack Step 3"
-    out = AE.apply({"Hero_Red": corpus.read(_RED)}, [
-        {"clone": [step2], "rename": {step2: step3}},
-        {"add_subobject": "Wolf Basic Attack Combo.bytes_4", "donor_index": 1,
-         "replace_ref": {step2: step3}},
-    ], main="Hero_Red", seed="t")
+    base = {"Hero_Red": corpus.read(_RED)}
+    append = {"add_subobject": "Wolf Basic Attack Combo.bytes_4", "donor_index": 1,
+              "replace_ref": {step2: step3}}
+    long_form = AE.apply(base, [{"clone": [step2], "rename": {step2: step3}}, append],
+                         main="Hero_Red", seed="t")
+    out = AE.apply(base, [{"clone": {step2: step3}}, append], main="Hero_Red", seed="t")
+    assert out.files == long_form.files
     ef = EntityFile(out.files["Hero_Red"], "Hero_Red")
     combo = ef.component("Wolf Basic Attack Combo")
     f = next(x for x in EF.fields(combo) if x.name == "bytes_4")
@@ -1922,9 +1924,8 @@ def test_a_scratch_heros_edits_reach_its_own_parts_and_entities(tmp_path):
                        "Skill Power Special Bomb Time Before Explosion Value"], "from": "Carmilla",
              "rename": {"Skill Power Special Bomb Modifier": "Seed Modifier",
                         "Skill Power Special Bomb Time Before Explosion Value": "Seed Time"}},
-            {"clone": ["Blood Bomb Explode Listener", "Skill Power Special Bomb Spawner"],
-             "from": "Carmilla", "rename": {"Blood Bomb Explode Listener": "Seed Listener",
-                                            "Skill Power Special Bomb Spawner": "Seed Spawner"}},
+            {"clone": {"Blood Bomb Explode Listener": "Seed Listener",
+                       "Skill Power Special Bomb Spawner": "Seed Spawner"}, "from": "Carmilla"},
             {"remove_link": "Seed Spawner.spawner_values[0]"},
             {"set": "Seed Spawner.template[1]", "value": "own:Bomb"},
             {"override": "Child Event Initialize", "from": "Character_Common/Character_Common"},
