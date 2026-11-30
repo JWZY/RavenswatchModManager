@@ -10,12 +10,13 @@ with game-file access. This is an implementation task, not an unselected idea.
 
 ## Current package and intended change
 
-Current resource candidate: **0.4.12**, implementation commit `6be57642` on
-`codex/carmilla-0.4.12`, built from the revised 0.4.11 ZIP. No gameplay change or
-replacement ZIP was made for this handoff. The existing package still has the bug.
+Current resource candidate: **0.4.12**, on `codex/carmilla-0.4.12`, built from
+the revised 0.4.11 ZIP. The original readiness handoff changed no gameplay.
+A subsequent approved 30 November revision extends Onslaught from 3 to 6 seconds;
+keep that change when completing this task. Blood Reserve still has the bug.
 
 - Candidate filename: `carmilla-rework-0.4.12.zip`
-- Candidate SHA-256: `cbc8051d9bf1be56974a3bbde7d3dd2018336ffd1a8e4ea81ac41ff54a4e6c3f`
+- Candidate SHA-256: `2fd9fc77193c9e393a3b68e576739952a13690d871327cbcb60599184f6d511e`
 - Source SHA-256: `386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e`
 
 Currently: talent owned + full BLOOD + normal form + Reserve ICD ready starts
@@ -24,7 +25,7 @@ the internal cooldown and sends the TRAIT reset, even if TRAIT was already ready
 Required: **only do both when the transformation TRAIT is actually on cooldown.**
 While TRAIT is ready, preserve Reserve's availability and do not send a reset.
 Keep 20/17/14/11 seconds, normal-form/full-BLOOD restrictions, capacity replacement,
-Puncture, MP, and all other gameplay unchanged. Keep version 0.4.12.
+Puncture, MP, the six-second Onslaught window, and all other gameplay unchanged. Keep version 0.4.12.
 
 ## Exact edit points
 

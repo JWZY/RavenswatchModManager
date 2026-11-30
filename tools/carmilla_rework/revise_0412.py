@@ -38,6 +38,8 @@ BOILING_OWNED = "Skill Passive Life Use Regen"
 BOILING_PROC = "Event Skill Passive Life Use Regen Proc"
 BOILING_GATE = "Boiling Blood From Paid Life Tap"
 LIFE_TAP_PAID = "Event Skill Trait Life Tap Active"
+ONSLAUGHT_TIMER = "Skill Attack Special Rush Timer"
+ONSLAUGHT_WINDOW_SECONDS = 6.0
 
 
 def subcomponent(e: EntityFile, oid: int):
@@ -108,13 +110,23 @@ def patch_boiling(base: EntityFile, update: EntityFile):
     update.add_external_ref(LIFE_TAP_PAID, "activates", gate.guid, gate.path)
 
 
+def patch_onslaught_window(base: EntityFile) -> int:
+    """Extend the existing armed-state timer; preserve reset/consume and UI wiring."""
+    timer = P.decode(base.component(ONSLAUGHT_TIMER))
+    require(timer["duration"] == P.Num.f32(3.0), "Unexpected Onslaught arming duration")
+    require(timer["state"] == link_to(base, "State Skill Attack Special Rush Flag"),
+            "Onslaught timer must own the existing armed flag")
+    base.set_value(ONSLAUGHT_TIMER, "duration", ONSLAUGHT_WINDOW_SECONDS)
+    return base.component(ONSLAUGHT_TIMER).index - 1
+
+
 def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
     before = {key: EntityFile(original[key]) for key in (BASE, UPDATE, ORB)}
     for key, e in before.items():
         require(e.to_bytes() == original[key], f"Input does not round-trip: {key}")
     base, update, orb = (EntityFile(original[key]) for key in (BASE, UPDATE, ORB))
     oid = patch_mass_punishment(base)
-    allowed_base, allowed_update = {oid}, set()
+    allowed_base, allowed_update = {oid, patch_onslaught_window(base)}, set()
     puncture = resources.patch_puncture(base, orb)
     allowed_base |= puncture["base"] | resources.patch_reserve(base, update)
     if boiling:
@@ -137,6 +149,7 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
         issues[key] = [str(i) for i in problems]
         require(not problems, f"Entity validation failed: {issues[key]}")
     report = {
+        "onslaught_arming_window_seconds": ONSLAUGHT_WINDOW_SECONDS,
         "mass_punishment_cruel_damage_excluded": True,
         "mass_punishment_vanilla_shortcut_unchanged": True,
         "cruel_strike_standalone_bonus_unchanged": True,
@@ -191,6 +204,9 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
         28: "• Each kill grants Carmilla &{0}~ #BLOOD@",
         38: "• After #DASH@ or #DEFENSE@, the next #ATTACK@ starts with a combo finishing move, "
             "dealing &+{0}%~ damage\n• The damage bonus does not apply to #Mass Punishment@",
+        40: "After #SPECIAL@, the next #DASH@ within "
+            f"{ONSLAUGHT_WINDOW_SECONDS:g} seconds makes {{0}} rush forward, "
+            "dealing &{1}%~ of #SPECIAL@'s base bite damage.",
         78: "• Add a fourth #ATTACK@ to #ULTIMATE@ combo, dealing &{0}%~ area damage\n"
             "• #Cruel Strike@ retains its combo shortcut but does not increase this damage",
     }
@@ -219,6 +235,10 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     notes_key = PREFIX + "PATCH-NOTES.md"
     notes = original[notes_key].decode().replace("\r\n", "\n")
     notes = notes.replace("# Carmilla Rework 0.4.11", f"# Carmilla Rework {VERSION}", 1)
+    old_onslaught = next(line for line in notes.splitlines() if line.startswith("- **Onslaught**"))
+    require("within 3 seconds" in old_onslaught, "Unexpected Onslaught patch note")
+    notes = notes.replace(old_onslaught, old_onslaught.replace(
+        "within 3 seconds", f"within {ONSLAUGHT_WINDOW_SECONDS:g} seconds"))
     old_puncture = next(line for line in notes.splitlines() if line.startswith("- **Puncture**"))
     notes = notes.replace(old_puncture,
         "- **Puncture:** Each kill grants Carmilla **7/10/13/16 BLOOD**.\n"
@@ -226,7 +246,9 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
         "once every **20/17/14/11 seconds**. Replaces the maximum-BLOOD bonus.")
     notes = notes.replace("## Also in 0.4.6",
                           "## Historical changes (superseded where noted below)\n\n### 0.4.6")
-    lines = ["- **Mass Punishment:** No longer gains Cruel Strike’s damage bonus; "
+    lines = [f"- **Onslaught:** Arming window increased to **{ONSLAUGHT_WINDOW_SECONDS:g} "
+             "seconds** from **3 seconds**.",
+             "- **Mass Punishment:** No longer gains Cruel Strike’s damage bonus; "
              "the vanilla combo-finisher shortcut is retained.",
              "- **(New Behavior) Puncture:** Each kill grants Carmilla **7/10/13/16 BLOOD**.",
              "- **(New Behavior) Blood Reserve:** Full BLOOD in normal form refreshes "
@@ -234,17 +256,18 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     if boiling:
         lines.append("- **Boiling Blood:** Successfully paying health with Life Tap "
                      "also triggers its existing regeneration.")
-    notes += (f"\n## {VERSION} candidate · 29 November 2026\n\n" + "\n".join(lines)
+    notes += (f"\n## {VERSION} candidate · 30 November 2026\n\n" + "\n".join(lines)
               + "\n\nPackage-checked; these changes have not yet been tested in game. "
               "Puncture replaces death explosions; Blood Reserve replaces capacity. "
               "Life Tap’s separate timer remains unchanged. Reserve’s internal cooldown "
-              "starts on a full-BLOOD normal-form proc, even if TRAIT was already ready.\n")
+              "starts on a full-BLOOD normal-form proc, even if TRAIT was already ready. "
+              "The approved ready-TRAIT guard (BR-READY-01) remains unfinished.\n")
     updated[notes_key] = notes.encode()
     vk = PREFIX + "validation.json"
     inherited = json.loads(original[vk])
     inherited.update(validation)
     inherited.update({
-        "version": VERSION, "revision": "2026-11-29-puncture-reserve",
+        "version": VERSION, "revision": "2026-11-30-onslaught-6s",
         "source_zip_sha256": SOURCE_SHA256, "revision_live_playtest": False,
         "changed_tooltip_entries": sorted(texts), "restored_language_banks": len(banks),
     })

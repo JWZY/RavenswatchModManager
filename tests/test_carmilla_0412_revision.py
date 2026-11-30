@@ -87,6 +87,7 @@ def test_only_allowlisted_existing_objects_change(raw, patched):
         allowed = set()
         if key == fix.BASE:
             allowed.add(fix.cruel_debuff(before))
+            allowed.add(before.component(fix.ONSLAUGHT_TIMER).index - 1)
             allowed |= {before.component(n).index - 1 for n in (
                 R.PUNCTURE, "Blood Gain Selector", "Skill String Desc Dash Blood",
                 "Ignite Explosion Damage", "Skill Controller Passive Blood Reserve",
@@ -104,6 +105,22 @@ def test_only_allowlisted_existing_objects_change(raw, patched):
     for name in (fix.MP_SHORTCUT, fix.CRUEL_AMOUNT, fix.MP_EVENT, fix.MP_DAMAGE):
         assert e.component(name).body == out.component(name).body
     assert "int 3" in fix.field(out, fix.MP_SHORTCUT, "entries").items[0].text
+
+
+def test_onslaught_extends_only_armed_duration(raw, patched):
+    _, assets, report = patched
+    before, after = EntityFile(raw[fix.BASE]), EntityFile(assets[fix.BASE])
+    old = P.decode(before.component(fix.ONSLAUGHT_TIMER))
+    new = P.decode(after.component(fix.ONSLAUGHT_TIMER))
+    assert old.pop("duration") == P.Num.f32(3.0)
+    assert new.pop("duration") == P.Num.f32(6.0)
+    assert old == new  # same expiry, pause and armed-state semantics
+    assert new["state"] == link_to(after, "State Skill Attack Special Rush Flag")
+    for component in before.graph().components:
+        if component.group == "Skill Attack Special Rush" and component.name != fix.ONSLAUGHT_TIMER:
+            for oid in before.subtree({component.index - 1}):
+                assert before.objects[oid] == after.objects[oid]
+    assert report["onslaught_arming_window_seconds"] == 6.0
 
 
 @pytest.mark.parametrize("owned,already_procced,expected", [
@@ -173,11 +190,16 @@ def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tm
             before = parse_text_bytes(raw[name], Path(name)).entries
             after = parse_text_bytes(z.read(name), Path(name)).entries
             assert {i for i, (x, y) in enumerate(zip(before, after, strict=True)) if x != y} == (
-                {18, 20, 28, 38, 78} if boiling else {18, 28, 38, 78}
+                {18, 20, 28, 38, 40, 78} if boiling else {18, 28, 38, 40, 78}
             )
             assert "normal form" in after[18] and "seconds" in after[18]
             assert after[28] == "• Each kill grants Carmilla &{0}~ #BLOOD@"
             assert "shortcut" in after[78]
+            assert after[40] == before[40].replace("within 3 seconds", "within 6 seconds")
+        notes = z.read(fix.PREFIX + "PATCH-NOTES.md").decode()
+        assert "within 6 seconds" in notes
+        assert "within 3 seconds" not in notes
+        assert "BR-READY-01) remains unfinished" in notes
 
 
 def explosion_markers(e):

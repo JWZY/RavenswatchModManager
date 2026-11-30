@@ -18,6 +18,9 @@ PYTHONPATH=src python -m tools.carmilla_rework.revise_0412 \
 
 The default package now includes:
 
+- **Onslaught:** Arming window increased from **3 to 6 seconds**. The existing
+  timer still owns the armed flag used by DASH and its indicator. Only duration
+  changes; damage, reset/consumption, effects and UI wiring are preserved.
 - **Puncture:** Each kill grants **7/10/13/16 BLOOD**. Replaces the BLEED death
   explosions; no BLEED condition. Uses a self-only ENEMY_KILLED listener while
   owned, a temporary routing flag, and the native capped BLOOD gain sequence.
@@ -39,11 +42,11 @@ The default package now includes:
 Boiling Blood regeneration. It remains **excluded from the default ZIP**.
 Seductive Provocation and all other 0.4.11 behavior remain unchanged.
 
-All four talent descriptions update across 13 language banks using the existing
+All five talent descriptions update across 13 language banks using the existing
 English fallback. No new Lua, SDK changes, engine addresses or runtime scripts.
 
 Validation uses `CARMILLA_0411_ZIP=/path/to/revised.zip PYTHONPATH=src python -m
-pytest tests/test_carmilla_0412_revision.py`. **41 focused cases passed**, covering
+pytest tests/test_carmilla_0412_revision.py`. **43 focused cases passed**, covering
 serialized conditions and curves, ownership/lifecycle, routing teardown, native
 BLOOD clamp preservation, removed explosions, separate Life Tap cooldown data,
 exact existing-object/member diffs, binary round-trips, tooltips, reproducible
