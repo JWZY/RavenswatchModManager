@@ -89,6 +89,8 @@ def test_only_allowlisted_existing_objects_change(raw, patched):
             allowed.add(fix.cruel_debuff(before))
             allowed.add(before.component(fix.ONSLAUGHT_TIMER).index - 1)
             allowed |= {before.component(n).index - 1 for n in (
+                fix.FINISHER_RATIO, fix.FINISHER_BLOOD, fix.ATTACK_STAGGER)}
+            allowed |= {before.component(n).index - 1 for n in (
                 R.PUNCTURE, "Blood Gain Selector", "Skill String Desc Dash Blood",
                 "Ignite Explosion Damage", "Skill Controller Passive Blood Reserve",
                 "Skill String Desc Passive Blood Reserve")}
@@ -100,7 +102,7 @@ def test_only_allowlisted_existing_objects_change(raw, patched):
         assert EntityFile(assets[key]).to_bytes() == assets[key]
         assert report["entity_check"][key] == []
     # This includes the attack budget, combo steps, native MP event and source
-    # selector, normal/Heartbreak damage and the MP/Cruel rarity curves.
+    # selector, normal damage routing/Heartbreak damage and MP/Cruel rarity curves.
     e, out = EntityFile(raw[fix.BASE]), EntityFile(assets[fix.BASE])
     for name in (fix.MP_SHORTCUT, fix.CRUEL_AMOUNT, fix.MP_EVENT, fix.MP_DAMAGE):
         assert e.component(name).body == out.component(name).body
@@ -121,6 +123,38 @@ def test_onslaught_extends_only_armed_duration(raw, patched):
             for oid in before.subtree({component.index - 1}):
                 assert before.objects[oid] == after.objects[oid]
     assert report["onslaught_arming_window_seconds"] == 6.0
+
+
+def test_finisher_buff_preserves_regular_hits_and_ultimate_routing(raw, patched):
+    _, assets, report = patched
+    before, after = EntityFile(raw[fix.BASE]), EntityFile(assets[fix.BASE])
+    def number(e, name):
+        return P.decode(e.component(name))["value"].number()
+    ordinary = "Basic Attack Damage Default Multiplier Value"
+    old_damage = 10 * number(before, ordinary) * (1 + number(before, fix.FINISHER_RATIO))
+    new_damage = 10 * number(after, ordinary) * (1 + number(after, fix.FINISHER_RATIO))
+    assert new_damage == pytest.approx(old_damage * 1.25)
+    assert new_damage == pytest.approx(30)
+    assert number(after, fix.FINISHER_BLOOD) == number(before, fix.FINISHER_BLOOD) * 1.25 == 5
+    old_entries = fix.field(before, fix.ATTACK_STAGGER, "entries").items
+    new_entries = fix.field(after, fix.ATTACK_STAGGER, "entries").items
+    assert new_entries[0].text == old_entries[0].text.replace("f32 8", "f32 10")
+    assert [f.text for f in new_entries[1:]] == [f.text for f in old_entries[1:]]
+    # Arithmetic/card links, ordinary strikes and the separate ultimate values
+    # are preserved, except the already-approved Puncture marker removal.
+    # Changing a shared damage event would violate this check.
+    markers = explosion_markers(before)
+    for name in (ordinary, "Blood Gain Default", "Basic Attack Damage",
+                 "Basic Attack Damage Finisher Multiplier Operation", "Basic Attack String Desc",
+                 "Basic Attack Supposed Damage Operation",
+                 "Basic Attack Supposed Blood Gain Operation",
+                 "Ultimate 2 Basic Attack Damage Finisher Multiplier Operation",
+                 "Skill Ultimate 1 Combo Pike Damage Multiplier Operation"):
+        for i in before.subtree({before.component(name).index - 1}):
+            if i not in markers:
+                assert before.objects[i] == after.objects[i]
+    assert report["normal_claw_chain"] == {
+        "hits": 5, "level_1_base_damage": 54, "blood": 13, "stagger": 18}
 
 
 @pytest.mark.parametrize("owned,already_procced,expected", [
@@ -197,9 +231,10 @@ def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tm
             assert "shortcut" in after[78]
             assert after[40] == before[40].replace("within 3 seconds", "within 6 seconds")
         notes = z.read(fix.PREFIX + "PATCH-NOTES.md").decode()
-        assert "within 6 seconds" in notes
+        assert "within **6 seconds**" in notes
         assert "within 3 seconds" not in notes
         assert "BR-READY-01) remains unfinished" in notes
+        assert fix.changes_from_base_game(boiling=boiling) in notes
 
 
 def explosion_markers(e):

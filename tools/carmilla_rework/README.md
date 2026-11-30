@@ -18,6 +18,11 @@ PYTHONPATH=src python -m tools.carmilla_rework.revise_0412 \
 
 The default package now includes:
 
+- **Tearing:** Normal claw finisher gains 25% damage, BLOOD and stagger: **30 / 5 / 10**
+  from **24 / 4 / 8** at the level-1 baseline. Its damage bonus is +400% instead
+  of +300%, giving 5× a regular hit. First four hits and ultimate values stay
+  unchanged; native ability-card formulas follow the new values.
+
 - **Onslaught:** Arming window increased from **3 to 6 seconds**. The existing
   timer still owns the armed flag used by DASH and its indicator. Only duration
   changes; damage, reset/consumption, effects and UI wiring are preserved.
@@ -46,7 +51,7 @@ All five talent descriptions update across 13 language banks using the existing
 English fallback. No new Lua, SDK changes, engine addresses or runtime scripts.
 
 Validation uses `CARMILLA_0411_ZIP=/path/to/revised.zip PYTHONPATH=src python -m
-pytest tests/test_carmilla_0412_revision.py`. **43 focused cases passed**, covering
+pytest tests/test_carmilla_0412_revision.py`. **45 focused cases passed**, covering
 serialized conditions and curves, ownership/lifecycle, routing teardown, native
 BLOOD clamp preservation, removed explosions, separate Life Tap cooldown data,
 exact existing-object/member diffs, binary round-trips, tooltips, reproducible
@@ -54,7 +59,7 @@ archives and input/output protection. RSMM lint: **0 errors, 1 inherited warning
 for the private Onslaught material. The tests do not execute the game engine.
 
 See [candidate notes and live checklist](../../docs/carmilla-workbench/releases/0.4.12.md).
-Published gameplay remains 0.4.11 until this candidate is explicitly released.
+0.4.12 is published as a prerelease for playtesting; 0.4.11 remains the stable baseline.
 
 ---
 

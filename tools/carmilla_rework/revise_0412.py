@@ -40,6 +40,33 @@ BOILING_GATE = "Boiling Blood From Paid Life Tap"
 LIFE_TAP_PAID = "Event Skill Trait Life Tap Active"
 ONSLAUGHT_TIMER = "Skill Attack Special Rush Timer"
 ONSLAUGHT_WINDOW_SECONDS = 6.0
+FINISHER_RATIO = "Basic Attack Damage Finisher Multiplier Ratio Value"
+FINISHER_BLOOD = "Blood Gain Basic Attack Finisher"
+ATTACK_STAGGER = "Basic Attack Stagger Selector Default"
+
+
+def changes_from_base_game(*, boiling: bool = False) -> str:
+    lines = [
+        "- **Tearing:** ATTACK finisher damage, BLOOD generation and stagger increased by "
+        "**25%**, to **30 damage / 5 BLOOD / 10 stagger** from **24 / 4 / 8** (base values).",
+        "- **Impalement:** No longer consumes BLOOD in **Winged Form**.",
+        "- **Life Tap:** Activation animation removed.",
+        "- **Seductive Provocation:** Can now affect **bosses**.",
+        "- **Onslaught:** After SPECIAL, the next **DASH** within **6 seconds** triggers "
+        "the rush, dealing **30/40/50/60%** of SPECIAL’s base bite damage and **15 stagger** "
+        "at every rarity, without copying bite effects or applying the former hit-stun.",
+        "- **(New Behavior) Blood Reserve:** Full BLOOD in normal form refreshes your "
+        "TRAIT cooldown, once every **20/17/14/11 seconds**.",
+        "- **(New Behavior) Blood Rage:** On quest completion, POWER’s orb hits and "
+        "explosions apply **40/50/60/70%** of each hit’s damage as **BLEED over 5 seconds**.",
+        "- **(New Behavior) Puncture:** Each kill grants Carmilla **7/10/13/16 BLOOD**.",
+        "- **Mass Punishment:** No longer gains Cruel Strike’s damage bonus; "
+        "the combo-finisher shortcut is retained.",
+    ]
+    if boiling:
+        lines.append("- **Boiling Blood:** Paying health with Life Tap also triggers "
+                     "its existing regeneration.")
+    return "### Changes from base game\n\n" + "\n".join(lines) + "\n"
 
 
 def subcomponent(e: EntityFile, oid: int):
@@ -120,6 +147,27 @@ def patch_onslaught_window(base: EntityFile) -> int:
     return base.component(ONSLAUGHT_TIMER).index - 1
 
 
+def patch_claw_finisher(base: EntityFile) -> set[int]:
+    """Buff only the normal claw finisher; native arithmetic also updates its card.
+
+    The damage value is an EXTRA ratio: +300% means 4x, so a 25% increase
+    requires +400% (5x), not +375%. Blood Lash/MP use separate components.
+    """
+    require(P.decode(base.component(FINISHER_RATIO))["value"] == P.Num.f32(3, unit=2),
+            "Unexpected claw finisher damage ratio")
+    require(P.decode(base.component(FINISHER_BLOOD))["value"] == P.Num.int(4),
+            "Unexpected claw finisher BLOOD gain")
+    entries = field(base, ATTACK_STAGGER, "entries").items
+    require(len(entries) == 3 and entries[0].text ==
+            "bool False  f32 8  <- [State] Hero_Carmilla"
+            "\\Ability Basic\\State Basic Attack Finisher",
+            "Unexpected claw finisher stagger branch")
+    base.set_value(FINISHER_RATIO, "value", 4.0)
+    base.set_value(FINISHER_BLOOD, "value", 5)
+    base.set_value(ATTACK_STAGGER, "entries[0][1]", 10.0)
+    return {base.component(n).index - 1 for n in (FINISHER_RATIO, FINISHER_BLOOD, ATTACK_STAGGER)}
+
+
 def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
     before = {key: EntityFile(original[key]) for key in (BASE, UPDATE, ORB)}
     for key, e in before.items():
@@ -127,6 +175,7 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
     base, update, orb = (EntityFile(original[key]) for key in (BASE, UPDATE, ORB))
     oid = patch_mass_punishment(base)
     allowed_base, allowed_update = {oid, patch_onslaught_window(base)}, set()
+    allowed_base |= patch_claw_finisher(base)
     puncture = resources.patch_puncture(base, orb)
     allowed_base |= puncture["base"] | resources.patch_reserve(base, update)
     if boiling:
@@ -149,6 +198,9 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
         issues[key] = [str(i) for i in problems]
         require(not problems, f"Entity validation failed: {issues[key]}")
     report = {
+        "normal_claw_finisher": {"damage_increase_percent": 25,
+                                 "level_1_base_damage": 30, "blood": 5, "stagger": 10},
+        "normal_claw_chain": {"hits": 5, "level_1_base_damage": 54, "blood": 13, "stagger": 18},
         "onslaught_arming_window_seconds": ONSLAUGHT_WINDOW_SECONDS,
         "mass_punishment_cruel_damage_excluded": True,
         "mass_punishment_vanilla_shortcut_unchanged": True,
@@ -233,41 +285,23 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     require(tomllib.loads(updated[mk].decode())["mod"]["version"] == VERSION,
             "Manifest version did not update")
     notes_key = PREFIX + "PATCH-NOTES.md"
-    notes = original[notes_key].decode().replace("\r\n", "\n")
-    notes = notes.replace("# Carmilla Rework 0.4.11", f"# Carmilla Rework {VERSION}", 1)
-    old_onslaught = next(line for line in notes.splitlines() if line.startswith("- **Onslaught**"))
-    require("within 3 seconds" in old_onslaught, "Unexpected Onslaught patch note")
-    notes = notes.replace(old_onslaught, old_onslaught.replace(
-        "within 3 seconds", f"within {ONSLAUGHT_WINDOW_SECONDS:g} seconds"))
-    old_puncture = next(line for line in notes.splitlines() if line.startswith("- **Puncture**"))
-    notes = notes.replace(old_puncture,
-        "- **Puncture:** Each kill grants Carmilla **7/10/13/16 BLOOD**.\n"
-        "- **Blood Reserve:** Full BLOOD while in normal form refreshes TRAIT cooldown, "
-        "once every **20/17/14/11 seconds**. Replaces the maximum-BLOOD bonus.")
-    notes = notes.replace("## Also in 0.4.6",
-                          "## Historical changes (superseded where noted below)\n\n### 0.4.6")
-    lines = [f"- **Onslaught:** Arming window increased to **{ONSLAUGHT_WINDOW_SECONDS:g} "
-             "seconds** from **3 seconds**.",
-             "- **Mass Punishment:** No longer gains Cruel Strike’s damage bonus; "
-             "the vanilla combo-finisher shortcut is retained.",
-             "- **(New Behavior) Puncture:** Each kill grants Carmilla **7/10/13/16 BLOOD**.",
-             "- **(New Behavior) Blood Reserve:** Full BLOOD in normal form refreshes "
-             "TRAIT cooldown, once every **20/17/14/11 seconds**."]
-    if boiling:
-        lines.append("- **Boiling Blood:** Successfully paying health with Life Tap "
-                     "also triggers its existing regeneration.")
-    notes += (f"\n## {VERSION} candidate · 30 November 2026\n\n" + "\n".join(lines)
-              + "\n\nPackage-checked; these changes have not yet been tested in game. "
-              "Puncture replaces death explosions; Blood Reserve replaces capacity. "
-              "Life Tap’s separate timer remains unchanged. Reserve’s internal cooldown "
-              "starts on a full-BLOOD normal-form proc, even if TRAIT was already ready. "
-              "The approved ready-TRAIT guard (BR-READY-01) remains unfinished.\n")
+    notes = (f"# Carmilla Rework {VERSION}\n\n" + changes_from_base_game(boiling=boiling)
+             + "\n## Implementation status · 30 November 2026\n\n"
+             "Package-checked; the 0.4.12 changes have not yet been tested in game. "
+             "Puncture replaces death explosions; Blood Reserve replaces capacity. "
+             "Life Tap’s separate timer remains unchanged. Reserve’s internal cooldown "
+             "starts on a full-BLOOD normal-form proc, even if TRAIT was already ready. "
+             "The approved ready-TRAIT guard (BR-READY-01) remains unfinished.\n\n"
+             "Normal claw finisher only: the first four hits remain 6 damage / 2 BLOOD / "
+             "2 stagger each. Full chain: 54 damage / 13 BLOOD / 18 stagger. "
+             "Damage figures are level-1 baselines before bonuses or target mitigation. "
+             "Blood Lash, Mass Punishment and Heartbreak retain their own base values.\n")
     updated[notes_key] = notes.encode()
     vk = PREFIX + "validation.json"
     inherited = json.loads(original[vk])
     inherited.update(validation)
     inherited.update({
-        "version": VERSION, "revision": "2026-11-30-onslaught-6s",
+        "version": VERSION, "revision": "2026-11-30-claw-finisher-25pct",
         "source_zip_sha256": SOURCE_SHA256, "revision_live_playtest": False,
         "changed_tooltip_entries": sorted(texts), "restored_language_banks": len(banks),
     })

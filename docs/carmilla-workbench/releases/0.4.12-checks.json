@@ -1,7 +1,7 @@
 {
   "version": "0.4.12",
   "sourceSha256": "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e",
-  "zipSha256": "2fd9fc77193c9e393a3b68e576739952a13690d871327cbcb60599184f6d511e",
+  "zipSha256": "1e46e20c5cf97c22b053b8db5255d6924122bc0cba1a830bf9ede315e62af499",
   "lint": {
     "errors": 0,
     "warnings": 1
@@ -46,7 +46,7 @@
     "puncture_stock_death_fx": false,
     "onslaught_private_material": true,
     "life_tap_input_graph_checked": true,
-    "revision": "2026-11-30-onslaught-6s",
+    "revision": "2026-11-30-claw-finisher-25pct",
     "source_zip_sha256": "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e",
     "blood_rage_player_confirmed": true,
     "blood_rage_confirmation_date": "2026-11-28",
@@ -66,6 +66,18 @@
     "onslaught_material_and_icon_recolored": true,
     "revision_live_playtest": false,
     "blood_rage_gameplay_unchanged": true,
+    "normal_claw_finisher": {
+      "damage_increase_percent": 25,
+      "level_1_base_damage": 30,
+      "blood": 5,
+      "stagger": 10
+    },
+    "normal_claw_chain": {
+      "hits": 5,
+      "level_1_base_damage": 54,
+      "blood": 13,
+      "stagger": 18
+    },
     "onslaught_arming_window_seconds": 6.0,
     "mass_punishment_cruel_damage_excluded": true,
     "mass_punishment_vanilla_shortcut_unchanged": true,
@@ -98,7 +110,10 @@
         461,
         535,
         540,
+        712,
         717,
+        832,
+        838,
         1378,
         2054,
         2055,
