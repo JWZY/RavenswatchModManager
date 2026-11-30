@@ -374,6 +374,66 @@ def test_a_third_combo_step_from_a_renamed_clone_and_a_copied_combo_entry():
     assert ef.component(step3).guid in bytes(ef.objects[new])
 
 
+@needs_corpus
+def test_numbered_steps_match_handwritten_edits_byte_for_byte():
+    from rsmm.engine import ability_edit as AE
+    from rsmm.engine.entity_graph_edit import EntityFile
+
+    stem = "Hero_Piper"
+    rel = f"EntitySettings/Heroes/{stem}/{stem}.entity.ot.EntitySettingsResource.gen"
+    base = {stem: corpus.read(rel)}
+    part = "Primary Ability Shots Delay"
+    values = [0.2, 0.3, 0.4]
+    tail = {"clone": {part: "Tail Copy"}}
+    handwritten = [{"clone": {part: f"Extra Delay {index}"}} for index in range(4, 7)]
+    handwritten += [{"set": f"Extra Delay {index}.value", "value": value}
+                    for index, value in enumerate(values, 4)]
+    templates = [
+        {"each": [4, 6], "clone": {part: "Extra Delay {n}"}},
+        {"each": [4, 6], "set": "Extra Delay {n}.value", "values": values},
+    ]
+    before = AE.apply(base, [*handwritten, tail], main=stem, seed="run")
+    after = AE.apply(base, [*templates, tail], main=stem, seed="run")
+    assert after.files == before.files
+    ef = EntityFile(after.files[stem], stem)
+    assert [ef.get_value(f"Extra Delay {index}", "value") for index in range(4, 7)] \
+        == pytest.approx(values)
+
+
+def test_numbered_steps_expand_literals_and_preserve_native_values():
+    from rsmm.engine.ability_edit import expand_numbered_steps
+
+    steps = [
+        {"each": [4, 5], "set": "Hit {n}.position", "values": [[1, 2, 3], [4, 5, 6]]},
+        {"each": [4, 5], "set": "Hit {n}.enabled", "value": False},
+        {"each": [4, 4], "clone": {"Hit {n}": "Extra {n}"}, "from": "Donor {n}"},
+        {"each": [5, 5], "talent_number": "Hit {n}", "values": [1, 2, 3, 4]},
+    ]
+    assert expand_numbered_steps(steps) == [
+        {"set": "Hit 4.position", "value": [1, 2, 3]},
+        {"set": "Hit 5.position", "value": [4, 5, 6]},
+        {"set": "Hit 4.enabled", "value": False},
+        {"set": "Hit 5.enabled", "value": False},
+        {"clone": {"Hit 4": "Extra 4"}, "from": "Donor 4"},
+        {"talent_number": "Hit 5", "values": [1, 2, 3, 4]},
+    ]
+
+
+@pytest.mark.parametrize(("fields", "message"), [
+    ({"each": [True, 2], "set": "Hit {n}.value"}, "integer bounds"),
+    ({"each": [2, 1], "set": "Hit {n}.value"}, "integer bounds"),
+    ({"each": [1, 10_001], "set": "Hit {n}.value"}, "at most 10,000 edits"),
+    ({"each": [1, 1], "clone": {"Hit {n}": "A", "Hit 1": "B"}}, "repeats key 'Hit 1'"),
+    ({"each": [1, 1], "set": "Hit {n}.value", "value": 1, "values": [1]},
+     "either value or values"),
+])
+def test_numbered_steps_reject_invalid_templates(fields, message):
+    from rsmm.engine.ability_edit import AbilityEditError, expand_numbered_steps
+
+    with pytest.raises(AbilityEditError, match=message):
+        expand_numbered_steps([fields])
+
+
 _RED_BOMB = "EntitySettings/Heroes/Hero_Red/Hero_Red_Bomb.entity.ot.EntitySettingsResource.gen"
 _ALT_FORM = "Heroes/Hero_Common/Hero_Alt_Form_Common"
 _FORM_VALUE = "Initialize In Default Form Value"

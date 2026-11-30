@@ -2434,7 +2434,8 @@ def _emit_scratch(mod_id: str, defn: ContentDef, out_dir: Path) -> list[Path]:
         edit_refs = {scope: main_ref, **{s: c.ref for s, c in copy_by_stem.items()},
                      **proj_by_stem}
         try:
-            res = AE.apply(edit_files, [own_values(dict(e)) for e in edits], main=scope,
+            steps = [own_values(e) for e in AE.expand_numbered_steps(edits)]
+            res = AE.apply(edit_files, steps, main=scope,
                            seed=f"{mod_id}:{hid}:edits", read=edit_read,
                            aliases={a.guid: a.stream for a in H.aliases(app)},
                            refs=edit_refs,

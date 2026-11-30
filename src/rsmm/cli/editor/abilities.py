@@ -14,7 +14,6 @@ its saved steps back, so work continues where it stopped. The page is
 
 from __future__ import annotations
 
-import json
 from functools import cache
 
 from rsmm.cli.editor.app import Request
@@ -216,11 +215,13 @@ def search(q: str, limit: int = 400, hero: str = "", skip: str = "") -> dict:
 
 def steps_toml(steps: list[dict]) -> str:
     """``steps`` as ``[[content.abilities]]`` blocks."""
+    from rsmm.cli.editor.content import _toml
+
     out = []
     for s in steps:
         out.append("[[content.abilities]]")
         for k, v in s.items():
-            out.append(f"{k} = {json.dumps(v)}")
+            out.append(f"{k} = {_toml(v)}")
         out.append("")
     return "\n".join(out)
 

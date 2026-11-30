@@ -163,6 +163,8 @@ from dataclasses import dataclass, field
 from . import entity_check as CK
 from .entity_graph_edit import EntityEditError, EntityFile, id_list_bounds
 
+MAX_NUMBERED_EDITS = 10_000
+
 _OPS = ("clone", "set", "link", "add_link", "remove_link", "percent", "add_subobject",
         "replace_subobject", "switch_off", "override", "retarget", "retarget_targets", "event",
         "append_operand", "add_cinebloc", "animatic_speed", "animatic_clip", "sound_volume",
@@ -370,6 +372,53 @@ def hero_entity_ref(name: str) -> str:
     return f"Heroes\\{stem}\\{stem}.entity.ot"
 
 
+def _substitute_index(value, index: int, where: str):
+    if isinstance(value, str):
+        return value.replace("{n}", str(index))
+    if isinstance(value, list):
+        return [_substitute_index(item, index, where) for item in value]
+    if isinstance(value, dict):
+        expanded = {}
+        for key, item in value.items():
+            key = _substitute_index(key, index, where)
+            if key in expanded:
+                raise AbilityEditError(f"{where}: each index {index} repeats key {key!r}")
+            expanded[key] = _substitute_index(item, index, where)
+        return expanded
+    return value
+
+
+def expand_numbered_steps(steps: list[dict]) -> list[dict]:
+    """Expand `each` before numbering edits, just as if they were written out."""
+    expanded = []
+    for position, step in enumerate(steps, 1):
+        if not isinstance(step, dict) or "each" not in step:
+            expanded.append(step)
+            continue
+        where = f"ability step {position}"
+        bounds = step["each"]
+        if (not isinstance(bounds, list) or len(bounds) != 2
+                or any(type(bound) is not int for bound in bounds) or bounds[0] > bounds[1]):
+            raise AbilityEditError(f"{where}: each needs [first, last] "
+                                   "with integer bounds in order")
+        first, last = bounds
+        count = last - first + 1
+        if count > MAX_NUMBERED_EDITS:
+            raise AbilityEditError(f"{where}: each can expand to at most "
+                                   f"{MAX_NUMBERED_EDITS:,} edits")
+        template = {key: value for key, value in step.items() if key != "each"}
+        if "set" in template and "values" in template:
+            values = template.pop("values")
+            if "value" in template or not isinstance(values, list) or len(values) != count:
+                raise AbilityEditError(f"{where}: use either value or values with {count} entries")
+            expanded.extend(_substitute_index({**template, "value": value}, index, where)
+                            for index, value in enumerate(values, first))
+        else:
+            expanded.extend(_substitute_index(template, index, where)
+                            for index in range(first, last + 1))
+    return expanded
+
+
 def apply(files: dict[str, bytes], steps: list[dict], *, main: str, seed: str,
           read=None, aliases: dict[bytes, str] | None = None,
           refs: dict[str, str] | None = None,
@@ -398,7 +447,8 @@ def apply(files: dict[str, bytes], steps: list[dict], *, main: str, seed: str,
 
     # A building block keeps its own step number (its errors and its one
     # clone's seed), so the steps after it number as they did before.
-    flat = [(n, s) for n, st in enumerate(steps, 1) for s in _expand(st, n)]
+    flat = [(n, s) for n, st in enumerate(expand_numbered_steps(steps), 1)
+            for s in _expand(st, n)]
     for n, step in flat:
         if not isinstance(step, dict):
             raise AbilityEditError(f"ability step {n} is not a table")
