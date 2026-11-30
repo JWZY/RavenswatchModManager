@@ -1146,6 +1146,22 @@ planned for late December 2026. To migrate, map each source to its existing
 or a space followed by `as` when set). Keep `from` and `entity` if the step
 uses them.
 
+Use `each = [first, last]` to write a numbered run of edits. Both endpoints
+are included, and RSMM applies the expanded steps in ascending order. Replace a
+number in a name or other string with `{n}`, including in clone map names.
+
+```toml
+[[content.abilities]]
+each = [1, 3]
+set = "Bleed {n} Multiplier.value"
+values = [1.0, 1.1, 1.2]
+```
+
+Use `value` to give every step the same value, or `values` on a `set` step to
+give one value per index. A range can expand to at most 10,000 edits.
+`rsmm lint` suggests `each` when it finds three or more consecutive numeric
+`set` edits that differ only by a number in the target and their values.
+
 - **`name` / `description`** are added to the base's text bank as
   `Hero_<id>_Name` / `Hero_<id>_Desc` in every language (English text for all
   of them), and the new herodef points at them.

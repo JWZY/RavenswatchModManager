@@ -700,12 +700,61 @@ def _vanilla_items_readable() -> bool:
     return bool(_vanilla_item_ids())
 
 
-def _lint_clone_lists(mod_s: str, where: str, kind: str, block: dict) -> int:
+def _numbered_set_target(step) -> list[str]:
+    # Only suggest a rewrite when the target and optional entity are the
+    # only fields besides a literal value. Other steps may have dependencies.
+    if (isinstance(step, dict) and set(step) <= {"set", "value", "entity"}
+            and isinstance(step.get("set"), str) and "{n}" not in step["set"]
+            and isinstance(step.get("value"), int | float)
+            and isinstance(step.get("entity", ""), str) and "{n}" not in step.get("entity", "")):
+        return re.split(r"([0-9]+)", step["set"])
+    return []
+
+
+def _lint_numbered_runs(mod_s: str, where: str, steps: list[dict]) -> int:
+    from rsmm.engine.ability_edit import MAX_NUMBERED_EDITS
+
+    warns = 0
+    start = 0
+    targets = [_numbered_set_target(step) for step in steps]
+    while start + 2 < len(steps):
+        a, b = targets[start:start + 2]
+        changed = [i for i, (left, right) in enumerate(zip(a, b, strict=False)) if left != right]
+        if len(a) != len(b) or len(changed) != 1 or changed[0] % 2 == 0:
+            start += 1
+            continue
+        slot = changed[0]
+        num = int(a[slot]) if len(a[slot]) <= 18 else -1
+        if num < 0 or a[slot] != str(num):
+            start += 1
+            continue
+        # Compare against exact targets, including every other number and any
+        # leading zeros, so the suggested expansion preserves the edits.
+        entity = steps[start].get("entity")
+        prefix, suffix = "".join(a[:slot]), "".join(a[slot + 1:])
+        end = start + 1
+        limit = min(len(steps), start + MAX_NUMBERED_EDITS)
+        while (end < limit and targets[end]
+               and steps[end].get("entity") == entity
+               and steps[end]["set"] == f"{prefix}{num + end - start}{suffix}"):
+            end += 1
+        if end - start < 3:
+            start += 1
+            continue
+        last = num + end - start - 1
+        print(f"  {_T_WARN} {mod_s}: {where}: edits {start + 1}–{end} can use "
+              f"each = [{num}, {last}] with {prefix + '{n}' + suffix!r}")
+        warns += 1
+        start = end
+    return warns
+
+
+def _lint_ability_edits(mod_s: str, where: str, kind: str, block: dict) -> tuple[int, int]:
     if kind == "entity":
         edit_lists = {"steps": block.get("steps")}
-    elif kind == "hero":
+    elif kind in ("hero", "ability"):
         edit_lists = {"abilities": block.get("abilities")}
-        frame = block.get("frame")
+        frame = block.get("frame") if kind == "hero" else None
         if isinstance(frame, dict):
             edit_lists["frame.edits"] = frame.get("edits")
             entities = frame.get("entities")
@@ -715,21 +764,29 @@ def _lint_clone_lists(mod_s: str, where: str, kind: str, block: dict) -> int:
                     for name, entity in entities.items() if isinstance(entity, dict)
                 })
     else:
-        return 0
+        return 0, 0
 
-    warns = 0
+    from rsmm.engine.ability_edit import AbilityEditError, expand_numbered_steps
+
+    errs = warns = 0
     for path, steps in edit_lists.items():
         if not isinstance(steps, list):
             continue
         count = sum(isinstance(step, dict) and isinstance(step.get("clone"), list)
                     for step in steps)
-        if count:
+        if count and kind != "ability":
             migration = ('use clone = { "Source Part" = "New Part" } with the names '
                          'from rename or the existing suffix')
             print(f"  {_T_WARN} {mod_s}: {where}.{path}: list-form clone is deprecated "
                   f"({count} found). {_ST.dim(migration)}")
             warns += 1
-    return warns
+        try:
+            expand_numbered_steps(steps)
+        except AbilityEditError as e:
+            print(f"  {_T_FAIL} {mod_s}: {where}.{path}: {e}")
+            errs += 1
+        warns += _lint_numbered_runs(mod_s, f"{where}.{path}", steps)
+    return errs, warns
 
 
 def _lint_content(modname: str, blocks: list[dict],
@@ -774,7 +831,9 @@ def _lint_content(modname: str, blocks: list[dict],
             continue
         errs += _report_unknown(mod_s, where, c, allowed)
         errs += _check_base(mod_s, where, str(kind), c.get("base"))
-        warns += _lint_clone_lists(mod_s, where, kind, c)
+        edit_errors, edit_warnings = _lint_ability_edits(mod_s, where, kind, c)
+        errs += edit_errors
+        warns += edit_warnings
         if kind == "status":
             from rsmm.sdk.kinds import statuses as SK
             for msg in SK.validate(c):
