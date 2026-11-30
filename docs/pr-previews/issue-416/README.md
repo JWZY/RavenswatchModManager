@@ -1,18 +1,56 @@
-# Window control icon alignment
+# Native window controls
 
-Before: `main` at `aa56a956`. After: `codex/416-window-controls`.
+Before: `main` at `aa56a9568bf6e8c4a39b3c096d33fc1d6bd8382c`.
+After: `codex/416-window-controls`, with native main-window decorations enabled.
 
-1440 × 900, Grimoire, 100% scale, cozy density. Captured the real desktop
-Library preview with the native window API simulated to expose window controls
-in Chromium. Both captures use the same native API shim and sample data; the
-rendered controls and their CSS are the application implementation. No OS
-window was closed. Crops show the upper-right 200 × 80 pixels, before and after
-maximizing. The full app captures retain the surrounding UI.
+## Captures
 
-The maximize and close glyphs now each span 12 × 12 pixels (excluding stroke),
-with a 1⅓px stroke and unchanged 34 × 34px button targets. The cropped X view box
-keeps both SVGs in the same 1rem box, so the icon cannot shrink inside its
-button at larger text scales. Also measured matching glyph heights at 80%,
-100%, and 150%; `after-scaled-controls.png` shows 150%. Maximize switches to
-Restore and back through the simulated window API. Real Windows/Linux window
-management was not exercised on this macOS host.
+The three pairs show Library with its sidebar expanded, Library with its sidebar
+collapsed, and Settings → General. Both versions were compiled as real Tauri
+windows on the same macOS host, configured at 1200 × 780, with the same Grimoire
+appearance, 100% text scale, cozy density, and Library sample data. Captures are
+at the display's 2× pixel density. No native window APIs were mocked and no
+window chrome was drawn or composited into the images.
+
+The purple control at the top left of the After images is macOS's window-sharing
+indicator, displayed by the screenshot tool in place of the usual traffic-light
+buttons while capturing. It belongs to the operating system, not RSMM. The
+native accessibility tree exposes close, fullscreen/zoom, and minimize controls
+before capture starts. Windows and Linux use their own system decorations;
+these images are macOS development previews, not Windows/Linux screenshots or
+an expansion of RSMM's supported platforms.
+
+## Reproduction setup
+
+- Use separate checkouts for the base commit and proposed branch.
+- Install the workspace dependencies with lifecycle scripts disabled.
+- Start each desktop Vite server on its own port. For fixtures only, a temporary
+  Vite pre-transform removes ` || inTauri()` from the development-only guard in
+  `src/lib/browser-preview.ts`. Open `/?preview=library`. The application UI and
+  all window APIs remain the actual implementation.
+- Use a temporary Tauri config with a separate application identifier, the
+  corresponding dev-server URL, a 1200 × 780 main window, an empty external-bin
+  list, and `plugins.updater: { pubkey: "" }` for this macOS-only preview. Keep
+  `decorations` from each checkout's real config (false before, true after).
+  The updater override is needed because the shipping updater configuration is
+  intentionally supplied only for Windows and Linux.
+- Build in debug mode without the `custom-protocol` feature. On macOS, put the
+  compiled executable in a temporary `.app` bundle with the preview identifier
+  so native automation can identify its window.
+- Dismiss the sample-data CLI health/update notices through their normal UI
+  controls before capturing. Capture each whole window in the three states.
+  The temporary build/configuration files are not part of the shipped change.
+
+## Validation
+
+Desktop type checking and all 549 tests passed, including regression coverage
+for preventing native destruction until sidecars and overlays are cleaned up,
+and for ignoring repeated close requests during cleanup. Changed-source Biome
+checks and the focused design detector passed. Both native preview builds opened
+and rendered the compared states.
+
+Native minimize/zoom/close interaction smoke testing remains unverified: the
+macOS automation capture session replaced the normal controls with its sharing
+indicator and did not reliably execute the system menu actions. Windows/Linux
+smoke testing is still required, including close with live sidecars/overlays,
+resize, maximize/restore, title-bar dragging, and window-state restoration.
