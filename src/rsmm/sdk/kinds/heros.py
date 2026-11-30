@@ -226,18 +226,13 @@ _NEUTRAL_MAPS = {"_MRA.TGA": ("samples", "Dielectric_Rough.tga"),
 _RESERVED_IDS = frozenset({"Common", "Kintaro", "Alice"})
 
 
-#: Book locks every shipped hero shares (13/13, Update 6): the 22 talents keep
-#: 10 rows open and lock two each at ranks 2,3,4,5,7,8; the ultimate rows lock
-#: by name; the 7 story pages unlock at 2,4,6,8,9,9,9 (the last two also wait
-#: on campaign progress there, which a scratch hero does not copy).
-_TALENT_RANKS = (2, 2, 3, 3, 4, 4, 5, 5, 7, 7, 8, 8)
+#: Shipped book defaults for ultimate rows and story pages. The last two
+#: story pages also wait on campaign progress, which a scratch hero does not copy.
 _ULTIMATE_RANKS = {"Ultimate Power 2": 6, "Ultimate 2 Upgrade 1": 6,
                    "Ultimate 1 Upgrade 2": 9, "Ultimate 2 Upgrade 2": 9}
 _PAGE_RANKS = (2, 4, 6, 8, 9, 9, 9)
 #: the highest rank a shipped book lock names (13/13 heroes)
 _MAX_RANK = 9
-#: level-up talents a shipped book always leaves open (5-6 beside the starters)
-_MIN_OPEN = 6
 
 
 def _unlock_rank(spec: dict, where: str, hid: str, default: int | None = None) -> int | None:
@@ -253,22 +248,6 @@ def _unlock_rank(spec: dict, where: str, hid: str, default: int | None = None) -
         raise ContentError(f"hero {hid}: {where} is a starter: a locked one is never dealt "
                            "at the start of a run")
     return v or None
-
-
-def _default_talent_ranks(rows: list, talents: list) -> None:
-    """The shipped lock pattern on talents that set no ``unlock_rank``: the
-    starting picks stay open (a locked one could never be dealt at the start),
-    and the last twelve others take ranks 2..8 in list order, later talents
-    later, as the base game's books do. At least six level-up talents stay
-    open, so a smaller hero locks fewer (the lowest ranks first)."""
-    free = [row for row, t in zip(rows, talents, strict=True)
-            if "unlock_rank" not in t and not t.get("starter")]
-    # talents pinned open (unlock_rank = 0) count toward the ones kept open
-    pinned = sum(1 for t in talents if t.get("unlock_rank") == 0 and not t.get("starter"))
-    n = min(len(_TALENT_RANKS), len(free), max(0, len(free) + pinned - _MIN_OPEN))
-    free = free[len(free) - n:]
-    for row, rank in zip(free, _TALENT_RANKS[:n], strict=True):
-        row.rank = rank
 
 
 def _rel(hero: str) -> str:
@@ -1892,7 +1871,6 @@ def _emit_scratch(mod_id: str, defn: ContentDef, out_dir: Path) -> list[Path]:
             "show_counter": bool(t.get("show_counter"))}))
         rows.append(HDF.Talent(f"Skill Controller {name}", g,
                                rank=_unlock_rank(t, f"frame.talents[{n}]", hid)))
-    _default_talent_ranks(rows, frame.get("talents") or [])
     hc = HF.common(read)
     for c in hc.graph().components:
         if c.name.startswith("Skill Controller Ultimate"):

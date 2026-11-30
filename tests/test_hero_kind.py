@@ -1219,10 +1219,8 @@ def test_a_scratch_heros_talents_take_effects(tmp_path):
 
 @needs_corpus
 @needs_install
-def test_a_scratch_heros_book_locks_follow_the_shipped_pattern(tmp_path):
-    """Starters stay open; the last twelve other talents lock at ranks 2..8 in
-    order, six always stay open; ``unlock_rank`` wins (0..9, never on a
-    starter); ultimates and story pages lock as shipped."""
+def test_a_scratch_hero_only_rank_locks_talents_with_an_explicit_rank(tmp_path):
+    """Regular talents default to open; explicit talent and book locks still work."""
     from rsmm.engine import herodef_frame as HDF
     from rsmm.sdk.content import ContentError
 
@@ -1255,9 +1253,7 @@ def test_a_scratch_heros_book_locks_follow_the_shipped_pattern(tmp_path):
     rows = {k.removeprefix("Skill Controller "): v for k, v in ranks(HDF.SKILL).items()}
     assert rows["Attack Start"] == rows["Attack Pinned"] == []
     assert rows["Dash Late"] == [9]
-    assert all(rows[f"Basic Extra {n}"] == [] for n in range(6))
-    assert [rows[f"Basic Extra {n}"][0] for n in range(6, 18)] == [2, 2, 3, 3, 4, 4, 5, 5,
-                                                                 7, 7, 8, 8]
+    assert all(rows[f"Basic Extra {n}"] == [] for n in range(18))
     assert rows["Ultimate Power 1"] == rows["Ultimate 1 Upgrade 1"] == []
     assert rows["Ultimate Power 2"] == rows["Ultimate 2 Upgrade 1"] == [6]
     assert rows["Ultimate 1 Upgrade 2"] == rows["Ultimate 2 Upgrade 2"] == [9]
@@ -1265,22 +1261,9 @@ def test_a_scratch_heros_book_locks_follow_the_shipped_pattern(tmp_path):
     # byte-stable: what the reader takes back out writes the same file
     assert HDF.encode(h) == gen.read_bytes()
 
-    # a small hero keeps six level-up talents open, locking the rest low first
-    small = emit("Small", [{"name": f"Basic Small {n}"} for n in range(8)])
-    hs = HDF.decode(next(p for p in small if p.name.startswith("Small.herodef")).read_bytes())
-    got = [[hs.objects[i][1]["rank"] for i in d["lock"].ids] for c, d in hs.objects
-           if c == HDF.SKILL and "Small" in d["name"]]
-    assert got == [[]] * 6 + [[2], [2]]
-
-    # talents pinned open count toward the six: two pinned, so four of 8 lock
-    pin = emit("Pin", [{"name": f"Basic Pin {n}", "unlock_rank": 0} for n in range(2)]
-               + [{"name": f"Basic Free {n}"} for n in range(8)])
-    hp = HDF.decode(next(p for p in pin if p.name.startswith("Pin.herodef")).read_bytes())
-    got = [[hp.objects[i][1]["rank"] for i in d["lock"].ids] for c, d in hp.objects
-           if c == HDF.SKILL and "Free" in d["name"]]
-    assert got == [[]] * 4 + [[2], [2], [3], [3]]
-    # the unlock text is the shipped book's own row
-    assert {v["text"].key for k, v in hp.objects if k == HDF.RANK} == {"Book_Page_Skill_Unlock_Lvl"}
+    assert {v["text"].key for k, v in h.objects if k == HDF.RANK} == {
+        "Book_Page_Skill_Unlock_Lvl",
+    }
 
     # nothing locked: no lock classes in the table (no shipped table lists an unused class)
     rec = HDF.decode(gen.read_bytes())
