@@ -440,7 +440,9 @@ function WindowControls() {
         aria-label={t('Close')}
         className="wc-btn wc-close"
       >
-        <WindowCloseIcon className="h-4 w-4 text-crimson" />
+        {/* X spans 12 of Lucide's 24 units; Square spans 18. Match their
+            visible size while keeping the same stroke and 34px hit area. */}
+        <WindowCloseIcon className="h-6 w-6 text-crimson" strokeWidth={4 / 3} />
       </button>
     </div>
   );
