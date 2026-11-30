@@ -1414,6 +1414,51 @@ def test_a_scratch_hero_cooks_and_uses_its_own_clips(tmp_path):
 
 @needs_corpus
 @needs_install
+def test_a_scratch_heros_own_materials_and_cross_rig_clips(tmp_path):
+    """`frame.materials`: a template material cloned with the mod's albedo,
+    named `mat:<name>` in `frame.edits`; a `Characters\\...` animation template
+    cooks a clip beside that template, not on the hero's rig."""
+    from rsmm.engine import entity_fields as EF
+    from rsmm.engine import entity_graph as EG
+    from rsmm.engine.cooked_schemas import animation as A
+    tpl = "Characters\\Enemies\\Wolves\\Animations\\Wolf_Alpha_GiantLeap"
+    rel = f"3D/{tpl.replace(chr(92), '/')}.fbx.Animation.gen"
+    payload = b"".join(s.payload for s in cooked.parse(corpus.read(rel)).sections)
+    mod = tmp_path / "mod"
+    (mod / "art").mkdir(parents=True)
+    (mod / "art" / "leap.glb").write_bytes(A._build_glb_preview(A.parse_payload(payload), payload))
+    _png(mod / "art" / "big.png")
+    wolf_mat = "Characters\\Enemies\\Wolves\\Textures\\M_WolfAlpha.mat.ot"
+    files = heros.emit("m", ContentDef(kind="hero", id="Solo", fields={"frame": {
+        "rig": "Hero_Kintaro", "mesh": "Characters\\Heroes\\Kintaro\\Kintaro_GEO.fbx",
+        "material": "Characters\\Heroes\\Kintaro\\Textures\\M_Kintaro.mat.ot",
+        "materials": {"Big": {"template": wolf_mat, "albedo": "art/big.png"}},
+        "animations": {"Leap": {"source": "art/leap.glb", "template": tpl}},
+        "edits": [{"set": "Character Mesh Material Value.value", "value": "mat:Big"}]}}),
+        mod / "assets")
+    names = {p.name for p in files}
+    assert any(n.startswith("T_Hero_Solo_Big_ALB.tga") for n in names)
+    assert any(n.startswith("M_Hero_Solo_Big.mat.ot") for n in names)
+    clip = next(p for p in files if p.name == "Hero_Solo_Leap.fbx.Animation.gen")
+    assert "Wolves" in clip.parts
+    mref = "Characters\\Enemies\\Wolves\\Textures\\M_Hero_Solo_Big.mat.ot"
+    main = next(p for p in files if p.name == "Hero_Solo.entity.ot.EntitySettingsResource.gen")
+    c = next(c for c in EG.parse(main.read_bytes(), "Hero_Solo").components
+             if c.name == "Character Mesh Material Value")
+    assert mref.replace("\\", "\\\\") in next(f for f in EF.fields(c) if f.name == "value").text
+    cache = next(p for p in files if p.name == "Solo.herodef.UsedRscCache.ot").read_bytes()
+    assert f"3D|{mref}|oCMaterial".encode() in cache
+    assert b"Wolves\\Animations\\Hero_Solo_Leap.fbx|oCAnimation" in cache
+    with pytest.raises(ContentError, match="no materials.Nope"):
+        heros.emit("m", ContentDef(kind="hero", id="Solo", fields={"frame": {
+            "rig": "Hero_Kintaro", "mesh": "Characters\\Heroes\\Kintaro\\Kintaro_GEO.fbx",
+            "material": "Characters\\Heroes\\Kintaro\\Textures\\M_Kintaro.mat.ot",
+            "edits": [{"set": "Character Mesh Material Value.value", "value": "mat:Nope"}]}}),
+            mod / "a2")
+
+
+@needs_corpus
+@needs_install
 def test_a_scratch_heros_own_body_carries_its_own_skeleton(tmp_path):
     """`frame.model`: the glb is cooked onto the rig mesh and the skeleton is
     rewritten with the glb armature's rest pose (here: the rig's own, so it

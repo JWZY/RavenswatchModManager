@@ -171,7 +171,7 @@ _OPS = ("clone", "set", "link", "add_link", "remove_link", "percent", "add_subob
 #: Every key a step may carry; anything else is a typo that would otherwise be
 #: ignored silently (a `rename` the old clone did not read left its copies
 #: under the default suffix, and the next step found nothing).
-_KEYS = {*_OPS, "value", "to", "entity", "as", "suffix", "from", "rename",
+_KEYS = {*_OPS, "value", "to", "entity", "as", "as_new", "suffix", "from", "rename",
          "donor_index", "donor", "replace_ref", "node", "from_kind", "condition", "talent",
          "values", "tag", "flag", "factor", "base", "status", "switch", "duration", "amount",
          "accessor", "text", "inputs", "count", "radius", "hit"}
@@ -369,7 +369,8 @@ def hero_entity_ref(name: str) -> str:
 
 def apply(files: dict[str, bytes], steps: list[dict], *, main: str, seed: str,
           read=None, aliases: dict[bytes, str] | None = None,
-          refs: dict[str, str] | None = None) -> Result:
+          refs: dict[str, str] | None = None,
+          clip_lengths: dict[str, float] | None = None) -> Result:
     """Apply ``steps`` to ``files`` (entity stem -> bytes, the base family).
     ``aliases`` (alias GUID -> entity ref) lets an override reach an ancestor
     the entity inherits by alias (a hero written from scratch reaches
@@ -444,7 +445,8 @@ def apply(files: dict[str, bytes], steps: list[dict], *, main: str, seed: str,
             elif op == "animatic_clip":
                 if not step.get("value"):
                     raise AbilityEditError("animatic_clip needs value = <.fbx clip path>")
-                _animatic_clip(ef, str(step["animatic_clip"]), str(step["value"]))
+                _animatic_clip(ef, str(step["animatic_clip"]), str(step["value"]),
+                               clip_lengths=clip_lengths)
             elif op == "sound_volume":
                 if "value" not in step:
                     raise AbilityEditError("sound_volume needs value = <volume>")
@@ -630,7 +632,8 @@ def _clone(ef: EntityFile, step: dict, seed: str, read) -> None:
     by_name = {c.name: c for c in src.graph().components}
     overrides = [x for x in names if not regroup
                  and x in by_name and by_name[x].override is not None]
-    if overrides:
+    as_new = bool(step.get("as_new"))
+    if overrides and not as_new:
         verb = "is an override" if len(overrides) == 1 else "are overrides"
         raise AbilityEditError(
             f"clone: {', '.join(overrides)} {verb}"
@@ -642,12 +645,18 @@ def _clone(ef: EntityFile, step: dict, seed: str, read) -> None:
         raise AbilityEditError(f"rename maps copied parts to new names; it names "
                                f"{', '.join(sorted(set(rename) - set(names))) or rename!r}, "
                                "which this clone does not copy")
+    if as_new and overrides:
+        unrenamed = [x for x in overrides if not rename.get(x) or rename.get(x) == x]
+        if unrenamed:
+            raise AbilityEditError(
+                f"clone: as_new requires renaming {', '.join(unrenamed)} to a new name")
     ef.clone(names, rename={x: str(rename.get(x, x + suffix)) for x in names},
              group=regroup, seed=seed,
-             source=None if src is ef else src)
+             source=None if src is ef else src, clear_override=as_new)
 
 
-def _animatic_clip(ef: EntityFile, part: str, clip: str) -> None:
+def _animatic_clip(ef: EntityFile, part: str, clip: str, *,
+                   clip_lengths: dict[str, float] | None = None) -> None:
     """Swap an animatic's ``.fbx`` clip and match its duration to the clip."""
     import re
 
@@ -661,7 +670,7 @@ def _animatic_clip(ef: EntityFile, part: str, clip: str) -> None:
     if old is None:
         raise AbilityEditError(f"{part!r} holds no animation clip path")
     HF.replace_in_slot(ef, part, old.group(0).decode(), clip)
-    length = HF.clip_length(clip)
+    length = (clip_lengths or {}).get(clip) or HF.clip_length(clip)
     if length:
         HF._set_duration(ef, part, length)
 

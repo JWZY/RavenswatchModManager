@@ -338,7 +338,8 @@ class EntityFile:
 
     def clone(self, names: list[str], *, rename: dict[str, str] | None = None,
               group: dict[str, str] | None = None, seed: str = "",
-              source: EntityFile | None = None) -> dict[str, str]:
+              source: EntityFile | None = None,
+              clear_override: bool = False) -> dict[str, str]:
         """Copy the named components (and everything they own) into this file.
 
         ``rename`` maps old component names to new ones; ``group`` maps old
@@ -401,6 +402,12 @@ class EntityFile:
                 p[:] = _remap_class_tags(bytes(p), src.cf, self.cf)
                 if up is not None:
                     p[:] = up(bytes(p), self.cf)
+            if clear_override and old in by_name and by_name[old].override is not None:
+                start, head = 4, 24
+                end = start + head + 4 + struct.unpack_from("<I", p, start + head)[0] + 4
+                if bytes(p[start:start + 4]) != _B or bytes(p[end - 4:end]) != _E:
+                    raise EntityEditError(f"{by_name[old].name!r}: expected override picker")
+                p[start:end] = self._picker(None)
         self.objects.extend(payloads)
         voff, ids = component_vector(bytes(self.trailer))
         ids = ids + [new_id[o] for o in comps]
@@ -556,6 +563,37 @@ class EntityFile:
             old = bytes(p)
             p[a:a + len(_lstr(cur[0]))] = _lstr(value)
             try:
+                self._check(self.to_bytes())
+            except EntityEditError:
+                p[:] = old
+                raise
+            return
+        if kind == "resource" and isinstance(value, str):
+            old = bytes(p)
+            uoff = u.offset
+            if p[at + f.offset + 8]:
+                # A sourced picker becomes a literal first, as for numbers below.
+                a, b = at + f.offset + 8, at + f.offset + u.offset
+                p[a:b] = b"\x00"
+                uoff = 9
+            u_at = at + f.offset + uoff
+            span = bytes(p[u_at:u_at + u.size])
+            try:
+                if len(span) < 28 or struct.unpack_from("<II", span, 8) != (9, 0):
+                    raise EntityEditError(f"{field!r} is {u.text}; expected literal resource union")
+                pkg_len = struct.unpack_from("<I", span, 16)[0]
+                if not pkg_len:
+                    # A sourced or unset slot's union is blank: no package ('3D',
+                    # 'FX', 'Ui'...) to keep, and guessing one would misload.
+                    raise EntityEditError(f"{field!r} holds a blank resource with no package; "
+                                          "set the part it reads from, or a filled slot")
+                path_off = 20 + pkg_len
+                if path_off + 8 > len(span):
+                    raise EntityEditError(f"{field!r}: malformed resource union")
+                path_len = struct.unpack_from("<I", span, path_off)[0]
+                if path_off + 4 + path_len + 4 != len(span):
+                    raise EntityEditError(f"{field!r}: unexpected trailing bytes in resource union")
+                p[u_at + path_off:u_at + path_off + 4 + path_len] = _lstr(value)
                 self._check(self.to_bytes())
             except EntityEditError:
                 p[:] = old
