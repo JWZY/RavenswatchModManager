@@ -1348,6 +1348,9 @@ _OWN_CLIP = "anim:"
 #: ``"mat:<name>"`` in ``frame.edits`` names one of the hero's own materials
 #: (``frame.materials``).
 _OWN_MAT = "mat:"
+#: A ``frame.animations`` / ``frame.materials`` name goes into a file name:
+#: anything but these characters could leave the mod's folder (``../``).
+_OWN_NAME = re.compile(r"[A-Za-z0-9_]+")
 
 
 def _descends(skel, i: int, ancestor: int) -> bool:
@@ -1609,6 +1612,9 @@ def _emit_scratch(mod_id: str, defn: ContentDef, out_dir: Path) -> list[Path]:
             raise ContentError(f"hero {hid}: frame.materials is a table of named materials")
         allowed_mat_keys = {"template", *_TEXTURE_FIELDS}
         for name, spec in sorted(mats.items()):
+            if not _OWN_NAME.fullmatch(str(name)):
+                raise ContentError(f"hero {hid}: materials.{name!r}: a name is letters, "
+                                   "digits and _ only")
             if (not isinstance(spec, dict) or not spec.get("template")
                     or not any(spec.get(k) for k in _TEXTURE_FIELDS)
                     or set(spec) - allowed_mat_keys):
@@ -1784,6 +1790,9 @@ def _emit_scratch(mod_id: str, defn: ContentDef, out_dir: Path) -> list[Path]:
     # fields) into a NEW clip file of its own beside the rig's; the rig's
     # clips are untouched. `clip = "anim:<name>"` then names it.
     own_clips: dict[str, tuple[str, float]] = {}
+    # clips cooked on another rig's bones (a `Characters\\...` template): for
+    # the summon or pet of that rig, through frame.edits; never the hero's own
+    cross_clips: set[str] = set()
     anims = frame.get("animations") or {}
     if anims:
         import json as _json
@@ -1797,6 +1806,9 @@ def _emit_scratch(mod_id: str, defn: ContentDef, out_dir: Path) -> list[Path]:
             print(f"warning: hero {hid}: animations.{unused} is cooked but no slot or "
                   f"ability uses it (clip = \"anim:{unused}\")", file=sys.stderr)
         for name, spec in sorted(anims.items()):
+            if not _OWN_NAME.fullmatch(str(name)):
+                raise ContentError(f"hero {hid}: animations.{name!r}: a name is letters, "
+                                   "digits and _ only")
             spec = spec if isinstance(spec, dict) else {"source": spec}
             if not spec.get("source") or not spec.get("template"):
                 raise ContentError(f"hero {hid}: animations.{name} needs source (a .glb) "
@@ -1860,6 +1872,8 @@ def _emit_scratch(mod_id: str, defn: ContentDef, out_dir: Path) -> list[Path]:
             art.append(f"3D|{ref}|oCAnimation")
             from ...engine.cooked_schemas import animation as A
             own_clips[str(name)] = (ref, A.parse_payload(payload).duration)
+            if cross_rig:
+                cross_clips.add(str(name))
 
     def own(fill: dict, what: str) -> dict:
         """``anim:<name>`` resolved to the hero's own clip (and its length)."""
@@ -1872,6 +1886,11 @@ def _emit_scratch(mod_id: str, defn: ContentDef, out_dir: Path) -> list[Path]:
                 n = c[len(_OWN_CLIP):]
                 if n not in own_clips:
                     raise ContentError(f"hero {hid}: {what}: no animations.{n}")
+                if n in cross_clips:
+                    raise ContentError(f"hero {hid}: {what}: animations.{n} is keyed for "
+                                       "another rig's bones (its template is a "
+                                       "Characters\\ path); name it in frame.edits for "
+                                       "that rig's summon, not on the hero")
                 out.append(own_clips[n][0])
                 if not isinstance(clip, list) and "duration" not in fill:
                     fill["duration"] = own_clips[n][1]

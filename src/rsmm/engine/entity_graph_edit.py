@@ -403,10 +403,7 @@ class EntityFile:
                 if up is not None:
                     p[:] = up(bytes(p), self.cf)
             if clear_override and old in by_name and by_name[old].override is not None:
-                start, head = 4, 24
-                end = start + head + 4 + struct.unpack_from("<I", p, start + head)[0] + 4
-                if bytes(p[start:start + 4]) != _B or bytes(p[end - 4:end]) != _E:
-                    raise EntityEditError(f"{by_name[old].name!r}: expected override picker")
+                start, end = _override_span(p, by_name[old].name)
                 p[start:end] = self._picker(None)
         self.objects.extend(payloads)
         voff, ids = component_vector(bytes(self.trailer))
@@ -1131,11 +1128,7 @@ class EntityFile:
         from . import entity_parts as P
         c = self.component(comp)
         p = self.objects[c.index - 1]
-        start = 4
-        head = len(P._B) + 4 + 16
-        end = start + head + 4 + struct.unpack_from("<I", p, start + head)[0] + len(P._E)
-        if bytes(p[start:start + len(P._B)]) != P._B or bytes(p[end - len(P._E):end]) != P._E:
-            raise EntityEditError(f"{comp!r}: its record has no override link where expected")
+        start, end = _override_span(p, comp)
         p[start:end] = P.link_bytes(P.Link(guid, label), P.PartWriter(self, "override").ci)
 
     def _copy_subobject(self, donor: EntityFile, obj: int, refs: dict[bytes, str] | None,
@@ -1606,6 +1599,17 @@ class EntityFile:
 
 
 # --------------------------------------------------------------------------
+
+
+def _override_span(p: bytes | bytearray, name: str) -> tuple[int, int]:
+    """``(start, end)`` of a component record's override link: the
+    oCEntityCpntPicker right after its 4-byte header (BEGIN, class, GUID,
+    lstr path, END)."""
+    start, head = 4, len(_B) + 4 + 16
+    end = start + head + 4 + struct.unpack_from("<I", p, start + head)[0] + len(_E)
+    if bytes(p[start:start + len(_B)]) != _B or bytes(p[end - len(_E):end]) != _E:
+        raise EntityEditError(f"{name!r}: its record has no override link where expected")
+    return start, end
 
 
 def _picker_path(picker: bytes) -> str:

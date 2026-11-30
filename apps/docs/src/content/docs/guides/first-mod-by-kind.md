@@ -1469,23 +1469,6 @@ travel       = 1.5      # metres forward, fast at first, easing out
 travel_until = 0.35     # seconds; default 55% of the clip
 ```
 
-A `template` that starts with `Characters\\` names a clip of another rig (an
-enemy, a summon). The clip is cooked on that rig's bones, written next to the
-template, and is not fitted to the hero's body. `"anim:<name>"` names it in
-`frame.edits` too (an `animatic_clip` step takes the clip's own length).
-
-`[content.frame.materials.<name>]` writes a material of the hero's own: a copy
-of a shipped `template` material with your `albedo`, `mra` and/or `normal`
-maps. The template's other maps stay. `"mat:<name>"` names it in
-`frame.edits`, so a summon's mesh can wear it without touching the shipped
-enemy:
-
-```toml
-[content.frame.materials.BigWolf]
-template = "Characters\\Enemies\\Wolves\\Textures\\M_WolfAlpha.mat.ot"
-albedo   = "art/big_wolf.png"
-```
-
 - `stun` (seconds), `knockback` and `stagger` are fields of the hit's damage
   record; `status` puts `Rooted`, `Weak`, `Vulnerable`, `Bleed`, `Chilled` or
   `Ignite` on whoever it hits (a copy of a shipped debuff, on only while the
@@ -1536,6 +1519,25 @@ albedo   = "art/big_wolf.png"
   about 140–180 per basic attack, 250–900 with a power, around 150 per special
   hit (finishers 600–900), and 800–4000 per ultimate hit, with ultimates on a
   60–90 second cooldown.
+
+A `template` that starts with `Characters\\` names a clip of another rig (an
+enemy, a summon). The clip is cooked on that rig's bones, written next to the
+template, and is not fitted to the hero's body, so only that rig plays it:
+`"anim:<name>"` names it in `frame.edits` (an `animatic_clip` step takes the
+clip's own length), and a slot or button of the hero refuses it. Names in
+`frame.animations` and `frame.materials` are letters, digits and `_`.
+
+`[content.frame.materials.<name>]` writes a material of the hero's own: a copy
+of a shipped `template` material with your `albedo`, `mra` and/or `normal`
+maps. The template's other maps stay. `"mat:<name>"` names it in
+`frame.edits`, so a summon's mesh can wear it without touching the shipped
+enemy:
+
+```toml
+[content.frame.materials.BigWolf]
+template = "Characters\\Enemies\\Wolves\\Textures\\M_WolfAlpha.mat.ot"
+albedo   = "art/big_wolf.png"
+```
 
 Every file of a hero written from scratch is checked while it is built: each
 link must reach a part the hero inherits (through Hero_Common's alias) or one

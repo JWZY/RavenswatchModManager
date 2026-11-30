@@ -530,8 +530,7 @@ def test_clone_as_new_clears_override():
     assert wm is not None
     res = AE.apply(
         {"Wolves_Model": wm},
-        [{"clone": ["Character Mesh"], "as_new": True,
-          "rename": {"Character Mesh": "Alt Character Mesh"}}],
+        [{"clone": {"Character Mesh": "Alt Character Mesh"}, "as_new": True}],
         main="Wolves_Model",
         seed="test:as_new",
     )

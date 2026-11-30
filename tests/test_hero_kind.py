@@ -1457,6 +1457,20 @@ def test_a_scratch_heros_own_materials_and_cross_rig_clips(tmp_path):
             "material": "Characters\\Heroes\\Kintaro\\Textures\\M_Kintaro.mat.ot",
             "edits": [{"set": "Character Mesh Material Value.value", "value": "mat:Nope"}]}}),
             mod / "a2")
+    # another rig's clip never plays on the hero's own slots
+    with pytest.raises(ContentError, match="another rig's bones"):
+        heros.emit("m", ContentDef(kind="hero", id="Solo", fields={"frame": {
+            "rig": "Hero_Kintaro", "mesh": "Characters\\Heroes\\Kintaro\\Kintaro_GEO.fbx",
+            "material": "Characters\\Heroes\\Kintaro\\Textures\\M_Kintaro.mat.ot",
+            "animations": {"Leap": {"source": "art/leap.glb", "template": tpl}},
+            "slots": {"Default Idle Anim": {"clip": "anim:Leap"}}}}), mod / "a3")
+    # a name goes into a file name: nothing that could leave the mod's folder
+    with pytest.raises(ContentError, match="letters, digits and _"):
+        heros.emit("m", ContentDef(kind="hero", id="Solo", fields={"frame": {
+            "rig": "Hero_Kintaro", "mesh": "Characters\\Heroes\\Kintaro\\Kintaro_GEO.fbx",
+            "material": "Characters\\Heroes\\Kintaro\\Textures\\M_Kintaro.mat.ot",
+            "materials": {"x/../../pwn": {"template": wolf_mat, "albedo": "art/big.png"}}}}),
+            mod / "a4")
 
 
 @needs_corpus
