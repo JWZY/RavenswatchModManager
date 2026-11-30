@@ -38,6 +38,9 @@ CHARACTER = "EntitySettings/Character_Common/Character_Common" + ENTITY
 TEXT = "Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen"
 PREFIXES = (CARMILLA, "EntitySettings/Heroes/Hero_Common/",
             "EntitySettings/Character_Common/")
+# Optional native UI roots for BR-READY-01; parents are collected transitively.
+ABILITY_UI = tuple("EntitySettings/GameUis/Common_Ui/" + name + ENTITY for name in (
+    "Life_Bar_Common", "Life_Bar_Hero_Common", "Life_Bar_Hero_Carmilla"))
 FOCUS = {
     "seductive_provocation": ("dash taunt", "dash", "seduc"),
     "blood_reserve": ("blood", "basic attack speed"),
@@ -155,11 +158,14 @@ def _json(data) -> str:
     return json.dumps(finite(data), indent=2, ensure_ascii=True, allow_nan=False) + "\n"
 
 
-def collect(source: Source, app_settings: Path | None = None) -> tuple[dict, dict[str, bytes]]:
+def collect(source: Source, app_settings: Path | None = None, *,
+            ability_ui: bool = False) -> tuple[dict, dict[str, bytes]]:
     first = source.read(MAIN)
     if first is None:
         raise ValueError("Carmilla's main entity is missing from this source. No ZIP was created.")
     selected = {MAIN, COMMON, CHARACTER, TEXT, TEXT + ".LangEN"}
+    if ability_ui:
+        selected.update(ABILITY_UI)
     for prefix in PREFIXES:
         selected.update(corpus.rels(prefix, ".gen"))
     # A mirror's rels() walks directories, not filename-prefix globs.
@@ -248,6 +254,7 @@ def collect(source: Source, app_settings: Path | None = None) -> tuple[dict, dic
         "notice": ("Research bundle, not a mod. "
                    "Individual layers are not an effective merged graph."),
         "source_mode": source.mode,
+        "ability_ui_requested": ability_ui,
         "files": inventory, "missing": sorted(set(missing)), "warnings": warnings,
         "external_scopes_not_collected": sorted(external_scopes),
         "candidate_components_not_verified_bindings": focus,
@@ -302,10 +309,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--app-settings", type=Path,
                         help="ApplicationSettings.ot for an extracted corpus; backup preferred")
     parser.add_argument("--output", type=Path, required=True, help="new research ZIP outside game")
+    parser.add_argument("--ability-ui", action="store_true",
+                        help="include native life-bar listeners for TRAIT readiness research")
     args = parser.parse_args(argv)
     try:
         source = select_source(args.game_dir, args.corpus)
-        report, assets = collect(source, args.app_settings)
+        report, assets = collect(source, args.app_settings, ability_ui=args.ability_ui)
         write_bundle(args.output, source, report, assets)
     except (OSError, ValueError) as exc:
         print(f"Carmilla inspection: {exc}", file=sys.stderr)

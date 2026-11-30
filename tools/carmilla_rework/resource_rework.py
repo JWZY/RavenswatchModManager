@@ -156,6 +156,12 @@ def patch_reserve(base: EntityFile, update: EntityFile) -> set[int]:
         link_to(base, "Blood Max Operation Value"), 0x0FD2C965, P.Num.int(100)), w.ci)
         + P.num_bytes(read_num(link_to(base, "Blood Current Store"), 0x0FD2C965,
                               P.Num.int(0)), w.ci) + struct.pack("<I", 5))
+    # UNFINISHED BR-READY-01 (author requested 2026-11-30): add a grounded native
+    # transformation-cooldown predicate HERE, before cd starts either the timer
+    # or reset sender. The current three tests still allow a wasted ready-TRAIT
+    # proc. No verified getter/condition is available in this partial corpus.
+    # Do not substitute R.ability.ready(), an input lock, or a guessed timer.
+    # See TRAIT_READINESS_HANDOFF.md for required evidence and acceptance cases.
     tests = [full, state_test(w, link_to(base, "State Trait Ability Active"), False),
              state_test(w, cd, False)]
     tester = w._add("oCEntityCpntTesterSettings", RESERVE_TEST, {

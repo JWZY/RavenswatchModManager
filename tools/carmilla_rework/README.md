@@ -1,5 +1,13 @@
 # Next-release candidate: 0.4.12
 
+> **UNFINISHED / APPROVED — BR-READY-01 (30 November):** Blood Reserve must only
+> consume its proc when transformation TRAIT is on cooldown. The current ZIP
+> still spends the proc while TRAIT is already ready. The author deferred this
+> implementation until native game data is available. Start with the
+> [TRAIT readiness handoff](TRAIT_READINESS_HANDOFF.md) for the exact edit point,
+> evidence needed, read-only `--ability-ui` exporter and acceptance cases.
+> No gameplay or package change was made for this handoff.
+
 Build from the hash-pinned revised 0.4.11 ZIP. No game installation or save files
 are changed; authoring scripts are never included in the mod.
 

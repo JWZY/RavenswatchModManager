@@ -147,6 +147,7 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
         "blood_reserve_full_normal_form_trait_reset": True,
         "blood_reserve_internal_cooldown_seconds": list(resources.RESET_SECONDS),
         "blood_reserve_life_tap_timer_preserved": True,
+        # UNFINISHED BR-READY-01: keep true until the native guard is implemented.
         "blood_reserve_already_ready_trait_consumes_proc": True,
         "puncture_kill_blood": list(resources.KILL_BLOOD),
         "puncture_bleed_requirement": False,

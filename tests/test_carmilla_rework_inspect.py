@@ -90,6 +90,31 @@ def test_update_layers_and_override_identity_are_preserved_separately(source):
     assert "Hero_Carmilla" in override["path"]
 
 
+def test_optional_readiness_export_collects_native_ui_without_mutating_source(source):
+    for rel in inspect_mod.ABILITY_UI:
+        path = source.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(entity(label="Native ability UI research fixture"))
+    before = snapshot(source.root)
+    default, default_assets = inspect_mod.collect(source)
+    assert default["ability_ui_requested"] is False
+    assert not any("corpus/" + rel in default_assets for rel in inspect_mod.ABILITY_UI)
+    report, assets = inspect_mod.collect(source, ability_ui=True)
+    assert report["ability_ui_requested"] is True
+    for rel in inspect_mod.ABILITY_UI:
+        assert assets["corpus/" + rel] == (source.root / rel).read_bytes()
+        assert rel in report["entities"]
+        assert rel not in report["missing"]
+    assert snapshot(source.root) == before
+
+
+def test_readiness_export_reports_missing_native_ui(source):
+    report, assets = inspect_mod.collect(source, ability_ui=True)
+    assert report["status"] == "needs_more_data"
+    assert set(inspect_mod.ABILITY_UI) <= set(report["missing"])
+    assert not any("corpus/" + rel in assets for rel in inspect_mod.ABILITY_UI)
+
+
 def test_carmilla_definitions_are_discovered_from_an_extracted_directory(source):
     rel = "Definitions/Heroes/Carmilla_Update6.herodef.ot.DtHeroDefinition.gen"
     path = source.root / rel
