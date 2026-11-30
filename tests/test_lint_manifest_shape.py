@@ -62,6 +62,76 @@ donor = "Ui/B.png.Texture.dxt"
     assert errs == 0, _out(capsys)
 
 
+def test_legacy_clone_lists_warn_in_manifest_edits(tmp_path, capsys):
+    errs = _lint(tmp_path, """
+experimental = true
+
+[[content]]
+kind = "hero"
+id = "Clone"
+abilities = [{ clone = ["A"], rename = { A = "B" } }, { clone = ["C"] },
+             { clone = { D = "E" } }, { clone = "Group", as = "New Group" }]
+
+[[content]]
+kind = "hero"
+id = "Scratch"
+[content.frame]
+edits = [{ clone = ["A"] }]
+[content.frame.entities.Pet]
+from = "Source"
+edits = [{ clone = ["A"] }]
+
+[[content]]
+kind = "entity"
+id = "Entity"
+entity = "Path"
+steps = [{ clone = ["A"] }]
+""")
+    out = _out(capsys)
+    assert errs == 0, out
+    assert out.count("list-form clone is deprecated") == 4
+    assert "abilities: list-form clone is deprecated (2 found)" in out
+    for path in ("frame.edits", "frame.entities.Pet.edits", "steps"):
+        assert f"{path}: list-form clone is deprecated (1 found)" in out
+    assert 'use clone = { "Source Part" = "New Part" }' in out
+
+
+def test_lint_suggests_numbered_runs_for_consecutive_edits(tmp_path, capsys):
+    errs = _lint(tmp_path, """
+experimental = true
+[[content]]
+kind = "hero"
+id = "Numbered"
+abilities = [
+  { set = "Hit 4.value_17", value = 20 },
+  { set = "Hit 5.value_17", value = 24 },
+  { set = "Hit 6.value_17", value = 23 },
+  { set = "Hit 7.value_17", value = 24, entity = "Other" },
+  { set = "Hit 9.value_17", value = 23 },
+  { set = "Bolt 01.value_17", value = 21 },
+  { set = "Bolt 02.value_17", value = 21 },
+  { set = "Bolt 03.value_17", value = 21 },
+  { each = [1, 2], set = "Orb {n}.value_17", values = [14, 15] },
+]
+""")
+    out = _out(capsys)
+    assert errs == 0, out
+    assert out.count("can use each") == 1, out
+    assert "edits 1–3 can use each = [4, 6] with 'Hit {n}.value_17'" in out
+
+
+def test_lint_reports_invalid_numbered_runs(tmp_path, capsys):
+    errs = _lint(tmp_path, """
+[[content]]
+kind = "entity"
+id = "Numbered"
+entity = "Path"
+steps = [{ each = [1, 3], set = "Hit {n}.value", values = [5] }]
+""")
+    assert errs == 1
+    assert "ability step 1: use either value or values with 3 entries" in _out(capsys)
+
+
 @pytest.mark.parametrize("body, needle", [
     ('[[patch]]\nkind = "stat"\nname = "Bleed_Duration_Value"\nvaleu = 10\n',
      "unknown key 'valeu' (did you mean 'value'?)"),

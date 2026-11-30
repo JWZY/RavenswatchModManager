@@ -1,7 +1,11 @@
 # Native window controls
 
 Before: `main` at `aa56a9568bf6e8c4a39b3c096d33fc1d6bd8382c`.
-After: `codex/416-window-controls`, with native main-window decorations enabled.
+After: `1e73016def74cf11f712429942a2c400a4ff0eef`, with native main-window decorations enabled.
+
+The branch subsequently incorporated `main` at `60b2cb75`. Its desktop changes
+adjust compact-density scroll clearance and the mod-detail sticky navigation;
+the captured cozy-density Library and Settings states retain the same layout.
 
 ## Captures
 
