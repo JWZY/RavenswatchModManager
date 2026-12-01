@@ -16,7 +16,6 @@ PUNCTURE = "Skill Dash Blood"
 PUNCTURE_AMOUNT = "Puncture Blood Per Kill"
 PUNCTURE_LISTENER = "Puncture Kill Listener"
 PUNCTURE_EVENT = "Event Puncture Kill Blood"
-PUNCTURE_ROUTE = "State Puncture Blood Gain Routing"
 RESERVE = "Blood Reserve Trait Refresh"
 RESERVE_CD = "State Blood Reserve Refresh Cooldown"
 RESERVE_TIMER = "Blood Reserve Refresh Cooldown Timer"
@@ -48,7 +47,7 @@ def replace_body(e: EntityFile, name: str, body: bytes) -> None:
 
 def prepend_value(e: EntityFile, w: TalentWriter, name: str,
                   condition: P.Link, value: P.Link) -> None:
-    """A scoped first branch; the event clears its routing flag synchronously."""
+    """A first branch keyed to the native one-frame gain event."""
     c = e.component(name)
     f = field(e, name, "entries")
     body = bytearray(c.body)
@@ -104,19 +103,26 @@ def patch_puncture(base: EntityFile, orb: EntityFile) -> dict[str, set[int]]:
             "Expected the old Puncture explosion override")
     base.set_override("Ignite Explosion Damage", bytes(16), "")
     w = PackageWriter(base, SEED, PUNCTURE)
-    amount = w.rarity(PUNCTURE_AMOUNT, link_to(base, "Skill Controller Dash Blood"),
-                      dict(zip(RARITIES, KILL_BLOOD, strict=True)))
-    route = w.state(PUNCTURE_ROUTE, flags=0x1, mode=0)
-    clear = w.state("Event Puncture Blood Routing End", deactivates=[route], mode=0)
-    gain = w.state(PUNCTURE_EVENT, activates=[route, link_to(base, "Event Blood Gain"), clear],
-                   mode=0)
+    # BLOOD reads the integer output (0x0FD2C965). TalentWriter.rarity writes
+    # FLOAT selectors (mode 0): using one here left every tier at zero in game.
+    # Clone Carmilla's native integer rarity selector, including mode 1 and
+    # its tier accessors, then change only the four integer amounts.
+    native = "Skill Dash Blood Value Selector"
+    require(all("int " in row.text for row in field(base, native, "entries").items),
+            "Expected a native integer BLOOD selector")
+    base.clone([native], rename={native: PUNCTURE_AMOUNT}, seed=SEED + ":kill-blood-int")
+    for i, value in enumerate(reversed(KILL_BLOOD)):
+        base.set_value(PUNCTURE_AMOUNT, f"entries[{i}][1]", value)
+    amount = link_to(base, PUNCTURE_AMOUNT)
+    # Match native attack/Life Tap routing: the one-frame event itself is the
+    # source flag. No separate persistent flag or same-activation clear race.
+    gain = w.state(PUNCTURE_EVENT, activates=[link_to(base, "Event Blood Gain")], mode=0)
     # Self-dispatcher only. No world/nearby-death listener and no BLEED filter.
     w._add("oCEntityCpntNamedEventListenerSettings", PUNCTURE_LISTENER, {
         "event": "ENEMY_KILLED", "on_event": gain, "while_state?": P.Link(),
         "flag_190": 0, "mode_191": 0}, flags=0x1, mode=0)
     base.add_ref(PUNCTURE, "while_active", PUNCTURE_LISTENER)
-    base.add_ref(PUNCTURE, "on_exit?", "Event Puncture Blood Routing End")
-    prepend_value(base, w, "Blood Gain Selector", route, amount)
+    prepend_value(base, w, "Blood Gain Selector", gain, amount)
     card_number(base, "Skill String Desc Dash Blood", PUNCTURE_AMOUNT)
     changed = disabled_base | {base.component(n).index - 1 for n in (
         PUNCTURE, "Blood Gain Selector", "Skill String Desc Dash Blood", "Ignite Explosion Damage")}

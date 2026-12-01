@@ -224,11 +224,11 @@ def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tm
             before = parse_text_bytes(raw[name], Path(name)).entries
             after = parse_text_bytes(z.read(name), Path(name)).entries
             assert {i for i, (x, y) in enumerate(zip(before, after, strict=True)) if x != y} == (
-                {18, 20, 28, 38, 40, 78} if boiling else {18, 28, 38, 40, 78}
+                {18, 20, 28, 38, 40} if boiling else {18, 28, 38, 40}
             )
             assert "normal form" in after[18] and "seconds" in after[18]
             assert after[28] == "• Each kill grants Carmilla &{0}~ #BLOOD@"
-            assert "shortcut" in after[78]
+            assert after[78] == before[78]  # vanilla Mass Punishment, in each language
             assert after[40] == before[40].replace("within 3 seconds", "within 6 seconds")
         notes = z.read(fix.PREFIX + "PATCH-NOTES.md").decode()
         assert "within **6 seconds**" in notes
@@ -274,12 +274,11 @@ def test_puncture_routes_each_kill_through_native_gain(raw, patched):
     owned = P.decode(e.component(R.PUNCTURE))
     assert owned["while_active"] == [link_to(e, R.PUNCTURE_LISTENER)]
     pulse = P.decode(e.component(R.PUNCTURE_EVENT))
-    end = "Event Puncture Blood Routing End"
     assert pulse["mode"] == 0  # matches native repeatable gain event
-    assert pulse["activates"] == [link_to(e, R.PUNCTURE_ROUTE),
-                                  link_to(e, "Event Blood Gain"), link_to(e, end)]
-    assert P.decode(e.component(end))["deactivates?"] == [link_to(e, R.PUNCTURE_ROUTE)]
-    assert owned["on_exit?"] == [link_to(e, end)]
+    assert pulse["activates"] == [link_to(e, "Event Blood Gain")]
+    assert e.component(R.PUNCTURE_EVENT).is_event
+    assert owned["on_exit?"] == []
+    assert not any(c.name == "State Puncture Blood Gain Routing" for c in e.graph().components)
     entries = P.decode(e.component("Blood Gain Selector"))["entries"]
     previous = P.decode(old.component("Blood Gain Selector"))["entries"]
     assert struct.unpack_from("<I", entries)[0] == struct.unpack_from("<I", previous)[0] + 1
@@ -288,9 +287,19 @@ def test_puncture_routes_each_kill_through_native_gain(raw, patched):
     pos += len(P.num_bytes(cond, e._class_index))
     amount = P._num(entries, pos)
     pos += len(P.num_bytes(amount, e._class_index)) + 4
-    assert cond.source == link_to(e, R.PUNCTURE_ROUTE) and cond.key == 0x0FD2832A
+    assert cond.source == link_to(e, R.PUNCTURE_EVENT) and cond.key == 0x0FD2832A
     assert amount.source == link_to(e, R.PUNCTURE_AMOUNT) and amount.key == 0x0FD2C965
     assert entries[pos:] == previous[4:]  # every ordinary gain branch preserved
+    # Regression: a float rarity selector read through the integer accessor
+    # was structurally valid but granted no BLOOD in the author's live test.
+    selector = e.component(R.PUNCTURE_AMOUNT)
+    assert struct.unpack_from("<I", selector.body, 7)[0] == 1
+    tiers = tier_values(assets[fix.BASE], R.PUNCTURE_AMOUNT)
+    assert all(tiers[t][2] == P.INT for t in R.RARITIES)
+    card = e.component("Skill String Desc Dash Blood")
+    slot = fix.field(e, card.name, "obj_4")
+    card_value = P._num(card.body, slot.offset + 12)
+    assert card_value.type == P.INT and card_value.key == 0x0FD2C965
     # Native gain storage, maximum clamp, BLOOD UI event and health logic remain.
     for name in ("Event Blood Gain", "Blood Gain Operation Store", "Blood Current Store",
                  "Blood Gain Multiplier Selector", "Blood Current Selector", "Blood Max Operation"):

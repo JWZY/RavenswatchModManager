@@ -215,6 +215,11 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
         # UNFINISHED BR-READY-01: keep true until the native guard is implemented.
         "blood_reserve_already_ready_trait_consumes_proc": True,
         "puncture_kill_blood": list(resources.KILL_BLOOD),
+        "puncture_integer_gain_selector": True,
+        "puncture_native_event_routing": True,
+        "puncture_repair_live_playtest": False,
+        "life_tap_power_continuity": "failed_author_playtest_unfixed",
+        "life_tap_native_activation_reference_missing": True,
         "puncture_bleed_requirement": False,
         "puncture_death_explosions_disabled": True,
         "puncture_stock_death_fx": False,
@@ -259,8 +264,6 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
         40: "After #SPECIAL@, the next #DASH@ within "
             f"{ONSLAUGHT_WINDOW_SECONDS:g} seconds makes {{0}} rush forward, "
             "dealing &{1}%~ of #SPECIAL@'s base bite damage.",
-        78: "• Add a fourth #ATTACK@ to #ULTIMATE@ combo, dealing &{0}%~ area damage\n"
-            "• #Cruel Strike@ retains its combo shortcut but does not increase this damage",
     }
     if boiling:
         texts[20] = (
@@ -287,7 +290,14 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     notes_key = PREFIX + "PATCH-NOTES.md"
     notes = (f"# Carmilla Rework {VERSION}\n\n" + changes_from_base_game(boiling=boiling)
              + "\n## Implementation status · 30 November 2026\n\n"
-             "Package-checked; the 0.4.12 changes have not yet been tested in game. "
+             "The author tested the previous 0.4.12 build: Puncture granted no BLOOD "
+             "at any rarity, and Life Tap still interrupted POWER. Other changes were "
+             "reported to look good, without a separate per-case test log. "
+             "This repair changes Puncture to native integer BLOOD values and "
+             "one-frame event routing; it needs another in-game test. "
+             "Life Tap’s POWER interruption remains UNFIXED pending native activation "
+             "data from Kintaro or the Mad Hat item. "
+             "Mass Punishment’s in-game description is restored to vanilla. "
              "Puncture replaces death explosions; Blood Reserve replaces capacity. "
              "Life Tap’s separate timer remains unchanged. Reserve’s internal cooldown "
              "starts on a full-BLOOD normal-form proc, even if TRAIT was already ready. "
@@ -301,7 +311,7 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     inherited = json.loads(original[vk])
     inherited.update(validation)
     inherited.update({
-        "version": VERSION, "revision": "2026-11-30-claw-finisher-25pct",
+        "version": VERSION, "revision": "2026-11-30-puncture-integer-repair",
         "source_zip_sha256": SOURCE_SHA256, "revision_live_playtest": False,
         "changed_tooltip_entries": sorted(texts), "restored_language_banks": len(banks),
     })

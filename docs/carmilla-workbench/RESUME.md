@@ -1,5 +1,17 @@
 # Resume the Carmilla rework study
 
+## Latest state — 30 November 2026
+
+Start with [0.4.12](releases/0.4.12.md). The author tested the finisher release:
+Puncture granted zero BLOOD at every rarity; Life Tap still interrupted POWER.
+Other changes were reported to look good. A separate local Puncture repair
+candidate fixes integer gain wiring and restores vanilla Mass Punishment text;
+45 package checks pass, live retest pending. Life Tap is explicitly UNFIXED in
+[LT-POWER-01](../../tools/carmilla_rework/LIFE_TAP_POWER_HANDOFF.md), pending
+native activation references. Blood Reserve's ready-TRAIT guard is also unfinished.
+All 26 current talent descriptions are in the [description review](releases/0.4.12-in-game-descriptions.md).
+The older baseline sections below are historical, not current implementation status.
+
 ## Current baseline and scope
 
 Read [context.md](context.md), [build-baseline.md](build-baseline.md) and

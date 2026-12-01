@@ -1,5 +1,23 @@
 # Next-release candidate: 0.4.12
 
+## Latest playtest repair — 30 November 2026
+
+The author reported **zero Puncture BLOOD at every rarity** and **Life Tap still
+interrupting POWER** in the finisher release. Other changes were reported to
+look good; this is not a detailed test result for every edge case.
+
+Puncture now clones Carmilla's native integer rarity selector, with 7/10/13/16
+integer values, and routes gain through its one-frame kill event. The old float
+selector / integer reader mismatch and manually cleared routing flag are gone.
+The repair is package-checked and needs a live retest. Mass Punishment's in-game
+description is restored to the source's vanilla wording in all 13 languages.
+
+**Life Tap remains UNFIXED:** see [LT-POWER-01](LIFE_TAP_POWER_HANDOFF.md).
+Native Kintaro / Mad Hat item activation data is needed to resolve controller
+interruption without guessing undocumented switches or breaking TRAIT's UI.
+The repair ZIP is separate from the published finisher package until this work
+is complete; keep version 0.4.12.
+
 > **UNFINISHED / APPROVED — BR-READY-01 (30 November):** Blood Reserve must only
 > consume its proc when transformation TRAIT is on cooldown. The current ZIP
 > still spends the proc while TRAIT is already ready. The author deferred this
@@ -28,8 +46,8 @@ The default package now includes:
   changes; damage, reset/consumption, effects and UI wiring are preserved.
 - **Puncture:** Each kill grants **7/10/13/16 BLOOD**. Replaces the BLEED death
   explosions; no BLEED condition. Uses a self-only ENEMY_KILLED listener while
-  owned, a temporary routing flag, and the native capped BLOOD gain sequence.
-  The route is explicitly cleared after each event. Six explosion-marker
+  owned, its native one-frame event, and the capped BLOOD gain sequence.
+  The gain values use a native integer rarity selector. Six explosion-marker
   applications are disabled; their BLEED effects are unchanged. The old generic
   Ignite explosion-damage override is detached.
 - **Blood Reserve:** Full BLOOD in normal form refreshes TRAIT, once every
@@ -47,12 +65,13 @@ The default package now includes:
 Boiling Blood regeneration. It remains **excluded from the default ZIP**.
 Seductive Provocation and all other 0.4.11 behavior remain unchanged.
 
-All five talent descriptions update across 13 language banks using the existing
+Four talent descriptions update across 13 language banks using the existing
 English fallback. No new Lua, SDK changes, engine addresses or runtime scripts.
+Mass Punishment retains its original translated description.
 
 Validation uses `CARMILLA_0411_ZIP=/path/to/revised.zip PYTHONPATH=src python -m
 pytest tests/test_carmilla_0412_revision.py`. **45 focused cases passed**, covering
-serialized conditions and curves, ownership/lifecycle, routing teardown, native
+serialized conditions and curves, ownership/lifecycle, integer gain routing, native
 BLOOD clamp preservation, removed explosions, separate Life Tap cooldown data,
 exact existing-object/member diffs, binary round-trips, tooltips, reproducible
 archives and input/output protection. RSMM lint: **0 errors, 1 inherited warning**
