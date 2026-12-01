@@ -1,5 +1,9 @@
 # Native hook evidence — 30 November 2026
 
+> Scope update, 1 December: keep regeneration replenishment only. The paid-Life-Tap
+> trigger is removed and the BLEED secondary effect is deferred. The research
+> below is retained for provenance; it is not authorization to resume BLEED work.
+
 Read-only investigation of the author-supplied Ravenswatch-mb folder. No game,
 loader, cooked assets or saves in that folder were modified. The research
 exports/disassembly are local scratch files under /tmp/carmilla-native, not
@@ -62,11 +66,11 @@ REGENERATION absent, and a one-second retry lock absent. The proc applies the
 unchanged rarity-scaled native modifier/FX and starts the lock. Thus continued
 sacrifice replenishes regeneration after expiry; it does not stack each frame
 or overwrite another active source. This is replenishment on expiry, not a
-continuous extension of an already-active buff. Paid Life Tap also invokes the
-owned native proc; refused presses never do. Native stacking of that separate,
-10-second-cooldown trigger still needs testing with overlapping item regen.
+continuous extension of an already-active buff. The initial candidate also
+invoked this proc from paid Life Tap; that trigger was removed on 1 December
+as out of scope. The current build leaves Life Tap payment events unchanged.
 
-## BB-HIT-02: 20% BLEED remains unfinished
+## Deferred research: BB-HIT-02 / 20% BLEED (out of current scope)
 
 The executable does contain stat `Apply bleed on all attack` (`0x174b6ad8`).
 Static code at `0x1403bebc0` multiplies it by the processed hit amount and builds
@@ -82,7 +86,7 @@ exclusions from the label 'all attack'. Trace the final caller/recipient route
 or instrument a safe native test before enabling this stat. Per-ability
 fallback also needs the missing spawned entities and an actual-hit reader.
 
-Acceptance: owned talent + any active REGENERATION; 100 qualifying hit damage
+If explicitly resumed, the prior acceptance target was: owned talent + any active REGENERATION; 100 qualifying hit damage
 adds 20 TOTAL BLEED over 5 seconds; all direct ability/spawned paths; zero
 self/status/prop procs; no recursive ticks; normal Blood Rage/Razor Claws
 independent; correct credit and co-op authority. An all-source regen timer is

@@ -3,7 +3,7 @@
 The author-supplied Ravenswatch-mb folder enabled the native POWER interruption
 guard and Boiling Blood regeneration replenishment. Start with the
 [current candidate/status](../../docs/carmilla-workbench/releases/0.4.12.md) and
-[native evidence](NATIVE_HOOK_EVIDENCE.md). **43 focused tests passed**, lint
+[native evidence](NATIVE_HOOK_EVIDENCE.md). **22 focused tests passed**, lint
 0 errors / 1 inherited material warning. No new in-game test is claimed.
 
 Build a separate ZIP (never writes to the game or saves):
@@ -15,21 +15,19 @@ PYTHONPATH=src python -m tools.carmilla_rework.revise_0412 \
 
 The revised 0.4.11 source remains hash-pinned. Native references were verified
 from the supplied corpus and recorded in source; the game is not required to
-rebuild. `--boiling` is retained for old commands; the successful-Life-Tap
-regeneration trigger is now enabled by default. The programmatic `boiling=False`
-switch omits that paid trigger for comparison, not the expiry-replenishment
-repair. Python authoring tools are never included in the mod.
+rebuild. Life Tap does not trigger Boiling Blood; its former hook and `--boiling`
+flag are removed. Boiling now changes only regeneration replenishment. Python authoring tools are never included in the mod.
 
-Current candidate: `carmilla-rework-0.4.12-native-hooks.zip`, local only. Prior
+Current candidate: `carmilla-rework-0.4.12-regen-only.zip`, local only. Prior
 capacity and public finisher archives remain preserved. Reserve is capacity +
 matching generation, with integer fractional carry; BR-READY-01 is superseded.
 Puncture's integer/event repair, six-second Onslaught, 25% claw finisher increase,
 vanilla Cruel/MP cards and MP-only bonus exclusion are retained.
 
-Open: [Boiling's 20% BLEED](BOILING_BLOOD_HANDOFF.md); live
-[Life Tap / POWER retest and other actions](LIFE_TAP_POWER_HANDOFF.md); Puncture,
-Reserve and regeneration playtests. Do not claim the full Boiling request or
-all-action Life Tap continuity is complete.
+Open: live [Life Tap / POWER retest and other actions](LIFE_TAP_POWER_HANDOFF.md),
+Puncture, Reserve and regeneration playtests. [Boiling scope](BOILING_BLOOD_HANDOFF.md)
+is refresh only; its BLEED effect is deferred, not release work. No new playtest
+is claimed. Updated 1 December 2026.
 
 ---
 

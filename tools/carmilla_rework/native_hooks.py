@@ -1,7 +1,7 @@
 """Native-data repairs grounded in the supplied Ravenswatch-mb corpus.
 
 No executable addresses or game writes. See NATIVE_HOOK_EVIDENCE.md for the
-source hashes, native reference patterns and remaining BLEED limitation.
+source hashes, native reference patterns and deferred BLEED research.
 """
 
 import struct

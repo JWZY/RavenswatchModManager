@@ -35,9 +35,9 @@ def raw(source):
     return fix.read_source(source)[1]
 
 
-@pytest.fixture(scope="module", params=[False, True], ids=["without-paid-tap", "default"])
-def patched(raw, request):
-    return request.param, *fix.patch_entities(raw, boiling=request.param)
+@pytest.fixture(scope="module")
+def patched(raw):
+    return fix.patch_entities(raw)
 
 
 def gate_tests(e, name):
@@ -66,7 +66,7 @@ def evaluate_state_tests(tests, states):
     (True, False, True), (True, True, False),
 ])
 def test_serialized_cruel_predicate(patched, cruel, mp, expected):
-    _, assets, _ = patched
+    assets, _ = patched
     e = EntityFile(assets[fix.BASE])
     gate, tests = gate_tests(e, fix.MP_GATE)
     assert e.component(fix.MP_GATE).flags == 0x101
@@ -82,7 +82,7 @@ def test_serialized_cruel_predicate(patched, cruel, mp, expected):
 
 
 def test_only_allowlisted_existing_objects_change(raw, patched):
-    boiling, assets, report = patched
+    assets, report = patched
     for key in (fix.BASE, fix.UPDATE, fix.ORB):
         before, after = EntityFile(raw[key]), EntityFile(assets[key])
         allowed = set()
@@ -102,8 +102,6 @@ def test_only_allowlisted_existing_objects_change(raw, patched):
             allowed |= {i for i in before.subtree({store}) if multiplier in before.objects[i]}
         if key != fix.UPDATE:
             allowed |= explosion_markers(before)
-        if boiling and key != fix.ORB:
-            allowed.add(before.component(fix.LIFE_TAP_PAID).index - 1)
         assert fix.changed_existing(before, after) == allowed
         assert EntityFile(assets[key]).to_bytes() == assets[key]
         assert report["entity_check"][key] == []
@@ -116,7 +114,7 @@ def test_only_allowlisted_existing_objects_change(raw, patched):
 
 
 def test_onslaught_extends_only_armed_duration(raw, patched):
-    _, assets, report = patched
+    assets, report = patched
     before, after = EntityFile(raw[fix.BASE]), EntityFile(assets[fix.BASE])
     old = P.decode(before.component(fix.ONSLAUGHT_TIMER))
     new = P.decode(after.component(fix.ONSLAUGHT_TIMER))
@@ -132,7 +130,7 @@ def test_onslaught_extends_only_armed_duration(raw, patched):
 
 
 def test_finisher_buff_preserves_regular_hits_and_ultimate_routing(raw, patched):
-    _, assets, report = patched
+    assets, report = patched
     before, after = EntityFile(raw[fix.BASE]), EntityFile(assets[fix.BASE])
     def number(e, name):
         return P.decode(e.component(name))["value"].number()
@@ -163,28 +161,16 @@ def test_finisher_buff_preserves_regular_hits_and_ultimate_routing(raw, patched)
         "hits": 5, "level_1_base_damage": 54, "blood": 13, "stagger": 18}
 
 
-@pytest.mark.parametrize("owned,already_procced,expected", [
-    (False, False, False), (False, True, False),
-    (True, False, True), (True, True, False),
-])
-def test_boiling_is_owned_one_shot_after_payment(raw, owned, already_procced, expected):
-    assets, _ = fix.patch_entities(raw, boiling=True)
-    base = EntityFile(assets[fix.BASE])
-    gate, tests = gate_tests(base, fix.BOILING_GATE)
-    assert base.component(fix.BOILING_GATE).flags == 0x10001
-    assert gate["on_true"] == link_to(base, fix.BOILING_PROC)
-    assert evaluate_state_tests(tests, {
-        base.component(fix.BOILING_OWNED).guid: owned,
-        base.component(fix.BOILING_PROC).guid: already_procced,
-    }) is expected
+def test_life_tap_does_not_trigger_boiling(raw, patched):
+    assets, report = patched
+    assert report["boiling_blood_paid_life_tap_added"] is False
     for key in (fix.BASE, fix.UPDATE):
         old, new = EntityFile(raw[key]), EntityFile(assets[key])
-        before = P.decode(old.component(fix.LIFE_TAP_PAID))
-        after = P.decode(new.component(fix.LIFE_TAP_PAID))
-        assert after.pop("activates") == [*before.pop("activates"), link_to(base, fix.BOILING_GATE)]
-        assert before == after
-    # Every native cost, cooldown, eligibility, input and regeneration component
-    # is covered by the exhaustive object allowlist test above.
+        for i in old.subtree({old.component(fix.LIFE_TAP_PAID).index - 1}):
+            assert old.objects[i] == new.objects[i]
+        assert "Boiling Blood From Paid Life Tap" not in {
+            c.name for c in new.graph().components}
+    assert assets[fix.UPDATE] == raw[fix.UPDATE]
 
 
 def test_bad_source_never_writes(tmp_path):
@@ -206,12 +192,11 @@ def test_existing_output_never_overwritten(tmp_path, existing):
     assert saved.read_bytes() == b"keep"
 
 
-@pytest.mark.parametrize("boiling", [False, True])
-def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tmp_path, boiling):
+def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tmp_path):
     a, b = tmp_path / "a.zip", tmp_path / "b.zip"
     source_hash = fix.sha(source.read_bytes())
-    checks = fix.revise(source, a, boiling=boiling)
-    fix.revise(source, b, boiling=boiling)
+    checks = fix.revise(source, a)
+    fix.revise(source, b)
     assert a.read_bytes() == b.read_bytes()
     assert fix.sha(source.read_bytes()) == source_hash == fix.SOURCE_SHA256
     assert checks["lint"]["errors"] == 0
@@ -233,6 +218,9 @@ def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tm
                 {18, 20, 28, 40}
             )
             assert after[18] == "• Maximum #BLOOD@ and #BLOOD@ generation increased by &+{0}%~"
+            assert after[20] == (
+                "• Sacrificing Health for #{0}@ second(s) grants #REGENERATION@ &+{1}~"
+                "\n• Replenishes when it expires while still sacrificing Health")
             assert after[38] == before[38]  # vanilla Cruel Strike in all languages
             assert after[28] == "• Each kill grants Carmilla &{0}~ #BLOOD@"
             assert after[78] == before[78]  # vanilla Mass Punishment, in each language
@@ -241,9 +229,10 @@ def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tm
         assert "within **6 seconds**" in notes
         assert "within 3 seconds" not in notes
         assert "BR-READY-01 are superseded" in notes
-        assert "remains UNFINISHED" in notes
+        assert "Life Tap does not trigger Boiling Blood." in notes
+        assert "deferred and outside this release" in notes
         assert "untested repair, not a confirmed fix" in notes
-        assert fix.changes_from_base_game(boiling=boiling) in notes
+        assert fix.changes_from_base_game() in notes
 
 
 def explosion_markers(e):
@@ -254,7 +243,7 @@ def explosion_markers(e):
 
 
 def test_puncture_disables_only_explosion_conditions(raw, patched):
-    _, assets, report = patched
+    assets, report = patched
     for key, count in ((fix.BASE, 4), (fix.ORB, 2)):
         before, after = EntityFile(raw[key]), EntityFile(assets[key])
         markers = explosion_markers(before)
@@ -272,7 +261,7 @@ def test_puncture_disables_only_explosion_conditions(raw, patched):
 
 
 def test_puncture_routes_each_kill_through_native_gain(raw, patched):
-    _, assets, _ = patched
+    assets, _ = patched
     e = EntityFile(assets[fix.BASE])
     old = EntityFile(raw[fix.BASE])
     listener = P.decode(e.component(R.PUNCTURE_LISTENER))
@@ -317,7 +306,7 @@ def test_puncture_routes_each_kill_through_native_gain(raw, patched):
 
 
 def test_resource_curves_and_native_reserve_card(raw, patched):
-    _, assets, report = patched
+    assets, report = patched
     e, old = EntityFile(assets[fix.BASE]), EntityFile(raw[fix.BASE])
     for name, values in ((R.PUNCTURE_AMOUNT, R.KILL_BLOOD),
                          (R.RESERVE_PERCENT, R.RESERVE_BONUS),
@@ -334,7 +323,7 @@ def test_resource_curves_and_native_reserve_card(raw, patched):
     assert "Blood Reserve Clear Trait Cooldown" not in names
     assert report["blood_reserve_full_normal_form_trait_reset"] is False
     assert report["blood_reserve_readiness_request"] == "superseded_by_capacity_and_generation"
-    assert report["boiling_blood_any_regeneration_bleed"].startswith("unfinished")
+    assert report["boiling_blood_any_regeneration_bleed"] == "deferred_out_of_scope"
 
 
 class BloodGraph:
@@ -447,7 +436,7 @@ class BloodGraph:
 
 @pytest.mark.parametrize("percent", R.RESERVE_BONUS)
 def test_reserve_serialized_gains_keep_same_fill_count_and_fraction(patched, percent):
-    _, assets, _ = patched
+    assets, _ = patched
     e = EntityFile(assets[fix.BASE])
     model = BloodGraph(e, percent)
     assert model.read("Blood Max Operation Value") == 100 + percent
@@ -466,7 +455,7 @@ def test_reserve_serialized_gains_keep_same_fill_count_and_fraction(patched, per
 
 
 def test_reserve_unowned_overflow_consumption_and_ownership_resets(patched):
-    _, assets, _ = patched
+    assets, _ = patched
     e = EntityFile(assets[fix.BASE])
     model = BloodGraph(e, 30, owned=False)
     assert model.read("Blood Max Operation Value") == 100
@@ -538,7 +527,7 @@ class PredicateGraph:
 
 
 def test_life_tap_does_not_cancel_power_but_other_buttons_still_can(raw, patched):
-    _, assets, report = patched
+    assets, report = patched
     e, old = EntityFile(assets[fix.BASE]), EntityFile(raw[fix.BASE])
     # Native states, health payment, eligibility and Update6 fresh-press/cooldown
     # logic remain byte-identical; only voluntary POWER interruption is gated.
@@ -563,7 +552,7 @@ def test_life_tap_does_not_cancel_power_but_other_buttons_still_can(raw, patched
 
 
 def test_boiling_replenishes_only_after_expiry_and_is_bounded(raw, patched):
-    _, assets, report = patched
+    assets, report = patched
     e, old = EntityFile(assets[fix.BASE]), EntityFile(raw[fix.BASE])
     # Health-consumption ownership and native grant values/FX do not change.
     for name in ('State Blood Use Consuming Health', 'Skill Passive Life Use Regen Modifier',
@@ -590,7 +579,7 @@ def test_boiling_replenishes_only_after_expiry_and_is_bounded(raw, patched):
     assert timer['duration'] == P.Num.f32(1)
     assert timer['state'] == link_to(e, N.REFRESH_LOCK)
     assert e.component(N.REFRESH_LOCK).flags == 0x1
-    assert report['boiling_blood_any_regeneration_bleed'].startswith('unfinished')
+    assert report['boiling_blood_any_regeneration_bleed'] == 'deferred_out_of_scope'
     # Do not quietly ship the generic stat: self/status/prop exclusions unproven.
     for c in e.graph().components:
         if c.cls == 'oCEntityCpntModifierSettings':

@@ -36,8 +36,6 @@ MP_DAMAGE = "Ultimate 2 Ability Damage"
 MP_GATE = "Cruel Strike Bonus Outside Mass Punishment"
 MP_SHORTCUT = "Skill Ultimate 2 Add Zone Attack Combo Start Selector"
 BOILING_OWNED = "Skill Passive Life Use Regen"
-BOILING_PROC = "Event Skill Passive Life Use Regen Proc"
-BOILING_GATE = "Boiling Blood From Paid Life Tap"
 LIFE_TAP_PAID = "Event Skill Trait Life Tap Active"
 ONSLAUGHT_TIMER = "Skill Attack Special Rush Timer"
 ONSLAUGHT_WINDOW_SECONDS = 6.0
@@ -46,7 +44,7 @@ FINISHER_BLOOD = "Blood Gain Basic Attack Finisher"
 ATTACK_STAGGER = "Basic Attack Stagger Selector Default"
 
 
-def changes_from_base_game(*, boiling: bool = True) -> str:
+def changes_from_base_game() -> str:
     lines = [
         "- **Tearing:** ATTACK finisher damage, BLOOD generation and stagger increased by "
         "**25%**, to **30 damage / 5 BLOOD / 10 stagger** from **24 / 4 / 8** (base values).",
@@ -66,9 +64,6 @@ def changes_from_base_game(*, boiling: bool = True) -> str:
     ]
     lines.append("- **Boiling Blood:** Replenishes expired REGENERATION while "
                  "continuing to sacrifice Health for an ability.")
-    if boiling:
-        lines.append("- **Boiling Blood:** Paying health with Life Tap also triggers "
-                     "its existing regeneration.")
     return "### Changes from base game\n\n" + "\n".join(lines) + "\n"
 
 
@@ -125,21 +120,6 @@ def patch_mass_punishment(e: EntityFile) -> int:
     return oid
 
 
-def patch_boiling(base: EntityFile, update: EntityFile):
-    """Add an owned, one-shot gate at Life Tap's successful-payment event.
-
-    Ordinary and during-POWER activation already converge here. Reuse the native
-    regeneration event, including its FX and normal refresh rules. Refused input
-    never reaches this event. Update6 overrides the base event, so wire both.
-    """
-    w = TalentWriter(base, SEED, "Skill Passive Life Use Regen")
-    w.gate(BOILING_GATE, on=link_to(base, BOILING_OWNED),
-           off=link_to(base, BOILING_PROC), then=link_to(base, BOILING_PROC))
-    gate = link_to(base, BOILING_GATE)
-    base.add_ref(LIFE_TAP_PAID, "activates", BOILING_GATE)
-    update.add_external_ref(LIFE_TAP_PAID, "activates", gate.guid, gate.path)
-
-
 def patch_onslaught_window(base: EntityFile) -> int:
     """Extend the existing armed-state timer; preserve reset/consume and UI wiring."""
     timer = P.decode(base.component(ONSLAUGHT_TIMER))
@@ -171,7 +151,7 @@ def patch_claw_finisher(base: EntityFile) -> set[int]:
     return {base.component(n).index - 1 for n in (FINISHER_RATIO, FINISHER_BLOOD, ATTACK_STAGGER)}
 
 
-def patch_entities(original: dict[str, bytes], *, boiling: bool = True):
+def patch_entities(original: dict[str, bytes]):
     before = {key: EntityFile(original[key]) for key in (BASE, UPDATE, ORB)}
     for key, e in before.items():
         require(e.to_bytes() == original[key], f"Input does not round-trip: {key}")
@@ -183,10 +163,6 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = True):
     allowed_base |= puncture["base"] | resources.patch_reserve(base, update)
     allowed_base |= native_hooks.patch_power_life_tap(base)
     allowed_base |= native_hooks.patch_boiling_refresh(base)
-    if boiling:
-        patch_boiling(base, update)
-        allowed_base.add(base.component(LIFE_TAP_PAID).index - 1)
-        allowed_update.add(update.component(LIFE_TAP_PAID).index - 1)
     require(changed_existing(before[BASE], base) == allowed_base,
             "Unexpected existing base-object change")
     require(changed_existing(before[UPDATE], update) == allowed_update,
@@ -210,7 +186,7 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = True):
         "mass_punishment_cruel_damage_excluded": True,
         "mass_punishment_vanilla_shortcut_unchanged": True,
         "cruel_strike_standalone_bonus_unchanged": True,
-        "boiling_blood_paid_life_tap_added": boiling,
+        "boiling_blood_paid_life_tap_added": False,
         "blood_reserve_unchanged_from_0411": False,
         "blood_reserve_native_graph_restored": True,
         "blood_reserve_capacity_percent": list(resources.RESERVE_BONUS),
@@ -222,9 +198,7 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = True):
         "boiling_blood_regeneration_refresh": "implemented_replenish_on_expiry_untested",
         "boiling_blood_refresh_retry_limit_seconds": 1,
         "boiling_blood_any_regeneration_reader": "native_Character_Common_state",
-        "boiling_blood_any_regeneration_bleed": "unfinished_direct_hit_exclusions_not_verified",
-        "boiling_blood_requested_bleed_percent": 20,
-        "boiling_blood_requested_bleed_seconds": 5,
+        "boiling_blood_any_regeneration_bleed": "deferred_out_of_scope",
         "puncture_kill_blood": list(resources.KILL_BLOOD),
         "puncture_integer_gain_selector": True,
         "puncture_native_event_routing": True,
@@ -257,13 +231,13 @@ def read_source(source: Path):
         return entries, {i.filename: z.read(i) for i in entries}
 
 
-def revise(source: Path, output: Path, *, boiling: bool = True):
+def revise(source: Path, output: Path):
     require(not output.exists(), f"Refusing to overwrite {output}")
     checks_path = output.with_suffix(".checks.json")
     require(not checks_path.exists(), f"Refusing to overwrite {checks_path}")
     entries, original = read_source(source)
     updated = dict(original)
-    assets, validation = patch_entities(original, boiling=boiling)
+    assets, validation = patch_entities(original)
     updated.update(assets)
     banks = [n for n in original if "/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.Lang" in n]
     require(len(banks) == 13, "Expected 13 language banks")
@@ -276,11 +250,6 @@ def revise(source: Path, output: Path, *, boiling: bool = True):
             f"{ONSLAUGHT_WINDOW_SECONDS:g} seconds makes {{0}} rush forward, "
             "dealing &{1}%~ of #SPECIAL@'s base bite damage.",
     }
-    if boiling:
-        texts[20] = (
-            "• Sacrificing Health for #{0}@ second(s) or using #Life Tap@ grants "
-            "#REGENERATION@ &+{1}~\n• Replenishes when it expires while still sacrificing Health"
-        )
     for n in banks:
         tf = parse_text_bytes(original[n], Path(n))
         require(write_text_file(tf) == original[n], "Text input does not round-trip")
@@ -299,8 +268,8 @@ def revise(source: Path, output: Path, *, boiling: bool = True):
     require(tomllib.loads(updated[mk].decode())["mod"]["version"] == VERSION,
             "Manifest version did not update")
     notes_key = PREFIX + "PATCH-NOTES.md"
-    notes = (f"# Carmilla Rework {VERSION}\n\n" + changes_from_base_game(boiling=boiling)
-             + "\n## Implementation status · 30 November 2026\n\n"
+    notes = (f"# Carmilla Rework {VERSION}\n\n" + changes_from_base_game()
+             + "\n## Implementation status · 1 December 2026\n\n"
              "The author tested the previous 0.4.12 build: Puncture granted no BLOOD "
              "at any rarity, and Life Tap still interrupted POWER. Other changes were "
              "reported to look good, without a separate per-case test log. "
@@ -321,12 +290,9 @@ def revise(source: Path, output: Path, *, boiling: bool = True):
              "Blood Reserve and the Puncture repair still need live testing.\n\n"
              "Boiling Blood replenishes expired regeneration during continued "
              "qualifying health consumption, using the native all-source status "
-             "state and a one-second retry lock. The default build also enables its "
-             "paid-Life-Tap trigger. These changes need live testing. The requested "
-             "20% direct-hit BLEED during ANY active REGENERATION remains UNFINISHED: "
-             "the generic native on-hit stat does not establish the required "
-             "self/status/prop exclusions. No partial BLEED coverage is advertised. "
-             "See BOILING_BLOOD_HANDOFF.md and NATIVE_HOOK_EVIDENCE.md in the source.\n\n"
+             "state and a one-second retry lock. This change needs live testing. "
+             "Life Tap does not trigger Boiling Blood. The proposed BLEED secondary "
+             "effect is deferred and outside this release’s scope.\n\n"
              "Normal claw finisher only: the first four hits remain 6 damage / 2 BLOOD / "
              "2 stagger each. Full chain: 54 damage / 13 BLOOD / 18 stagger. "
              "Damage figures are level-1 baselines before bonuses or target mitigation. "
@@ -336,14 +302,12 @@ def revise(source: Path, output: Path, *, boiling: bool = True):
     inherited = json.loads(original[vk])
     inherited.update(validation)
     inherited.update({
-        "version": VERSION, "revision": "2026-11-30-native-power-regen-hooks",
+        "version": VERSION, "revision": "2026-12-01-boiling-refresh-only",
         "source_zip_sha256": SOURCE_SHA256, "revision_live_playtest": False,
         "changed_tooltip_entries": sorted(texts), "restored_language_banks": len(banks),
     })
     updated[vk] = (json.dumps(inherited, indent=2) + "\n").encode()
     allowed = {BASE, ORB, mk, notes_key, vk, *banks}
-    if boiling:
-        allowed.add(UPDATE)
     changed = {n for n in original if original[n] != updated[n]}
     require(changed == allowed, "Archive diff escaped selected release scope")
     with tempfile.TemporaryDirectory(prefix="carmilla-candidate-") as tmp:
@@ -380,10 +344,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source", type=Path)
     ap.add_argument("output", type=Path)
-    ap.add_argument("--boiling", action="store_true", default=True,
-                    help="Include the paid-Life-Tap trigger (now enabled by default)")
     args = ap.parse_args()
-    print(json.dumps(revise(args.source, args.output, boiling=args.boiling), indent=2))
+    print(json.dumps(revise(args.source, args.output), indent=2))
 
 
 if __name__ == "__main__":

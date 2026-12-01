@@ -1,7 +1,7 @@
 {
   "version": "0.4.12",
   "sourceSha256": "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e",
-  "zipSha256": "093ef6a8d169853ae6447f05760a260c1a0050aabc99a382df7042e88eb5b389",
+  "zipSha256": "a542c2f6f06f6425f7ceaaf7a5e3c10ba381f91dd32f279e9b87296addb5253a",
   "lint": {
     "errors": 0,
     "warnings": 1
@@ -10,7 +10,6 @@
     "carmilla-rework/PATCH-NOTES.md",
     "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla.entity.ot.EntitySettingsResource.gen",
     "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Power_Orb.entity.ot.EntitySettingsResource.gen",
-    "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Update6.entity.ot.EntitySettingsResource.gen",
     "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangDE",
     "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangEN",
     "carmilla-rework/assets/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.LangES",
@@ -29,6 +28,7 @@
   ],
   "unchangedMembers": [
     "carmilla-rework/assets/EntitySettings/GameUis/Common_Ui/Life_Bar_Hero_Carmilla.entity.ot.EntitySettingsResource.gen",
+    "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Update6.entity.ot.EntitySettingsResource.gen",
     "carmilla-rework/assets/FX/Materials/UIFX_Carmilla_Onslaught_Glow.mat.ot.Material.gen",
     "carmilla-rework/config_schema.toml",
     "carmilla-rework/init.lua"
@@ -46,7 +46,7 @@
     "puncture_stock_death_fx": false,
     "onslaught_private_material": true,
     "life_tap_input_graph_checked": true,
-    "revision": "2026-11-30-native-power-regen-hooks",
+    "revision": "2026-12-01-boiling-refresh-only",
     "source_zip_sha256": "386d67fc8df436c3446f1a12bb5f4ead72c77308e6d1645c2f8c461f5caf7b1e",
     "blood_rage_player_confirmed": true,
     "blood_rage_confirmation_date": "2026-11-28",
@@ -82,7 +82,7 @@
     "mass_punishment_cruel_damage_excluded": true,
     "mass_punishment_vanilla_shortcut_unchanged": true,
     "cruel_strike_standalone_bonus_unchanged": true,
-    "boiling_blood_paid_life_tap_added": true,
+    "boiling_blood_paid_life_tap_added": false,
     "blood_reserve_unchanged_from_0411": false,
     "blood_reserve_generation_percent": [
       20,
@@ -97,9 +97,7 @@
     "boiling_blood_regeneration_refresh": "implemented_replenish_on_expiry_untested",
     "boiling_blood_refresh_retry_limit_seconds": 1,
     "boiling_blood_any_regeneration_reader": "native_Character_Common_state",
-    "boiling_blood_any_regeneration_bleed": "unfinished_direct_hit_exclusions_not_verified",
-    "boiling_blood_requested_bleed_percent": 20,
-    "boiling_blood_requested_bleed_seconds": 5,
+    "boiling_blood_any_regeneration_bleed": "deferred_out_of_scope",
     "puncture_kill_blood": [
       7,
       10,
@@ -122,7 +120,6 @@
         80,
         81,
         115,
-        128,
         146,
         151,
         262,
@@ -141,9 +138,7 @@
         2057,
         2058
       ],
-      "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Update6.entity.ot.EntitySettingsResource.gen": [
-        6
-      ],
+      "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Update6.entity.ot.EntitySettingsResource.gen": [],
       "carmilla-rework/assets/EntitySettings/Heroes/Hero_Carmilla/Hero_Carmilla_Power_Orb.entity.ot.EntitySettingsResource.gen": [
         220,
         229

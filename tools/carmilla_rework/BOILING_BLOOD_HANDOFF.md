@@ -1,26 +1,25 @@
-# BB-REGEN-01 partly implemented; BB-HIT-02 unfinished
+# Boiling Blood — regeneration refresh only
 
-Latest author decision: refresh REGENERATION; while **ANY active REGENERATION**
-is present and Boiling Blood is owned, direct ability hits apply **20% total
-hit damage as BLEED over 5 seconds**. Self-damage, status ticks and props must
-not trigger it.
+Current scope, 1 December 2026: replenishment after expiry during continued
+qualifying health sacrifice. **Life Tap must not trigger Boiling Blood.** The
+20% BLEED secondary effect is deferred and is not outstanding release work.
+This supersedes the prior paid-Life-Tap hook and BLEED implementation request.
 
-The supplied Ravenswatch-mb folder resolves the native regeneration-status
-reader. The new 0.4.12 native-hooks candidate implements **replenishment on
-expiry during continued qualifying health sacrifice**, with a one-second retry
-lock. It preserves native ownership, initial one-second sacrifice requirement,
-rarity-scaled grant and FX. Paid Life Tap now triggers native Boiling regeneration
-by default. These changes are **implemented, not game-tested**.
+The 0.4.12 regeneration-only candidate preserves native ownership, initial
+one-second sacrifice requirement, rarity-scaled regeneration and FX. The shared
+native status state prevents granting over existing regeneration; a one-second
+retry lock bounds attempts. This is replenishment after expiry, not continuous
+extension of an active buff. **Implemented, not game-tested.**
 
-**The 20% BLEED secondary effect is NOT implemented.** Its tooltip does not
-advertise it. The native generic BLEED-on-hit stat has the correct hit-damage
-and five-second shape, but required self/status/prop exclusions are unverified.
-Do not silently enable it or call the full request complete. The corpus also
-lacks some Carmilla spawned-hit entities needed for a per-ability fallback.
+The builder no longer contains the paid-Life-Tap hook or its optional flag.
+Both Life Tap payment events and the Update6 entity match the pinned source.
+The card describes only health sacrifice and regeneration replenishment.
+No generic BLEED-on-hit stat is added.
 
-See [native evidence and exact remaining task](NATIVE_HOOK_EVIDENCE.md).
+Live checks: continued sacrifice through expiry; stop/restart; overlapping
+regeneration; no new regeneration from Life Tap alone; talent loss/death/revive
+and co-op. Life Tap’s separate POWER interruption repair remains in place and
+still needs a live retest.
 
-Live checks: continuous health sacrifice across regen expiry; no per-frame
-stacking; stop/restart sacrifice; existing item/teammate regen; paid/refused
-Life Tap; talent loss, death, revive and co-op. Distinguish replenishment after
-expiry from extending an active regeneration effect.
+[Native evidence](NATIVE_HOOK_EVIDENCE.md) retains the earlier BLEED investigation
+as deferred research only. Do not resume or enable it without a new request.
