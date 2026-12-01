@@ -92,8 +92,11 @@ def test_only_allowlisted_existing_objects_change(raw, patched):
                 fix.FINISHER_RATIO, fix.FINISHER_BLOOD, fix.ATTACK_STAGGER)}
             allowed |= {before.component(n).index - 1 for n in (
                 R.PUNCTURE, "Blood Gain Selector", "Skill String Desc Dash Blood",
-                "Ignite Explosion Damage", "Skill Controller Passive Blood Reserve",
-                "Skill String Desc Passive Blood Reserve")}
+                "Ignite Explosion Damage", R.RESERVE_AMOUNT, R.RESERVE,
+                "Event Blood Gain", "Event Blood Consume All")}
+            store = before.component("Blood Gain Operation Store").index - 1
+            multiplier = before.component("Blood Gain Multiplier Selector").guid
+            allowed |= {i for i in before.subtree({store}) if multiplier in before.objects[i]}
         if key != fix.UPDATE:
             allowed |= explosion_markers(before)
         if boiling and key != fix.ORB:
@@ -224,16 +227,18 @@ def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tm
             before = parse_text_bytes(raw[name], Path(name)).entries
             after = parse_text_bytes(z.read(name), Path(name)).entries
             assert {i for i, (x, y) in enumerate(zip(before, after, strict=True)) if x != y} == (
-                {18, 20, 28, 38, 40} if boiling else {18, 28, 38, 40}
+                {18, 20, 28, 40} if boiling else {18, 28, 40}
             )
-            assert "normal form" in after[18] and "seconds" in after[18]
+            assert after[18] == "• Maximum #BLOOD@ and #BLOOD@ generation increased by &+{0}%~"
+            assert after[38] == before[38]  # vanilla Cruel Strike in all languages
             assert after[28] == "• Each kill grants Carmilla &{0}~ #BLOOD@"
             assert after[78] == before[78]  # vanilla Mass Punishment, in each language
             assert after[40] == before[40].replace("within 3 seconds", "within 6 seconds")
         notes = z.read(fix.PREFIX + "PATCH-NOTES.md").decode()
         assert "within **6 seconds**" in notes
         assert "within 3 seconds" not in notes
-        assert "BR-READY-01) remains unfinished" in notes
+        assert "BR-READY-01 are superseded" in notes
+        assert "are NOT implemented in this candidate" in notes
         assert fix.changes_from_base_game(boiling=boiling) in notes
 
 
@@ -301,85 +306,181 @@ def test_puncture_routes_each_kill_through_native_gain(raw, patched):
     card_value = P._num(card.body, slot.offset + 12)
     assert card_value.type == P.INT and card_value.key == 0x0FD2C965
     # Native gain storage, maximum clamp, BLOOD UI event and health logic remain.
-    for name in ("Event Blood Gain", "Blood Gain Operation Store", "Blood Current Store",
+    for name in ("Blood Current Store",
                  "Blood Gain Multiplier Selector", "Blood Current Selector", "Blood Max Operation"):
         for i in old.subtree({old.component(name).index - 1}):
             assert old.objects[i] == e.objects[i]
 
 
-def test_resource_curves_and_plain_tooltips(patched):
-    _, assets, _ = patched
-    e = EntityFile(assets[fix.BASE])
-    for name, values, desc in (
-        (R.PUNCTURE_AMOUNT, R.KILL_BLOOD, "Skill String Desc Dash Blood"),
-        (R.RESERVE_AMOUNT, R.RESET_SECONDS, "Skill String Desc Passive Blood Reserve"),
-    ):
-        tiers = tier_values(assets[fix.BASE], name)
-        assert [tiers[t][1] for t in R.RARITIES] == list(values)
-        slot = fix.field(e, desc, "obj_4")
-        assert any(t.kind == "ref" and t.text.endswith("\\" + name)
-                   for t in fix.entity_graph.tokens(e.component(desc)))
-        assert struct.unpack_from("<I", e.component(desc).body, slot.offset + slot.size - 8)[0] == 0
-
-
-@pytest.mark.parametrize("blood,winged,cooling,expected", [
-    (99, False, False, False), (100, False, False, True), (101, False, False, True),
-    (100, True, False, False), (100, False, True, False), (100, True, True, False),
-    (0, False, False, False),
-])
-def test_reserve_serialized_full_normal_ready_condition(patched, blood, winged, cooling, expected):
-    _, assets, _ = patched
-    e = EntityFile(assets[fix.BASE])
-    gate = P.decode(e.component(R.RESERVE_TEST))
-    combiner = gate["test"]
-    assert combiner[8:10] == b"\0\1" and struct.unpack_from("<I", combiner, 10)[0] == 3
-    full, form, cooldown = struct.unpack_from("<3I", combiner, 14)
-    data = bytes(e.objects[full])
-    assert e._class(full) == "oCEntityCpntIntTestSettings"
-    left = P._num(data, 4)
-    pos = 4 + len(P.num_bytes(left, e._class_index))
-    right = P._num(data, pos)
-    pos += len(P.num_bytes(right, e._class_index))
-    assert left.source == link_to(e, "Blood Max Operation Value")
-    assert right.source == link_to(e, "Blood Current Store")
-    assert left.key == right.key == 0x0FD2C965
-    assert struct.unpack_from("<I", data, pos)[0] == 5  # native <=
-    states = {e.component("State Trait Ability Active").guid: winged,
-              e.component(R.RESERVE_CD).guid: cooling}
-    condition = 100 <= blood and evaluate_state_tests(
-        [P._num(bytes(e.objects[i]), 4) for i in (form, cooldown)], states)
-    assert condition is expected
-    assert gate["on_true"] == link_to(e, R.RESERVE_CD)
-
-
-def test_reserve_lifecycle_reset_payload_and_life_tap_isolation(raw, patched):
+def test_resource_curves_and_native_reserve_card(raw, patched):
     _, assets, report = patched
+    e, old = EntityFile(assets[fix.BASE]), EntityFile(raw[fix.BASE])
+    for name, values in ((R.PUNCTURE_AMOUNT, R.KILL_BLOOD),
+                         (R.RESERVE_PERCENT, R.RESERVE_BONUS),
+                         (R.RESERVE_AMOUNT, [x / 100 for x in R.RESERVE_BONUS])):
+        tiers = tier_values(assets[fix.BASE], name)
+        assert [tiers[t][1] for t in R.RARITIES] == pytest.approx(values)
+    for name in ("Skill Controller Passive Blood Reserve",
+                 "Skill String Desc Passive Blood Reserve",
+                 "Skill Passive Blood Reserve Extra Multiplier Operand", "Blood Max Operation",
+                 "Blood Gain Heal Operation Store", "Blood Loss Operation Store"):
+        assert e.component(name).body == old.component(name).body
+    names = {c.name for c in e.graph().components}
+    assert "Blood Reserve Trait Refresh" not in names
+    assert "Blood Reserve Clear Trait Cooldown" not in names
+    assert report["blood_reserve_full_normal_form_trait_reset"] is False
+    assert report["blood_reserve_readiness_request"] == "superseded_by_capacity_and_generation"
+    assert report["boiling_blood_any_regeneration_bleed"].startswith("unimplemented")
+
+
+class BloodGraph:
+    """Small evaluator of serialized native math, selectors and cached stores.
+
+    This tests the written data and event ordering, not a separate model of the
+    desired bonus. Native lifecycle/activation semantics still need playtesting.
+    """
+    def __init__(self, entity, percent, *, owned=True):
+        self.e = entity
+        self.components = {c.guid: c for c in entity.graph().components}
+        self.owned = owned
+        self.percent = percent
+        self.active = {R.RESERVE: owned, "Event Blood Gain": False,
+                       "Event Blood Consume All": False, R.RESERVE_RESET: False}
+        self.cache = dict.fromkeys((R.RESERVE_CARRY, R.RESERVE_TOTAL, "Blood Current Store"), 0)
+
+    def num(self, n):
+        if n.source is None:
+            return n.number()
+        c = self.components[n.source.guid]
+        if c.cls.endswith("StateSettings"):
+            on = self.active.get(c.name, False)
+            assert n.key in (0x0FD2832A, 0x0FD2833C)
+            return on if n.key == 0x0FD2832A else not on
+        if n.key in (0x17AE780B, 0x0FD2C965):
+            return int(self.read(c.name))
+        assert n.key in (0x17AE7811, 0x0FD2C964, 0x103B05AF)
+        return self.read(c.name)
+
+    def node(self, b):
+        op, count = struct.unpack_from("<II", b)
+        at, values = 8, []
+        for _ in range(count):
+            _, child = struct.unpack_from("<Ii", b, at)
+            n = P._num(b, at + 8)
+            at += 8 + len(P.num_bytes(n, self.e._class_index))
+            value = self.node(bytes(self.e.objects[child])[4:]) if child >= 0 else self.num(n)
+            values.append(value)
+        if op == R.ADD:
+            v = sum(values)
+        elif op == R.SUBTRACT:
+            v = values[0] - values[1]
+        elif op == R.MULTIPLY:
+            v = values[0] * values[1]
+        elif op == R.DIVIDE:
+            v = values[0] / values[1]
+        else:
+            assert op == 0x17B29BEE  # native maximum-BLOOD clamp = minimum
+            v = min(values)
+        return struct.unpack("<f", struct.pack("<f", v))[0]
+
+    def read(self, name, *, fresh=False):
+        if not fresh and name in self.cache:
+            return self.cache[name]
+        if name == R.RESERVE_PERCENT:
+            return self.percent
+        if name == R.RESERVE_AMOUNT:
+            return self.percent / 100
+        c = self.e.component(name)
+        d = P.decode(c)
+        if c.cls.endswith("ValueSettings"):
+            return self.num(d["value"])
+        if c.cls.endswith("ValueOperationsSettings"):
+            return self.node(d["operations"][8:])
+        if c.cls.endswith("ValueSelectorSettings"):
+            data, pos = d["entries"], 4
+            for _ in range(struct.unpack_from("<I", data)[0]):
+                pos += 8
+                cond = P._num(data, pos)
+                pos += len(P.num_bytes(cond, self.e._class_index))
+                value = P._num(data, pos)
+                pos += len(P.num_bytes(value, self.e._class_index)) + 4
+                if self.num(cond):
+                    integer_mode = struct.unpack_from("<I", c.body, 7)[0]
+                    assert value.type == (P.INT if integer_mode else P.F32)
+                    return self.num(value)
+            return self.num(d["default"])
+        assert name == "Blood Reserve Full Meter"
+        test = d["test"]
+        oid, = struct.unpack_from("<I", test, 14)
+        b = bytes(self.e.objects[oid])
+        left = P._num(b, 4)
+        at = 4 + len(P.num_bytes(left, self.e._class_index))
+        right = P._num(b, at)
+        at += len(P.num_bytes(right, self.e._class_index))
+        assert struct.unpack_from("<I", b, at)[0] == 5
+        return self.num(left) <= self.num(right)
+
+    def gain(self, amount):
+        self.cache["Blood Gain Selector"] = amount
+        self.active["Event Blood Gain"] = True
+        for link in P.decode(self.e.component("Event Blood Gain"))["activates"]:
+            c = self.components[link.guid]
+            if c.name == "Blood Gain Selector":
+                continue  # caller selects a native source (hit, finisher, kill, SPECIAL)
+            numeric = ("ValueSettings", "ValueSelectorSettings", "ValueOperationsSettings")
+            if c.cls.endswith(numeric):
+                self.cache[c.name] = self.read(c.name, fresh=True)
+        self.active["Event Blood Gain"] = False
+        return self.cache["Blood Current Store"]
+
+    def clear(self, event):
+        self.active[event] = True
+        for link in P.decode(self.e.component(event))["activates"]:
+            name = self.components[link.guid].name
+            self.cache[name] = self.read(name, fresh=True)
+        self.active[event] = False
+
+
+@pytest.mark.parametrize("percent", R.RESERVE_BONUS)
+def test_reserve_serialized_gains_keep_same_fill_count_and_fraction(patched, percent):
+    _, assets, _ = patched
     e = EntityFile(assets[fix.BASE])
-    assert R.RESERVE in fix.field(e, "Skill Controller Passive Blood Reserve", "ref_3").text
-    controller = "Skill Controller Passive Blood Reserve"
-    assert R.RESERVE_AMOUNT in fix.field(e, controller, "value_12").text
-    gui = fix.field(e, controller, "value_13")
-    assert P._num(e.component(controller).body, gui.offset).key == 0x1683197E
-    assert P.decode(e.component(R.RESERVE))["while_active"] == [link_to(e, R.RESERVE_TEST)]
-    cd = P.decode(e.component(R.RESERVE_CD))
-    assert cd["activates"] == [link_to(e, R.RESERVE_TIMER), link_to(e, R.RESERVE_SENDER)]
-    assert e.component(R.RESERVE_CD).flags == 1 and cd["mode"] == 2
-    timer = P.decode(e.component(R.RESERVE_TIMER))
-    assert timer["state"] == link_to(e, R.RESERVE_CD)
-    assert timer["duration"].source == link_to(e, R.RESERVE_AMOUNT)
-    assert timer["paused?"].source is None and timer["paused?"].value == b"\0"
-    cleanup = "Event Blood Reserve Refresh Cleanup"
-    assert P.decode(e.component(R.RESERVE))["on_exit?"] == [link_to(e, cleanup)]
-    assert P.decode(e.component(cleanup))["deactivates?"] == [
-        link_to(e, R.RESERVE_CD), link_to(e, R.RESERVE_TIMER)]
-    sender = P.decode(e.component(R.RESERVE_SENDER))
-    assert sender["event"] == "CLEAR_TRAIT_CD" and sender["broadcast"] == 0
-    assert sender["flag_120"] == 1 and sender["payload"].type == P.BOOL
-    assert sender["payload"].value == b"\1"
-    target = struct.unpack_from("<I", sender["targets"], 12)[0]
-    assert e._class(target) == "oCSelfEntityCollectorSettings"
-    for key in (fix.BASE, fix.UPDATE):
-        before, after = EntityFile(raw[key]), EntityFile(assets[key])
-        for n in ("Trait Life Tap Controller", "Skill Trait Life Tap Cooldown"):
-            assert before.component(n).body == after.component(n).body
-    assert report["blood_reserve_already_ready_trait_consumes_proc"] is True
+    model = BloodGraph(e, percent)
+    assert model.read("Blood Max Operation Value") == 100 + percent
+    for i in range(1, 51):
+        assert model.gain(2) == (i * 2 * (100 + percent)) // 100
+        if i < 50:
+            assert model.cache[R.RESERVE_CARRY] == (i * 2 * (100 + percent)) % 100
+    assert model.cache[R.RESERVE_CARRY] == 0
+    # Mixed sources: normal strikes, boosted finisher, SPECIAL and kill gain.
+    for kill in R.KILL_BLOOD:
+        model = BloodGraph(e, percent)
+        total = 0
+        for gain in (2, 2, 5, 30, kill):
+            total += gain
+            assert model.gain(gain) == total * (100 + percent) // 100
+
+
+def test_reserve_unowned_overflow_consumption_and_ownership_resets(patched):
+    _, assets, _ = patched
+    e = EntityFile(assets[fix.BASE])
+    model = BloodGraph(e, 30, owned=False)
+    assert model.read("Blood Max Operation Value") == 100
+    assert model.gain(7) == 7
+    assert model.cache[R.RESERVE_CARRY] == 0
+    model = BloodGraph(e, 30)
+    assert model.gain(101) == 130
+    assert model.cache[R.RESERVE_CARRY] == 0
+    model.clear("Event Blood Consume All")
+    assert model.cache["Blood Current Store"] == model.cache[R.RESERVE_CARRY] == 0
+    assert model.gain(2) == 2
+    assert model.cache[R.RESERVE_CARRY] == 60
+    model.clear("Event Blood Consume All")
+    assert model.gain(2) == 2  # no prior fractional credit after death/consume-all
+    for hook in ("activates", "on_exit?"):
+        assert link_to(e, R.RESERVE_RESET) in P.decode(e.component(R.RESERVE))[hook]
+        model.clear(R.RESERVE_RESET)
+        assert model.cache[R.RESERVE_CARRY] == 0
+    # Deathdoor already invokes the shared consume-all path; no separate timer.
+    assert link_to(e, "Event Blood Consume All") in P.decode(
+        e.component("Child State Deathdoor In"))["activates"]

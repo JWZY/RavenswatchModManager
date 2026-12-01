@@ -16,15 +16,18 @@ PUNCTURE = "Skill Dash Blood"
 PUNCTURE_AMOUNT = "Puncture Blood Per Kill"
 PUNCTURE_LISTENER = "Puncture Kill Listener"
 PUNCTURE_EVENT = "Event Puncture Kill Blood"
-RESERVE = "Blood Reserve Trait Refresh"
-RESERVE_CD = "State Blood Reserve Refresh Cooldown"
-RESERVE_TIMER = "Blood Reserve Refresh Cooldown Timer"
-RESERVE_AMOUNT = "Blood Reserve Refresh Cooldown Duration"
-RESERVE_TEST = "Blood Reserve Full Normal Form Tester"
-RESERVE_SENDER = "Blood Reserve Clear Trait Cooldown"
+RESERVE = "Skill Passive Blood Reserve"
+RESERVE_AMOUNT = "Skill Passive Blood Reserve Extra Multiplier Selector"
+RESERVE_PERCENT = "Blood Reserve Generation Percent"
+RESERVE_TOTAL = "Blood Reserve Gain Hundredths Store"
+RESERVE_WHOLE = "Blood Reserve Whole Gain"
+RESERVE_CARRY = "Blood Reserve Fraction Store"
+RESERVE_RESET = "Event Blood Reserve Fraction Reset"
 RARITIES = ("Common", "Rare", "Epic", "Legendary")
 KILL_BLOOD = (7, 10, 13, 16)
-RESET_SECONDS = (20, 17, 14, 11)
+RESERVE_BONUS = (20, 30, 40, 50)
+ADD, SUBTRACT, MULTIPLY, DIVIDE = 0x17AF9527, 0x17AF9539, 0x17B29BE2, 0x17B29BEC
+
 
 
 class PackageWriter(TalentWriter):
@@ -129,60 +132,113 @@ def patch_puncture(base: EntityFile, orb: EntityFile) -> dict[str, set[int]]:
     return {"base": changed, "orb": disabled_orb}
 
 
-def state_test(w: TalentWriter, source: P.Link, active: bool) -> int:
-    return w.sub("oCEntityCpntSimpleBoolTestSettings", P.num_bytes(
-        read_num(source, 0x0FD2832A if active else 0x0FD2833C, P.Num(P.BOOL, b"\0")), w.ci)
-        + struct.pack("<I", 0))
+def integer_selector(w: TalentWriter, name: str,
+                     entries: list[tuple[P.Num, P.Num]]) -> P.Link:
+    """Use native selector mode 1 when consumers request integer output."""
+    body = (struct.pack("<II", 1, len(entries))
+            + b"".join(w._entry(c, v) for c, v in entries)
+            + b"\0\0" + P.num_bytes(P.Num(P.BOOL, b"\0"), w.ci))
+    return w.add("oCEntityCpntValueSelectorSettings", name, flags=0x101,
+                 group=w.group, body=body)
+
+
+def operation(w: TalentWriter, name: str, opcode: int, *values: P.Num) -> P.Link:
+    node = w.obj("oCEntityCpntNodeSettings", struct.pack("<II", opcode, len(values))
+                 + b"".join(struct.pack("<Ii", 0, -1) + P.num_bytes(v, w.ci)
+                            for v in values))
+    return w._add("oCEntityCpntValueOperationsSettings", name,
+                  {"operations": node}, flags=0x101)
+
+
+def integer(e: EntityFile, name: str) -> P.Num:
+    c = e.component(name)
+    return read_num(link_to(e, name), e.INT_ACCESSOR[c.cls], P.Num.int(0))
+
+
+def boolean(source: P.Link, key: int = 0x0FD2832A) -> P.Num:
+    return read_num(source, key, P.Num(P.BOOL, b"\0"))
 
 
 def patch_reserve(base: EntityFile, update: EntityFile) -> set[int]:
-    # In this release Life Tap uses a separate timer, not a slot cooldown.
-    # CLEAR_TRAIT_CD cannot clear that timer. Assert the contract rather than
-    # silently assuming that two controllers sharing TRAIT are interchangeable.
-    require(field(update, "Trait Life Tap Controller", "value_4").text == "f32 0"
-            and field(update, "Trait Life Tap Controller", "value_11").text == "bool False",
-            "Life Tap must retain its separate cooldown timer")
-    require(field(update, "Skill Trait Life Tap Cooldown", "value").text == "f32 10",
-            "Unexpected Life Tap timer duration")
-    w = PackageWriter(base, SEED, "Skill Passive Blood Reserve")
-    w.rarity(RESERVE_AMOUNT, link_to(base, "Skill Controller Passive Blood Reserve"),
-             dict(zip(RARITIES, RESET_SECONDS, strict=True)))
-    cd = w.link(RESERVE_CD, "oCEntityCpntStateSettings", w.group)
-    timer = w.timer(RESERVE_TIMER, RESET_SECONDS[0], cd)
-    base.set_ref(RESERVE_TIMER, "duration", RESERVE_AMOUNT)
-    me = w.sub("oCSelfEntityCollectorSettings", P.num_bytes(P.Num(P.BOOL, b"\1"), w.ci))
-    sender = w._add("oCEntityCpntNamedEventSenderSettings", RESERVE_SENDER, {
-        "event": "CLEAR_TRAIT_CD", "broadcast": 0,
-        "targets": w.ids("oCEntityCollectorSelectorSettings", [me]),
-        "flag_1c0": 0, "flag_1c1": 0, "flag_120": 1,
-        "payload": P.Num(P.BOOL, b"\1"), "flag_1c2": 1}, flags=0x10001, mode=0)
-    w.state(RESERVE_CD, activates=[timer, sender], flags=0x1, mode=2)
-    # max <= current: native comparison 5, also used by the empty-BLOOD test.
-    full = w.sub("oCEntityCpntIntTestSettings", P.num_bytes(read_num(
-        link_to(base, "Blood Max Operation Value"), 0x0FD2C965, P.Num.int(100)), w.ci)
-        + P.num_bytes(read_num(link_to(base, "Blood Current Store"), 0x0FD2C965,
-                              P.Num.int(0)), w.ci) + struct.pack("<I", 5))
-    # UNFINISHED BR-READY-01 (author requested 2026-11-30): add a grounded native
-    # transformation-cooldown predicate HERE, before cd starts either the timer
-    # or reset sender. The current three tests still allow a wasted ready-TRAIT
-    # proc. No verified getter/condition is available in this partial corpus.
-    # Do not substitute R.ability.ready(), an input lock, or a guessed timer.
-    # See TRAIT_READINESS_HANDOFF.md for required evidence and acceptance cases.
-    tests = [full, state_test(w, link_to(base, "State Trait Ability Active"), False),
-             state_test(w, cd, False)]
-    tester = w._add("oCEntityCpntTesterSettings", RESERVE_TEST, {
-        "on_true": cd, "ref_2": P.Link(), "on_false": P.Link(), "ref_4": P.Link(),
-        "test": w.obj("oCCombinerCpntTestSettings", b"\0\1"
-                      + struct.pack(f"<I{len(tests)}I", len(tests), *tests)),
-        "ref_6": P.Link(), "ref_7": P.Link()}, flags=0x1, mode=0)
-    w.state("Event Blood Reserve Refresh Cleanup", deactivates=[cd, timer], mode=0)
-    w.state(RESERVE, while_active=[tester], flags=0x1, mode=2)
-    base.add_ref(RESERVE, "on_exit?", "Event Blood Reserve Refresh Cleanup")
-    # The old owned state drives native capacity math. Replace ownership, leaving
-    # its off branch to supply zero capacity bonus without changing shared math.
-    base.set_ref("Skill Controller Passive Blood Reserve", "ref_3", RESERVE)
-    base.set_ref("Skill Controller Passive Blood Reserve", "value_12", RESERVE_AMOUNT)
-    base.set_ref("Skill Controller Passive Blood Reserve", "value_13", RESERVE_TIMER)
-    card_number(base, "Skill String Desc Passive Blood Reserve", RESERVE_AMOUNT)
-    return {base.component(n).index - 1 for n in (
-        "Skill Controller Passive Blood Reserve", "Skill String Desc Passive Blood Reserve")}
+    """Keep native capacity/ownership; scale the central gain, retaining fractions.
+
+    BLOOD is stored as an integer. Use integer hundredths to avoid losing 0.4
+    from each Common normal hit, and to avoid accumulating float roundoff.
+    Snapshot the numerator before native gain/clamp/store, then save its
+    remainder AFTER the clamp. No overflow credit survives a full meter.
+    The normal healing path still reads the original, unscaled gain selector.
+    """
+    del update  # Update6 inherits this central path and the capacity state.
+    for i, percent in enumerate(reversed(RESERVE_BONUS)):
+        base.set_value(RESERVE_AMOUNT, f"entries[{i}][1]", percent / 100)
+    w = PackageWriter(base, SEED, RESERVE)
+    # Integer tier values: never read a float selector through an int accessor.
+    donor = "Skill Dash Blood Value Selector"
+    base.clone([donor], rename={donor: RESERVE_PERCENT}, seed=SEED + ":reserve-percent")
+    for i, percent in enumerate(reversed(RESERVE_BONUS)):
+        base.set_value(RESERVE_PERCENT, f"entries[{i}][1]", percent)
+        if i < 3:
+            base.set_ref(RESERVE_PERCENT, f"entries[{i}][0]",
+                         "Skill Controller Passive Blood Reserve")
+    owned = link_to(base, RESERVE)
+    true = P.Num(P.BOOL, b"\1")
+    integer_selector(w, "Blood Reserve Owned Generation Percent", [
+        (boolean(owned), integer(base, RESERVE_PERCENT)), (true, P.Num.int(0))])
+    operation(w, "Blood Reserve Generation Factor", ADD, P.Num.int(100),
+              integer(base, "Blood Reserve Owned Generation Percent"))
+    operation(w, "Blood Reserve Scaled Gain Hundredths", MULTIPLY,
+              integer(base, "Blood Gain Selector"),
+              integer(base, "Blood Reserve Generation Factor"))
+    # Forward links are stable under the writer's deterministic GUID scheme.
+    carry = w.link(RESERVE_CARRY, "oCEntityCpntValueSettings", w.group)
+    reset = w.link(RESERVE_RESET, "oCEntityCpntStateSettings", w.group)
+    integer_selector(w, "Blood Reserve Owned Fraction", [
+        (boolean(owned), read_num(carry, 0x0FD2C965, P.Num.int(0))),
+        (true, P.Num.int(0))])
+    operation(w, "Blood Reserve Pending Hundredths", ADD,
+              integer(base, "Blood Reserve Scaled Gain Hundredths"),
+              integer(base, "Blood Reserve Owned Fraction"))
+    w._add("oCEntityCpntValueSettings", RESERVE_TOTAL, {
+        "value": integer(base, "Blood Reserve Pending Hundredths"), "flag": 0},
+        flags=0x10001, mode=0)
+    operation(w, RESERVE_WHOLE, DIVIDE, integer(base, RESERVE_TOTAL), P.Num.int(100))
+    operation(w, "Blood Reserve Applied Hundredths", MULTIPLY,
+              integer(base, RESERVE_WHOLE), P.Num.int(100))
+    operation(w, "Blood Reserve Remaining Hundredths", SUBTRACT,
+              integer(base, RESERVE_TOTAL), integer(base, "Blood Reserve Applied Hundredths"))
+    full_test = w.sub("oCEntityCpntIntTestSettings",
+        P.num_bytes(integer(base, "Blood Max Operation Value"), w.ci)
+        + P.num_bytes(integer(base, "Blood Current Store"), w.ci) + struct.pack("<I", 5))
+    full = w._add("oCEntityCpntTesterSettings", "Blood Reserve Full Meter", {
+        "on_true": P.Link(), "ref_2": P.Link(), "on_false": P.Link(), "ref_4": P.Link(),
+        "test": w.obj("oCCombinerCpntTestSettings", b"\0\1" + struct.pack("<II", 1, full_test)),
+        "ref_6": P.Link(), "ref_7": P.Link()}, flags=0x101, mode=0)
+    integer_selector(w, "Blood Reserve Fraction Selector", [
+        (boolean(reset), P.Num.int(0)),
+        (boolean(link_to(base, "Event Blood Consume All")), P.Num.int(0)),
+        (boolean(owned, 0x0FD2833C), P.Num.int(0)),
+        (boolean(full, 0x103B05AF), P.Num.int(0)),
+        (true, integer(base, "Blood Reserve Remaining Hundredths"))])
+    w._add("oCEntityCpntValueSettings", RESERVE_CARRY, {
+        "value": integer(base, "Blood Reserve Fraction Selector"), "flag": 0},
+        flags=0x10001, mode=0)
+    w.state(RESERVE_RESET, activates=[carry], mode=0)
+    base.add_ref(RESERVE, "activates", RESERVE_RESET)
+    base.add_ref(RESERVE, "on_exit?", RESERVE_RESET)
+    base.add_ref("Event Blood Consume All", "activates", RESERVE_CARRY)
+    base.insert_ref("Event Blood Gain", "activates", 2, RESERVE_TOTAL)
+    base.insert_ref("Event Blood Gain", "activates", 5, RESERVE_CARRY)
+    # Change the input to the native multiply, leaving its multiplier, maximum
+    # clamp, storage, UI, healing, loss and consumption paths in place.
+    ids = base.subtree({base.component("Blood Gain Operation Store").index - 1})
+    gain = base.component("Blood Gain Selector").guid
+    multiplier = base.component("Blood Gain Multiplier Selector").guid
+    targets = [i for i in ids if gain in base.objects[i] and multiplier in base.objects[i]]
+    require(len(targets) == 1, "Expected one central native gain multiplication")
+    oid = targets[0]
+    old = bytes(base.objects[oid])
+    old_picker = P.num_bytes(integer(base, "Blood Gain Selector"), w.ci)
+    require(old.count(old_picker) == 1, "Expected one integer gain input")
+    base.objects[oid][:] = old.replace(old_picker, P.num_bytes(integer(base, RESERVE_WHOLE), w.ci))
+    return {oid, *(base.component(n).index - 1 for n in (
+        RESERVE_AMOUNT, RESERVE, "Event Blood Gain", "Event Blood Consume All"))}

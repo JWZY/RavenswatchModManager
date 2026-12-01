@@ -1,3 +1,7 @@
+> **SUPERSEDED, 30 November 2026:** The author replaced the TRAIT-reset design
+> with +20/30/40/50% maximum BLOOD and matching generation. BR-READY-01 is no
+> longer required. The material below is historical; do not implement it.
+
 # BR-READY-01 — Blood Reserve must preserve its proc while TRAIT is ready
 
 **UNFINISHED / APPROVED / awaiting native game data.** Recorded 30 November 2026,

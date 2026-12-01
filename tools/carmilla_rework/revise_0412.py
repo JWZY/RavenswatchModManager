@@ -55,8 +55,8 @@ def changes_from_base_game(*, boiling: bool = False) -> str:
         "- **Onslaught:** After SPECIAL, the next **DASH** within **6 seconds** triggers "
         "the rush, dealing **30/40/50/60%** of SPECIAL’s base bite damage and **15 stagger** "
         "at every rarity, without copying bite effects or applying the former hit-stun.",
-        "- **(New Behavior) Blood Reserve:** Full BLOOD in normal form refreshes your "
-        "TRAIT cooldown, once every **20/17/14/11 seconds**.",
+        "- **Blood Reserve:** Maximum BLOOD and BLOOD generation increased by "
+        "**20/30/40/50%**.",
         "- **(New Behavior) Blood Rage:** On quest completion, POWER’s orb hits and "
         "explosions apply **40/50/60/70%** of each hit’s damage as **BLEED over 5 seconds**.",
         "- **(New Behavior) Puncture:** Each kill grants Carmilla **7/10/13/16 BLOOD**.",
@@ -207,13 +207,17 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
         "cruel_strike_standalone_bonus_unchanged": True,
         "boiling_blood_paid_life_tap_added": boiling,
         "blood_reserve_unchanged_from_0411": False,
-        "blood_reserve_native_graph_restored": False,
-        "blood_reserve_capacity_percent": [0, 0, 0, 0],
-        "blood_reserve_full_normal_form_trait_reset": True,
-        "blood_reserve_internal_cooldown_seconds": list(resources.RESET_SECONDS),
+        "blood_reserve_native_graph_restored": True,
+        "blood_reserve_capacity_percent": list(resources.RESERVE_BONUS),
+        "blood_reserve_generation_percent": list(resources.RESERVE_BONUS),
+        "blood_reserve_fractional_carry": "integer_hundredths_discarded_at_cap_or_reset",
+        "blood_reserve_full_normal_form_trait_reset": False,
         "blood_reserve_life_tap_timer_preserved": True,
-        # UNFINISHED BR-READY-01: keep true until the native guard is implemented.
-        "blood_reserve_already_ready_trait_consumes_proc": True,
+        "blood_reserve_readiness_request": "superseded_by_capacity_and_generation",
+        "boiling_blood_regeneration_refresh": "unimplemented_native_semantics_missing",
+        "boiling_blood_any_regeneration_bleed": "unimplemented_native_status_reader_missing",
+        "boiling_blood_requested_bleed_percent": 20,
+        "boiling_blood_requested_bleed_seconds": 5,
         "puncture_kill_blood": list(resources.KILL_BLOOD),
         "puncture_integer_gain_selector": True,
         "puncture_native_event_routing": True,
@@ -256,11 +260,8 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     banks = [n for n in original if "/Text/Hero_Carmilla_Common~GAM.xls.LocalText.gen.Lang" in n]
     require(len(banks) == 13, "Expected 13 language banks")
     texts = {
-        18: "• Full #BLOOD@ while in normal form refreshes your #TRAIT@ cooldown. "
-            "This effect can happen once every &{0}~ seconds",
+        18: "• Maximum #BLOOD@ and #BLOOD@ generation increased by &+{0}%~",
         28: "• Each kill grants Carmilla &{0}~ #BLOOD@",
-        38: "• After #DASH@ or #DEFENSE@, the next #ATTACK@ starts with a combo finishing move, "
-            "dealing &+{0}%~ damage\n• The damage bonus does not apply to #Mass Punishment@",
         40: "After #SPECIAL@, the next #DASH@ within "
             f"{ONSLAUGHT_WINDOW_SECONDS:g} seconds makes {{0}} rush forward, "
             "dealing &{1}%~ of #SPECIAL@'s base bite damage.",
@@ -297,11 +298,18 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
              "one-frame event routing; it needs another in-game test. "
              "Life Tap’s POWER interruption remains UNFIXED pending native activation "
              "data from Kintaro or the Mad Hat item. "
-             "Mass Punishment’s in-game description is restored to vanilla. "
-             "Puncture replaces death explosions; Blood Reserve replaces capacity. "
-             "Life Tap’s separate timer remains unchanged. Reserve’s internal cooldown "
-             "starts on a full-BLOOD normal-form proc, even if TRAIT was already ready. "
-             "The approved ready-TRAIT guard (BR-READY-01) remains unfinished.\n\n"
+             "Cruel Strike and Mass Punishment use their vanilla card wording. "
+             "The Mass Punishment damage exception remains implemented. "
+             "Blood Reserve now preserves native capacity and increases both maximum "
+             "BLOOD and generation by 20/30/40/50%. Fractional gains carry forward "
+             "until the meter fills, BLOOD is consumed entirely, or the talent changes "
+             "ownership. The TRAIT-reset design and BR-READY-01 are superseded. "
+             "Blood Reserve and the Puncture repair still need live testing.\n\n"
+             "Boiling Blood’s requested regeneration refresh and 20% hit-damage BLEED "
+             "during ANY active REGENERATION are NOT implemented in this candidate. "
+             "The available files lack a verified regeneration-status read/refresh "
+             "contract and some spawned ability damage entities. Its default card "
+             "and behavior remain native. See BOILING_BLOOD_HANDOFF.md in the source.\n\n"
              "Normal claw finisher only: the first four hits remain 6 damage / 2 BLOOD / "
              "2 stagger each. Full chain: 54 damage / 13 BLOOD / 18 stagger. "
              "Damage figures are level-1 baselines before bonuses or target mitigation. "
@@ -311,7 +319,7 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     inherited = json.loads(original[vk])
     inherited.update(validation)
     inherited.update({
-        "version": VERSION, "revision": "2026-11-30-puncture-integer-repair",
+        "version": VERSION, "revision": "2026-11-30-reserve-capacity-generation",
         "source_zip_sha256": SOURCE_SHA256, "revision_live_playtest": False,
         "changed_tooltip_entries": sorted(texts), "restored_language_banks": len(banks),
     })
