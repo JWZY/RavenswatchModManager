@@ -17,6 +17,7 @@ from rsmm.engine.entity_graph_edit import EntityFile
 from rsmm.engine.talent_values import tier_values
 from rsmm.engine.talent_writer import link_to
 from rsmm.engine.text_patches import parse_text_bytes
+from tools.carmilla_rework import native_hooks as N
 from tools.carmilla_rework import resource_rework as R
 from tools.carmilla_rework import revise_0412 as fix
 
@@ -34,7 +35,7 @@ def raw(source):
     return fix.read_source(source)[1]
 
 
-@pytest.fixture(scope="module", params=[False, True], ids=["default", "with-boiling"])
+@pytest.fixture(scope="module", params=[False, True], ids=["without-paid-tap", "default"])
 def patched(raw, request):
     return request.param, *fix.patch_entities(raw, boiling=request.param)
 
@@ -86,6 +87,8 @@ def test_only_allowlisted_existing_objects_change(raw, patched):
         before, after = EntityFile(raw[key]), EntityFile(assets[key])
         allowed = set()
         if key == fix.BASE:
+            allowed |= {before.component(n).index - 1 for n in (
+                N.POWER_INTERRUPT, N.BOILING_TEST, N.BOILING_PROC)}
             allowed.add(fix.cruel_debuff(before))
             allowed.add(before.component(fix.ONSLAUGHT_TIMER).index - 1)
             allowed |= {before.component(n).index - 1 for n in (
@@ -227,7 +230,7 @@ def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tm
             before = parse_text_bytes(raw[name], Path(name)).entries
             after = parse_text_bytes(z.read(name), Path(name)).entries
             assert {i for i, (x, y) in enumerate(zip(before, after, strict=True)) if x != y} == (
-                {18, 20, 28, 40} if boiling else {18, 28, 40}
+                {18, 20, 28, 40}
             )
             assert after[18] == "• Maximum #BLOOD@ and #BLOOD@ generation increased by &+{0}%~"
             assert after[38] == before[38]  # vanilla Cruel Strike in all languages
@@ -238,7 +241,8 @@ def test_package_is_reproducible_and_preserves_unrelated_members(source, raw, tm
         assert "within **6 seconds**" in notes
         assert "within 3 seconds" not in notes
         assert "BR-READY-01 are superseded" in notes
-        assert "are NOT implemented in this candidate" in notes
+        assert "remains UNFINISHED" in notes
+        assert "untested repair, not a confirmed fix" in notes
         assert fix.changes_from_base_game(boiling=boiling) in notes
 
 
@@ -330,7 +334,7 @@ def test_resource_curves_and_native_reserve_card(raw, patched):
     assert "Blood Reserve Clear Trait Cooldown" not in names
     assert report["blood_reserve_full_normal_form_trait_reset"] is False
     assert report["blood_reserve_readiness_request"] == "superseded_by_capacity_and_generation"
-    assert report["boiling_blood_any_regeneration_bleed"].startswith("unimplemented")
+    assert report["boiling_blood_any_regeneration_bleed"].startswith("unfinished")
 
 
 class BloodGraph:
@@ -484,3 +488,110 @@ def test_reserve_unowned_overflow_consumption_and_ownership_resets(patched):
     # Deathdoor already invokes the shared consume-all path; no separate timer.
     assert link_to(e, "Event Blood Consume All") in P.decode(
         e.component("Child State Deathdoor In"))["activates"]
+
+
+class PredicateGraph:
+    """Evaluate the written predicates with controlled inputs, not the game loop."""
+
+    def __init__(self, entity, values):
+        self.e = entity
+        self.values = values
+        self.components = {c.guid: c for c in entity.graph().components}
+
+    def num(self, n):
+        if n.source is None:
+            return n.number()
+        name = n.source.path.rsplit('\\', 1)[-1]
+        pair = (name, n.key)
+        if pair in self.values:
+            return self.values[pair]
+        if name in self.values:
+            value = self.values[name]
+        elif n.key == 0x103B05AF:
+            return self.test(name)
+        else:
+            value = P.decode(self.components[n.source.guid])["value"].number()
+        return not value if n.key == 0x0FD2833C else value
+
+    def test(self, name):
+        b = P.decode(self.e.component(name))["test"]
+        count = struct.unpack_from('<I', b, 10)[0]
+        ids = struct.unpack_from(f'<{count}I', b, 14)
+        results = []
+        for oid in ids:
+            sub = bytes(self.e.objects[oid])
+            a = P._num(sub, 4)
+            at = 4 + len(P.num_bytes(a, self.e._class_index))
+            if self.e._class(oid) == 'oCEntityCpntFloatTestSettings':
+                v = P._num(sub, at)
+                at += len(P.num_bytes(v, self.e._class_index))
+                assert struct.unpack_from('<I', sub, at)[0] == 4
+                result = self.num(a) >= self.num(v)
+            else:
+                assert self.e._class(oid) == 'oCEntityCpntSimpleBoolTestSettings'
+                negate = struct.unpack_from('<I', sub, at)[0]
+                assert negate in (0, 1)
+                result = bool(self.num(a)) != bool(negate)
+            results.append(result)
+        assert b[8] == 0 and b[9] in (0, 1)
+        return all(results) if b[9] else any(results)
+
+
+def test_life_tap_does_not_cancel_power_but_other_buttons_still_can(raw, patched):
+    _, assets, report = patched
+    e, old = EntityFile(assets[fix.BASE]), EntityFile(raw[fix.BASE])
+    # Native states, health payment, eligibility and Update6 fresh-press/cooldown
+    # logic remain byte-identical; only voluntary POWER interruption is gated.
+    for name in ('State Primary Ability', 'State Primary Ability Loop',
+                 'Event Primary Reset Chronometer', 'Primary Ability Orb Entity Listener',
+                 'Trait Ability Controller Selector', 'Trait Life Tap Controller',
+                 'Skill Trait Life Tap Self Damage', 'Primary Ability Controller'):
+        assert old.component(name).body == e.component(name).body
+    actions = (0x15E13A3B, 0x15E13A3F, 0x15E13A41, 0x15E13A45, 0x183A61A8)
+    for loop in (False, True):
+        for life_tap_mode in (False, True):
+            for held in (False, True):
+                for other in (None, *actions):
+                    values = {('Hero Controller', k): k == other for k in actions}
+                    values.update({('Hero Controller', 0x15E13A43): held,
+                                   ('Hero Controller', 0x15E13A3D): True,
+                                   'State Primary Ability Loop': loop,
+                                   'Trait Abillity Is Life Tap Condition': life_tap_mode})
+                    assert PredicateGraph(e, values).test(N.POWER_INTERRUPT) == (
+                        loop and (not life_tap_mode or not held or other is not None))
+    assert report['life_tap_power_continuity'].endswith('needs_live_retest')
+
+
+def test_boiling_replenishes_only_after_expiry_and_is_bounded(raw, patched):
+    _, assets, report = patched
+    e, old = EntityFile(assets[fix.BASE]), EntityFile(raw[fix.BASE])
+    # Health-consumption ownership and native grant values/FX do not change.
+    for name in ('State Blood Use Consuming Health', 'Skill Passive Life Use Regen Modifier',
+                 'Skill Passive Life Use Regen Selector', 'Skill Passive Life Use Regen Time'):
+        for i in old.subtree({old.component(name).index - 1}):
+            assert old.objects[i] == e.objects[i]
+    for owned in (False, True):
+        for elapsed in (0, 0.9, 1, 10):
+            for regen in (False, True):
+                for locked in (False, True):
+                    graph = PredicateGraph(e, {
+                        fix.BOILING_OWNED: owned,
+                        'Blood Use Consuming Health Chronometer': elapsed,
+                        'State Has Regeneration Modifier': regen,
+                        N.REFRESH_LOCK: locked,
+                    })
+                    assert graph.test(N.BOILING_TEST) == (
+                        owned and elapsed >= 1 and not regen and not locked)
+    before = P.decode(old.component(N.BOILING_PROC))
+    after = P.decode(e.component(N.BOILING_PROC))
+    assert after['activates'] == [*before['activates'], link_to(e, N.REFRESH_LOCK)]
+    assert after['deactivates?'] == []
+    timer = P.decode(e.component(N.REFRESH_TIMER))
+    assert timer['duration'] == P.Num.f32(1)
+    assert timer['state'] == link_to(e, N.REFRESH_LOCK)
+    assert e.component(N.REFRESH_LOCK).flags == 0x1
+    assert report['boiling_blood_any_regeneration_bleed'].startswith('unfinished')
+    # Do not quietly ship the generic stat: self/status/prop exclusions unproven.
+    for c in e.graph().components:
+        if c.cls == 'oCEntityCpntModifierSettings':
+            assert P.decode(c)['modifier_id'] != 0x174B6AD8

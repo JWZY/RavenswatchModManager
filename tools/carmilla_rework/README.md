@@ -1,91 +1,35 @@
 # Next-release candidate: 0.4.12
 
-## Latest playtest repair — 30 November 2026
+The author-supplied Ravenswatch-mb folder enabled the native POWER interruption
+guard and Boiling Blood regeneration replenishment. Start with the
+[current candidate/status](../../docs/carmilla-workbench/releases/0.4.12.md) and
+[native evidence](NATIVE_HOOK_EVIDENCE.md). **43 focused tests passed**, lint
+0 errors / 1 inherited material warning. No new in-game test is claimed.
 
-The author reported **zero Puncture BLOOD at every rarity** and **Life Tap still
-interrupting POWER** in the finisher release. Other changes were reported to
-look good; this is not a detailed test result for every edge case.
-
-Puncture now clones Carmilla's native integer rarity selector, with 7/10/13/16
-integer values, and routes gain through its one-frame kill event. The old float
-selector / integer reader mismatch and manually cleared routing flag are gone.
-The repair is package-checked and needs a live retest. Mass Punishment's in-game
-description is restored to the source's vanilla wording in all 13 languages.
-
-**Life Tap remains UNFIXED:** see [LT-POWER-01](LIFE_TAP_POWER_HANDOFF.md).
-Native Kintaro / Mad Hat item activation data is needed to resolve controller
-interruption without guessing undocumented switches or breaking TRAIT's UI.
-The repair ZIP is separate from the published finisher package until this work
-is complete; keep version 0.4.12.
-
-## Latest direction — capacity and generation
-
-Blood Reserve now preserves native capacity ownership and grants **+20/30/40/50%
-maximum BLOOD and generation**. The TRAIT-reset experiment and BR-READY-01 are
-superseded. Cruel Strike's card is vanilla in all 13 languages; the MP-only
-bonus exclusion remains in gameplay. The Puncture integer repair is included.
-
-**Boiling Blood is unfinished:** the requested refresh and 20% direct-hit BLEED
-while any REGENERATION is active are recorded in
-[BB-REGEN-01](BOILING_BLOOD_HANDOFF.md). No guessed status getter, partial ability
-coverage or misleading card text is shipped. Its default behavior stays native.
-
-The new local candidate is `carmilla-rework-0.4.12-reserve-capacity.zip`; it is
-separate from the publicly released finisher build and still needs a live test.
-
-Build from the hash-pinned revised 0.4.11 ZIP. No game installation or save files
-are changed; authoring scripts are never included in the mod.
+Build a separate ZIP (never writes to the game or saves):
 
 ```sh
 PYTHONPATH=src python -m tools.carmilla_rework.revise_0412 \
-  /path/to/carmilla-rework-0.4.11.zip /path/to/carmilla-rework-0.4.12.zip
+  /path/to/carmilla-rework-0.4.11.zip /path/to/new-candidate.zip
 ```
 
-The default package now includes:
+The revised 0.4.11 source remains hash-pinned. Native references were verified
+from the supplied corpus and recorded in source; the game is not required to
+rebuild. `--boiling` is retained for old commands; the successful-Life-Tap
+regeneration trigger is now enabled by default. The programmatic `boiling=False`
+switch omits that paid trigger for comparison, not the expiry-replenishment
+repair. Python authoring tools are never included in the mod.
 
-- **Tearing:** Normal claw finisher gains 25% damage, BLOOD and stagger: **30 / 5 / 10**
-  from **24 / 4 / 8** at the level-1 baseline. Its damage bonus is +400% instead
-  of +300%, giving 5× a regular hit. First four hits and ultimate values stay
-  unchanged; native ability-card formulas follow the new values.
+Current candidate: `carmilla-rework-0.4.12-native-hooks.zip`, local only. Prior
+capacity and public finisher archives remain preserved. Reserve is capacity +
+matching generation, with integer fractional carry; BR-READY-01 is superseded.
+Puncture's integer/event repair, six-second Onslaught, 25% claw finisher increase,
+vanilla Cruel/MP cards and MP-only bonus exclusion are retained.
 
-- **Onslaught:** Arming window increased from **3 to 6 seconds**. The existing
-  timer still owns the armed flag used by DASH and its indicator. Only duration
-  changes; damage, reset/consumption, effects and UI wiring are preserved.
-- **Puncture:** Each kill grants **7/10/13/16 BLOOD**. Replaces the BLEED death
-  explosions; no BLEED condition. Uses a self-only ENEMY_KILLED listener while
-  owned, its native one-frame event, and the capped BLOOD gain sequence.
-  The gain values use a native integer rarity selector. Six explosion-marker
-  applications are disabled; their BLEED effects are unchanged. The old generic
-  Ignite explosion-damage override is detached.
-- **Blood Reserve:** +20/30/40/50% maximum BLOOD and generation. Central gain
-  scaling covers every native source, including Puncture, SPECIAL and Life Tap.
-  Integer hundredths carry fractional gains between events: Common normal hits
-  average 2.4 BLOOD instead of losing the fraction on every hit. Carry clears
-  at full capacity, consume-all (including deathdoor), acquisition and removal.
-  Existing costs, healing calculation, form timing and cooldowns are preserved.
-- **Mass Punishment:** Excludes Cruel Strike’s damage bonus only during MP;
-  the vanilla finisher shortcut and ordinary Cruel bonus remain. MP’s own
-  damage, area, effects, attack budget and combo steps remain unchanged.
-
-`--boiling` separately adds the successful-Life-Tap-payment trigger into owned
-Boiling Blood regeneration. It remains **excluded from the default ZIP**.
-Seductive Provocation and all other 0.4.11 behavior remain unchanged.
-
-Three talent descriptions update across 13 language banks using the existing
-English fallback. No new Lua, SDK changes, engine addresses or runtime scripts.
-Cruel Strike and Mass Punishment retain their original translated descriptions.
-
-Validation uses `CARMILLA_0411_ZIP=/path/to/revised.zip PYTHONPATH=src python -m
-pytest tests/test_carmilla_0412_revision.py`. **39 focused cases passed**, covering
-serialized conditions and curves, fractional accumulation, ownership/lifecycle,
-integer gain routing, native
-BLOOD clamp preservation, removed explosions, separate Life Tap cooldown data,
-exact existing-object/member diffs, binary round-trips, tooltips, reproducible
-archives and input/output protection. RSMM lint: **0 errors, 1 inherited warning**
-for the private Onslaught material. The tests do not execute the game engine.
-
-See [candidate notes and live checklist](../../docs/carmilla-workbench/releases/0.4.12.md).
-0.4.12 is published as a prerelease for playtesting; 0.4.11 remains the stable baseline.
+Open: [Boiling's 20% BLEED](BOILING_BLOOD_HANDOFF.md); live
+[Life Tap / POWER retest and other actions](LIFE_TAP_POWER_HANDOFF.md); Puncture,
+Reserve and regeneration playtests. Do not claim the full Boiling request or
+all-action Life Tap continuity is complete.
 
 ---
 

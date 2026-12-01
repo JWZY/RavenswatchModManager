@@ -20,6 +20,7 @@ from rsmm.engine.talent_writer import TalentWriter, link_to
 from rsmm.engine.text_patches import parse_text_bytes, write_text_file
 from rsmm.sdk.archive import safe_extract
 
+from . import native_hooks
 from . import resource_rework as resources
 from .revise_0411 import BASE, PREFIX, field, require, sha
 
@@ -45,7 +46,7 @@ FINISHER_BLOOD = "Blood Gain Basic Attack Finisher"
 ATTACK_STAGGER = "Basic Attack Stagger Selector Default"
 
 
-def changes_from_base_game(*, boiling: bool = False) -> str:
+def changes_from_base_game(*, boiling: bool = True) -> str:
     lines = [
         "- **Tearing:** ATTACK finisher damage, BLOOD generation and stagger increased by "
         "**25%**, to **30 damage / 5 BLOOD / 10 stagger** from **24 / 4 / 8** (base values).",
@@ -63,6 +64,8 @@ def changes_from_base_game(*, boiling: bool = False) -> str:
         "- **Mass Punishment:** No longer gains Cruel Strike’s damage bonus; "
         "the combo-finisher shortcut is retained.",
     ]
+    lines.append("- **Boiling Blood:** Replenishes expired REGENERATION while "
+                 "continuing to sacrifice Health for an ability.")
     if boiling:
         lines.append("- **Boiling Blood:** Paying health with Life Tap also triggers "
                      "its existing regeneration.")
@@ -168,7 +171,7 @@ def patch_claw_finisher(base: EntityFile) -> set[int]:
     return {base.component(n).index - 1 for n in (FINISHER_RATIO, FINISHER_BLOOD, ATTACK_STAGGER)}
 
 
-def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
+def patch_entities(original: dict[str, bytes], *, boiling: bool = True):
     before = {key: EntityFile(original[key]) for key in (BASE, UPDATE, ORB)}
     for key, e in before.items():
         require(e.to_bytes() == original[key], f"Input does not round-trip: {key}")
@@ -178,6 +181,8 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
     allowed_base |= patch_claw_finisher(base)
     puncture = resources.patch_puncture(base, orb)
     allowed_base |= puncture["base"] | resources.patch_reserve(base, update)
+    allowed_base |= native_hooks.patch_power_life_tap(base)
+    allowed_base |= native_hooks.patch_boiling_refresh(base)
     if boiling:
         patch_boiling(base, update)
         allowed_base.add(base.component(LIFE_TAP_PAID).index - 1)
@@ -214,16 +219,19 @@ def patch_entities(original: dict[str, bytes], *, boiling: bool = False):
         "blood_reserve_full_normal_form_trait_reset": False,
         "blood_reserve_life_tap_timer_preserved": True,
         "blood_reserve_readiness_request": "superseded_by_capacity_and_generation",
-        "boiling_blood_regeneration_refresh": "unimplemented_native_semantics_missing",
-        "boiling_blood_any_regeneration_bleed": "unimplemented_native_status_reader_missing",
+        "boiling_blood_regeneration_refresh": "implemented_replenish_on_expiry_untested",
+        "boiling_blood_refresh_retry_limit_seconds": 1,
+        "boiling_blood_any_regeneration_reader": "native_Character_Common_state",
+        "boiling_blood_any_regeneration_bleed": "unfinished_direct_hit_exclusions_not_verified",
         "boiling_blood_requested_bleed_percent": 20,
         "boiling_blood_requested_bleed_seconds": 5,
         "puncture_kill_blood": list(resources.KILL_BLOOD),
         "puncture_integer_gain_selector": True,
         "puncture_native_event_routing": True,
         "puncture_repair_live_playtest": False,
-        "life_tap_power_continuity": "failed_author_playtest_unfixed",
-        "life_tap_native_activation_reference_missing": True,
+        "life_tap_power_continuity": "native_interrupt_predicate_repair_needs_live_retest",
+        "life_tap_native_activation_reference_missing": False,
+        "life_tap_other_abilities_continuity": "not_changed_or_verified_by_this_repair",
         "puncture_bleed_requirement": False,
         "puncture_death_explosions_disabled": True,
         "puncture_stock_death_fx": False,
@@ -249,7 +257,7 @@ def read_source(source: Path):
         return entries, {i.filename: z.read(i) for i in entries}
 
 
-def revise(source: Path, output: Path, *, boiling: bool = False):
+def revise(source: Path, output: Path, *, boiling: bool = True):
     require(not output.exists(), f"Refusing to overwrite {output}")
     checks_path = output.with_suffix(".checks.json")
     require(not checks_path.exists(), f"Refusing to overwrite {checks_path}")
@@ -261,6 +269,8 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     require(len(banks) == 13, "Expected 13 language banks")
     texts = {
         18: "• Maximum #BLOOD@ and #BLOOD@ generation increased by &+{0}%~",
+        20: "• Sacrificing Health for #{0}@ second(s) grants #REGENERATION@ &+{1}~"
+            "\n• Replenishes when it expires while still sacrificing Health",
         28: "• Each kill grants Carmilla &{0}~ #BLOOD@",
         40: "After #SPECIAL@, the next #DASH@ within "
             f"{ONSLAUGHT_WINDOW_SECONDS:g} seconds makes {{0}} rush forward, "
@@ -268,8 +278,8 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     }
     if boiling:
         texts[20] = (
-            "• After consuming Health for at least #{0}@ second(s) to fuel an ability, "
-            "or paying Health with #Life Tap@, gain #REGENERATION@ &+{1}~"
+            "• Sacrificing Health for #{0}@ second(s) or using #Life Tap@ grants "
+            "#REGENERATION@ &+{1}~\n• Replenishes when it expires while still sacrificing Health"
         )
     for n in banks:
         tf = parse_text_bytes(original[n], Path(n))
@@ -296,8 +306,12 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
              "reported to look good, without a separate per-case test log. "
              "This repair changes Puncture to native integer BLOOD values and "
              "one-frame event routing; it needs another in-game test. "
-             "Life Tap’s POWER interruption remains UNFIXED pending native activation "
-             "data from Kintaro or the Mad Hat item. "
+             "Life Tap now has a POWER interruption guard patterned after Kintaro: "
+             "a Life Tap TRAIT press alone cannot cancel the POWER loop, while other "
+             "action inputs retain their existing interruption rules. The parallel "
+             "payment route, native cost, eligibility and cooldown are preserved. "
+             "This is an untested repair, not a confirmed fix. Other abilities were "
+             "not changed by this POWER-specific repair. "
              "Cruel Strike and Mass Punishment use their vanilla card wording. "
              "The Mass Punishment damage exception remains implemented. "
              "Blood Reserve now preserves native capacity and increases both maximum "
@@ -305,11 +319,14 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
              "until the meter fills, BLOOD is consumed entirely, or the talent changes "
              "ownership. The TRAIT-reset design and BR-READY-01 are superseded. "
              "Blood Reserve and the Puncture repair still need live testing.\n\n"
-             "Boiling Blood’s requested regeneration refresh and 20% hit-damage BLEED "
-             "during ANY active REGENERATION are NOT implemented in this candidate. "
-             "The available files lack a verified regeneration-status read/refresh "
-             "contract and some spawned ability damage entities. Its default card "
-             "and behavior remain native. See BOILING_BLOOD_HANDOFF.md in the source.\n\n"
+             "Boiling Blood replenishes expired regeneration during continued "
+             "qualifying health consumption, using the native all-source status "
+             "state and a one-second retry lock. The default build also enables its "
+             "paid-Life-Tap trigger. These changes need live testing. The requested "
+             "20% direct-hit BLEED during ANY active REGENERATION remains UNFINISHED: "
+             "the generic native on-hit stat does not establish the required "
+             "self/status/prop exclusions. No partial BLEED coverage is advertised. "
+             "See BOILING_BLOOD_HANDOFF.md and NATIVE_HOOK_EVIDENCE.md in the source.\n\n"
              "Normal claw finisher only: the first four hits remain 6 damage / 2 BLOOD / "
              "2 stagger each. Full chain: 54 damage / 13 BLOOD / 18 stagger. "
              "Damage figures are level-1 baselines before bonuses or target mitigation. "
@@ -319,7 +336,7 @@ def revise(source: Path, output: Path, *, boiling: bool = False):
     inherited = json.loads(original[vk])
     inherited.update(validation)
     inherited.update({
-        "version": VERSION, "revision": "2026-11-30-reserve-capacity-generation",
+        "version": VERSION, "revision": "2026-11-30-native-power-regen-hooks",
         "source_zip_sha256": SOURCE_SHA256, "revision_live_playtest": False,
         "changed_tooltip_entries": sorted(texts), "restored_language_banks": len(banks),
     })
@@ -363,7 +380,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source", type=Path)
     ap.add_argument("output", type=Path)
-    ap.add_argument("--boiling", action="store_true", help="Also add the paid-Life-Tap trigger")
+    ap.add_argument("--boiling", action="store_true", default=True,
+                    help="Include the paid-Life-Tap trigger (now enabled by default)")
     args = ap.parse_args()
     print(json.dumps(revise(args.source, args.output, boiling=args.boiling), indent=2))
 
